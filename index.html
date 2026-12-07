@@ -547,7 +547,9 @@ a.card:hover{border-color:var(--gold-dim)}
 .hm-past{display:flex;flex-direction:column}
 .hm-past>div{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px}
 .hm-past>div:last-child{border-bottom:0}
-.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:40px;flex:0 0 auto}
+.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:42px;flex:0 0 auto}
+.hm-past .lbl{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.hm-past>div{padding:11px 18px}
 .hm-past .tx{color:var(--muted)}.hm-past .tx b{color:var(--chalk);font-weight:700}
 .hm-sec{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px}
 .hm-sec h2{font-family:Archivo;font-weight:900;font-size:22px;letter-spacing:-.02em;margin:0}
@@ -629,10 +631,7 @@ a.card:hover{border-color:var(--gold-dim)}
 
     <div class="hm-grid hm-grid-b">
       <a class="card hm-pr" id="hm-pr" href="#/power"></a>
-      <div class="hm-col">
-        <a class="card hm-trade" id="hm-trade"></a>
-        <div class="card"><h2 id="hm-past-h"></h2><div class="hm-past" id="hm-past"></div></div>
-      </div>
+      <div class="card hm-pastcard"><h2 id="hm-past-h"></h2><div class="hm-past" id="hm-past"></div></div>
     </div>
 
     <div class="hm-sec"><h2>Champions</h2><a href="#/playoffs" class="hm-more">Playoff history ›</a></div>
@@ -21888,31 +21887,31 @@ function renderHome(){
   $('#hm-sg-h').innerHTML=`🍺 ${cur} shotgun count <span class="tag">${sgTot} week${sgTot===1?'':'s'}</span>`;
   $('#hm-sg').innerHTML=sg.map(s=>`<div class="row">${avatarHTML(s.o)}<span class="nm">${hmEsc(s.o)}</span><span class="bar"><i style="width:${s.n/sgMax*100}%"></i></span><span class="n">${s.n}</span></div>`).join('')+
     (clean.length?`<div class="foot">Clean so far: ${clean.map(hmEsc).join(', ')}</div>`:'');
-  // latest trade
-  const ty=TH.years[0], TL=TH.data[ty]||[], tr=TL[TL.length-1];
-  const tEl=$('#hm-trade');
-  if(tr){
-    tEl.href='#/history/'+ty+'/'+TL.length;
-    const side=(o,ps)=>`<div><div class="who">${avatarHTML(o)}${hmEsc(o)} <span>got</span></div><ul>${ps.map(p=>`<li>${hmEsc(p.n)}<small>${hmEsc(p.p)}${p.t&&p.p!=='D/ST'?' · '+hmEsc(p.t):''}</small></li>`).join('')}</ul></div>`;
-    const E=Object.entries(tr.got);
-    tEl.innerHTML=`<div class="head"><span class="k">Latest trade · ${ty} week ${tr.w}</span><span class="go">Before &amp; after ›</span></div>
-      <div class="sides">${side(...E[0])}<div class="sw">⇄</div>${side(...E[1])}</div>`;
-  } else tEl.style.display='none';
   // this week in history
   const nw=thru+1;
   const past=DB.games.filter(g=>g.w===nw&&g.s<cur);
   $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history`;
   if(past.length){
-    const items=[];
-    const top=past.reduce((a,b)=>b.ws>a.ws?b:a);
-    items.push([top.s,`<b>${hmEsc(top.win)}</b> put up <b>${fmt(top.ws)}</b>, the best week ${nw} ever, against ${hmEsc(top.lose)}`]);
-    const low=past.reduce((a,b)=>b.ls<a.ls?b:a);
-    items.push([low.s,`<b>${hmEsc(low.lose)}</b> managed just <b>${fmt(low.ls)}</b> against ${hmEsc(low.win)}`]);
-    const bl=past.reduce((a,b)=>(b.ws-b.ls)>(a.ws-a.ls)?b:a);
-    if(bl!==top&&bl!==low)items.push([bl.s,`<b>${hmEsc(bl.win)}</b> beat ${hmEsc(bl.lose)} by <b>${fmt(bl.ws-bl.ls)}</b>`]);
-    const cl=past.reduce((a,b)=>(b.ws-b.ls)<(a.ws-a.ls)?b:a);
-    items.push([cl.s,`<b>${hmEsc(cl.win)}</b> edged ${hmEsc(cl.lose)} by <b>${fmt(cl.ws-cl.ls)}</b>`]);
-    $('#hm-past').innerHTML=items.map(([y,t])=>`<div><span class="yr">${y}</span><span class="tx">${t}</span></div>`).join('');
+    const items=[], used=new Set(), mg=g=>g.ws-g.ls, pick=(f)=>past.reduce((a,b)=>f(b)>f(a)?b:a);
+    const top=pick(g=>g.ws);used.add(top);
+    items.push([top.s,'Best score',`<b>${hmEsc(top.win)}</b> put up <b>${fmt(top.ws)}</b> against ${hmEsc(top.lose)}`]);
+    const low=pick(g=>-g.ls);used.add(low);
+    items.push([low.s,'Worst score',`<b>${hmEsc(low.lose)}</b> managed just <b>${fmt(low.ls)}</b> against ${hmEsc(low.win)}`]);
+    const bl=pick(mg);
+    items.push([bl.s,'Biggest blowout',`<b>${hmEsc(bl.win)}</b> beat ${hmEsc(bl.lose)} by <b>${fmt(mg(bl))}</b>`]);
+    const cl=pick(g=>-mg(g));
+    items.push([cl.s,'Closest game',`<b>${hmEsc(cl.win)}</b> edged ${hmEsc(cl.lose)} by <b>${fmt(mg(cl))}</b>`]);
+    const sh=pick(g=>g.ws+g.ls);
+    items.push([sh.s,'Shootout',`<b>${hmEsc(sh.win)}</b> ${fmt(sh.ws)}, ${hmEsc(sh.lose)} ${fmt(sh.ls)}: <b>${fmt(sh.ws+sh.ls)}</b> combined`]);
+    const rec={};past.forEach(g=>{for(const [o,r,p] of [[g.win,'w',g.ws],[g.lose,'l',g.ls]]){if(!DB.alltime[o])continue;const z=rec[o]=rec[o]||{w:0,l:0,pf:0,n:0};z[r]++;z.pf+=p;z.n++;}});
+    const R=Object.entries(rec).map(([o,z])=>({o,...z,pct:z.w/(z.w+z.l)}));
+    const best=R.slice().sort((a,b)=>b.pct-a.pct||b.w-a.w||b.pf/b.n-a.pf/a.n)[0];
+    const worst=R.slice().sort((a,b)=>a.pct-b.pct||b.l-a.l||a.pf/a.n-b.pf/b.n)[0];
+    items.push(['Ever','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
+    items.push(['Ever','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
+    const avg=past.reduce((n,g)=>n+g.ws+g.ls,0)/(past.length*2);
+    $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history <span class="tag">${past.length} games · avg ${fmt(avg)}</span>`;
+    $('#hm-past').innerHTML=items.map(([y,k,t])=>`<div><span class="yr">${y}</span><span class="tx"><span class="lbl">${k}</span>${t}</span></div>`).join('');
   }
   // champions
   $('#hm-champs').innerHTML=poYears.slice().reverse().map((y,k)=>{const d=PO.data[y];
