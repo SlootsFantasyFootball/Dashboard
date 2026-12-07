@@ -22353,25 +22353,24 @@ function anCons(){
     {k:'m',label:'Avg',fmt:v=>v.toFixed(2)},{k:'sd',label:'Swing ±',fmt:v=>v.toFixed(1)},{k:'hi',label:'High',fmt:v=>v.toFixed(2),cls:'hide-sm'},{k:'lo',label:'Low',fmt:v=>v.toFixed(2),cls:'hide-sm'},{k:'c100',label:'100+ weeks',fmt:v=>(v*100).toFixed(0)+'%'}],rows,'m')}</div>`;
 }
 
-/* ---- close games / robbed & stole ---- */
+/* ---- close games ---- */
 function anClose(){
-  const W=anWeeks(anGames(AN.season)),R={},LOG={};const get=o=>R[o]=R[o]||{o,cw:0,cl:0,rob:0,stole:0,g:0};
-  Object.values(W).forEach(sc=>{const ord=sc.slice().sort((a,b)=>b.p-a.p),n=ord.length;
+  const W=anWeeks(anGames(AN.season)),R={},LOG={};const get=o=>R[o]=R[o]||{o,cw:0,cl:0,g:0};
+  Object.values(W).forEach(sc=>{
     sc.forEach(x=>{const z=get(x.o);z.g++;const opp=sc.find(y=>y.o===x.opp);const m=Math.abs(x.p-(opp?opp.p:x.p));
-      if(m<AN.close){x.r==='W'?z.cw++:z.cl++;const [s,w]=Object.keys(W).find(k=>W[k]===sc).split('|');(LOG[x.o]=LOG[x.o]||[]).push({s:+s,w:+w,opp:x.opp,r:x.r,pf:x.p,pa:opp?opp.p:0,m});}
-      const rk=ord.indexOf(x)+1;if(x.r==='L'&&rk<=3)z.rob++;if(x.r==='W'&&rk>n-3)z.stole++;});});
-  const rows=Object.values(R).filter(r=>AN.season!=='all'||DB.alltime[r.o]).map(r=>({...r,cg:r.cw+r.cl,cp:r.cw+r.cl?r.cw/(r.cw+r.cl):0,net:r.stole-r.rob}));
+      if(m<AN.close){x.r==='W'?z.cw++:z.cl++;const [s,w]=Object.keys(W).find(k=>W[k]===sc).split('|');(LOG[x.o]=LOG[x.o]||[]).push({s:+s,w:+w,opp:x.opp,r:x.r,pf:x.p,pa:opp?opp.p:0,m});}});});
+  const rows=Object.values(R).filter(r=>AN.season!=='all'||DB.alltime[r.o]).map(r=>({...r,cg:r.cw+r.cl,cp:r.cw+r.cl?r.cw/(r.cw+r.cl):0,share:r.g?(r.cw+r.cl)/r.g:0}));
   const tot=rows.reduce((s,r)=>s+r.cw,0);
   const clutch=rows.filter(r=>r.cg>=3).sort((a,b)=>b.cp-a.cp||b.cw-a.cw)[0],choke=rows.filter(r=>r.cg>=3).sort((a,b)=>a.cp-b.cp||b.cl-a.cl)[0];
-  const rob=rows.slice().sort((a,b)=>b.rob-a.rob)[0],stole=rows.slice().sort((a,b)=>b.stole-a.stole)[0];
+  const most=rows.slice().sort((a,b)=>b.cg-a.cg||b.share-a.share)[0];
   const tile=(k,r,v,s)=>r?`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`:'';
-  return `<div class="an-head"><div><h2>Close games</h2><p>Who wins the coin flips, who keeps losing with a big score, and who keeps winning with a bad one.</p></div>
-    <div class="an-ctl">${anSeasonSel()}<label>Close = under <input type="range" id="an-close" min="1" max="15" step="1" value="${AN.close}"><span class="val" id="an-close-v">${AN.close} pts</span></label></div></div>
-  <div class="an-tiles">${tile('Best in close games',clutch,clutch?`${clutch.cw}–${clutch.cl}`:'','decided by under '+AN.close+' points')}${tile('Most robbed',rob,rob.rob,'losses with a top-3 score that week')}${tile('Biggest thief',stole,stole.stole,'wins with a bottom-3 score that week')}</div>
+  return `<div class="an-head"><div><h2>Close games</h2><p>Who wins the coin flips. Drag the slider to set how close counts as close.</p></div>
+    <div class="an-ctl">${anSeasonSel()}<label>Close = under <input type="range" id="an-close" min="1" max="10" step="1" value="${AN.close}"><span class="val" id="an-close-v">${AN.close} pts</span></label></div></div>
+  <div class="an-tiles">${tile('Best in close games',clutch,clutch?`${clutch.cw}–${clutch.cl}`:'','decided by under '+AN.close+(AN.close===1?' point':' points'))}${tile('Worst in close games',choke,choke?`${choke.cw}–${choke.cl}`:'','decided by under '+AN.close+(AN.close===1?' point':' points'))}${tile('Most close games',most&&most.cg?most:null,most?most.cg:'',most?`${(most.share*100).toFixed(0)}% of their games`:'')}</div>
   <div class="an-card"><h3>Close-game records<span class="tag">${anSeasonLbl(AN.season)} · ${tot} games decided by under ${AN.close} pts</span></h3>${anTable('close',[
     {k:'cw',label:'Close W–L',fmt:(v,r)=>`<b>${r.cw}–${r.cl}</b>`},{k:'cp',label:'Win %',fmt:(v,r)=>r.cg?(v*100).toFixed(0)+'%':'—'},
-    {k:'rob',label:'Robbed',fmt:v=>v?`<span class="neg">${v}</span>`:'0'},{k:'stole',label:'Stole',fmt:v=>v?`<span class="pos">${v}</span>`:'0'},{k:'net',label:'Net',fmt:v=>`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${v}</span>`,cls:'hide-sm'}],rows,'cp')}
-  <div class="an-note">Tap an owner to see their close games below. Robbed = lost while posting one of the week's three highest scores. Stole = won with one of the week's three lowest. ${choke&&choke!==clutch?`Worst close-game record: <b style="color:var(--chalk)">${anEsc(choke.o)}</b> ${choke.cw}–${choke.cl}.`:''}</div></div>
+    {k:'cg',label:'Games',fmt:v=>v},{k:'share',label:'Share',fmt:v=>(v*100).toFixed(0)+'%',cls:'hide-sm'}],rows,'cp')}
+  <div class="an-note">Tap an owner to see their close games below. Games = close games played; Share = close games as a share of all their games. Best and worst need at least 3 close games.</div></div>
   <div class="an-card" id="an-close-det"><h3>Close-game log${AN.sel.close?`<span class="tag">${anSeasonLbl(AN.season)} · under ${AN.close} pts</span>`:''}</h3>${anCloseLog(AN.sel.close,LOG[AN.sel.close]||[])}</div>`;
 }
 function anCloseLog(o,gs){
