@@ -652,12 +652,13 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .fo-dl .bd .av{width:24px;height:24px;flex:0 0 auto}.fo-dl .bd .av.fallback{font-size:11px}
 .fo-dl .bd b{font-family:Archivo}.fo-dl .bd small{display:block;color:var(--muted);font-size:12px}
 .fo-dl .bd .g{margin-left:auto;font-family:Archivo;font-weight:900;font-size:16px}.fo-dl .g.pos{color:var(--win)}.fo-dl .g.neg{color:var(--loss)}
-.fo-dg .row{display:grid;grid-template-columns:24px minmax(110px,170px) 1fr 64px;gap:10px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line)}
+.fo-dg .row{display:grid;grid-template-columns:24px minmax(110px,170px) 1fr 72px;gap:10px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line)}
 .fo-dg .row:last-child{border-bottom:0}.fo-dg .row.h{background:var(--panel2);padding:7px 16px}
 .fo-dg .rk{color:var(--muted);font:800 12px Archivo;text-align:center}
 .fo-dg .who{display:flex;align-items:center;gap:9px}.fo-dg .who .av{width:22px;height:22px}.fo-dg .who .av.fallback{font-size:11px}.fo-dg .who b{font-family:Archivo;font-size:13.5px}
-.fo-dg .yrk{display:flex;gap:4px}
-.fo-dg .yrk b,.fo-dg .yrk i{width:22px;height:20px;border-radius:4px;display:grid;place-items:center;font:800 10px Inter;font-style:normal}
+.fo-dg .yrk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.fo-dg .yrk b,.fo-dg .yrk i{width:100%;height:26px;border-radius:5px;display:grid;place-items:center;font:800 12px Inter;font-style:normal}
+.fo-dg .row.h .yrk i{height:auto;font-size:11px}
 .fo-dg .yrk b{background:var(--panel2);color:var(--chalk);cursor:default}.fo-dg .yrk b.t{background:color-mix(in srgb,var(--win) 70%,var(--panel2));color:#fff}.fo-dg .yrk b.bt{background:color-mix(in srgb,var(--loss) 70%,var(--panel2));color:#fff}
 .fo-dg .yrk b.na{background:transparent;border:1px dashed var(--line2)}
 .fo-dg .yrk i{color:var(--muted)}
@@ -682,8 +683,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
   .fo-hb .who small{white-space:normal}.fo-hb .row{grid-template-columns:20px minmax(0,1.6fr) 1fr 44px}
   .fo-dg .row{grid-template-columns:18px 86px 1fr 46px;gap:6px;padding:7px 10px}
   .fo-dg .who .av{display:none}
-  .fo-dg .yrk{gap:2px}.fo-dg .yrk b,.fo-dg .yrk i{width:100%;min-width:0;height:18px;font-size:9px}
-  .fo-dg .yrk{display:grid;grid-template-columns:repeat(8,1fr)}
+  .fo-dg .yrk{gap:2px}.fo-dg .yrk b,.fo-dg .yrk i{height:18px;font-size:9px;border-radius:4px}
   .fo-fr>div{padding:10px 12px;gap:10px}.fo-fr .main b{font-size:14px}
 }
 /* ---------- HOME: alive ---------- */
