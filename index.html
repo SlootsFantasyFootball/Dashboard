@@ -526,6 +526,8 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-tbl td:nth-child(2){text-align:left;width:100%}
 .an-tbl tbody tr:last-child td{border-bottom:0}
 .an-tbl tbody tr:hover{background:var(--hover)}
+.an-tbl tbody tr.sel{background:var(--gold-tint2)}
+#an-close-det{scroll-margin-top:calc(var(--hdrH,64px) + 70px)}
 .an-own{display:inline-flex;align-items:center;font-family:Archivo;font-weight:700}
 .an-own .av{width:22px;height:22px;margin-right:9px}.an-own .av.fallback{font-size:11px}
 .an-tbl .pos{color:var(--win);font-weight:700}.an-tbl .neg{color:var(--loss);font-weight:700}
@@ -574,6 +576,10 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-det .games{display:flex;flex-direction:column;font-size:13px}
 .an-det .games div{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
 .an-det .games .yr{color:var(--muted);width:86px;white-space:nowrap}
+.an-det .games.cl div{display:grid;grid-template-columns:84px 16px auto 1fr auto;gap:10px;align-items:baseline;white-space:nowrap}
+.an-det .games.cl .op{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.an-det .games.cl .mg{color:var(--muted);text-align:right}
+@media(max-width:620px){.an-det .games{font-size:12px}.an-det .games.cl div{grid-template-columns:auto 12px auto 1fr auto;gap:7px}.an-det .games.cl .op{font-size:11.5px}.an-det .stats .chip{font-size:11.5px}}
 .an-det .games .W{color:var(--win);font-weight:700}.an-det .games .L{color:var(--loss);font-weight:700}
 /* scatter + lines */
 .an-svg{display:block;width:100%;height:auto;overflow:visible}
@@ -22036,7 +22042,7 @@ const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
 let HM_DONE=false;
 
 /* ---------- ANALYTICS ---------- */
-const AN={panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
+const AN={sel:{},panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
 const AN_PANELS=[['luck','Luck'],['h2h','Head-to-head'],['consistency','Consistency'],['close','Close games'],['odds','Playoff odds'],['arcs','Career arcs']];
 const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AN_YEARS=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>b-a);
@@ -22057,7 +22063,7 @@ function anTable(id,cols,rows,defSort,defDir){
   const st=AN.sort[id]||{k:defSort,d:defDir||-1};AN.sort[id]=st;
   const sorted=rows.slice().sort((a,b)=>{const A=a[st.k],B=b[st.k];return (typeof A==='string'?A.localeCompare(B):(A-B))*st.d||a.o.localeCompare(b.o)});
   return `<div style="overflow-x:auto"><table class="an-tbl" data-id="${id}"><thead><tr><th>#</th><th data-k="o">Owner</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.cls||''}${st.k===c.k?' sorted':''}">${c.label}${st.k===c.k?(st.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`+
-    sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${anOwn(r.o)}</td>${cols.map(c=>`<td class="${c.cls||''}">${c.fmt?c.fmt(r[c.k],r):r[c.k]}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
+    sorted.map((r,i)=>`<tr data-o="${anEsc(r.o)}" class="${AN.sel&&AN.sel[id]===r.o?'sel':''}"><td>${i+1}</td><td>${anOwn(r.o)}</td>${cols.map(c=>`<td class="${c.cls||''}">${c.fmt?c.fmt(r[c.k],r):r[c.k]}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
 }
 function anBindTables(){document.querySelectorAll('.an-tbl[data-id] th[data-k]').forEach(th=>th.onclick=()=>{const id=th.closest('table').dataset.id,k=th.dataset.k,st=AN.sort[id];if(st.k===k)st.d*=-1;else{st.k=k;st.d=k==='o'?1:-1;}anRender();});}
 
@@ -22162,10 +22168,10 @@ function anCons(){
 
 /* ---- close games / robbed & stole ---- */
 function anClose(){
-  const W=anWeeks(anGames(AN.season)),R={};const get=o=>R[o]=R[o]||{o,cw:0,cl:0,rob:0,stole:0,g:0};
+  const W=anWeeks(anGames(AN.season)),R={},LOG={};const get=o=>R[o]=R[o]||{o,cw:0,cl:0,rob:0,stole:0,g:0};
   Object.values(W).forEach(sc=>{const ord=sc.slice().sort((a,b)=>b.p-a.p),n=ord.length;
     sc.forEach(x=>{const z=get(x.o);z.g++;const opp=sc.find(y=>y.o===x.opp);const m=Math.abs(x.p-(opp?opp.p:x.p));
-      if(m<AN.close){x.r==='W'?z.cw++:z.cl++;}
+      if(m<AN.close){x.r==='W'?z.cw++:z.cl++;const [s,w]=Object.keys(W).find(k=>W[k]===sc).split('|');(LOG[x.o]=LOG[x.o]||[]).push({s:+s,w:+w,opp:x.opp,r:x.r,pf:x.p,pa:opp?opp.p:0,m});}
       const rk=ord.indexOf(x)+1;if(x.r==='L'&&rk<=3)z.rob++;if(x.r==='W'&&rk>n-3)z.stole++;});});
   const rows=Object.values(R).filter(r=>AN.season!=='all'||DB.alltime[r.o]).map(r=>({...r,cg:r.cw+r.cl,cp:r.cw+r.cl?r.cw/(r.cw+r.cl):0,net:r.stole-r.rob}));
   const tot=rows.reduce((s,r)=>s+r.cw,0);
@@ -22178,7 +22184,20 @@ function anClose(){
   <div class="an-card"><h3>Close-game records<span class="tag">${anSeasonLbl(AN.season)} · ${tot} games decided by under ${AN.close} pts</span></h3>${anTable('close',[
     {k:'cw',label:'Close W–L',fmt:(v,r)=>`<b>${r.cw}–${r.cl}</b>`},{k:'cp',label:'Win %',fmt:(v,r)=>r.cg?(v*100).toFixed(0)+'%':'—'},
     {k:'rob',label:'Robbed',fmt:v=>v?`<span class="neg">${v}</span>`:'0'},{k:'stole',label:'Stole',fmt:v=>v?`<span class="pos">${v}</span>`:'0'},{k:'net',label:'Net',fmt:v=>`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${v}</span>`,cls:'hide-sm'}],rows,'cp')}
-  <div class="an-note">Robbed = lost while posting one of the week's three highest scores. Stole = won with one of the week's three lowest. ${choke&&choke!==clutch?`Worst close-game record: <b style="color:var(--chalk)">${anEsc(choke.o)}</b> ${choke.cw}–${choke.cl}.`:''}</div></div>`;
+  <div class="an-note">Tap an owner to see their close games below. Robbed = lost while posting one of the week's three highest scores. Stole = won with one of the week's three lowest. ${choke&&choke!==clutch?`Worst close-game record: <b style="color:var(--chalk)">${anEsc(choke.o)}</b> ${choke.cw}–${choke.cl}.`:''}</div></div>
+  <div class="an-card" id="an-close-det"><h3>Close-game log${AN.sel.close?`<span class="tag">${anSeasonLbl(AN.season)} · under ${AN.close} pts</span>`:''}</h3>${anCloseLog(AN.sel.close,LOG[AN.sel.close]||[])}</div>`;
+}
+function anCloseLog(o,gs){
+  if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner in the table to see every close game they played.</div>';
+  if(!gs.length)return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span></div><p style="color:var(--muted);margin:10px 0 0">No games decided by under ${AN.close} points ${AN.season==='all'?'':'in '+AN.season}.</p></div>`;
+  gs=gs.slice().sort((a,b)=>b.s-a.s||b.w-a.w);
+  const w=gs.filter(g=>g.r==='W'),l=gs.filter(g=>g.r==='L');
+  const tight=(a)=>a.length?a.reduce((m,g)=>g.m<m.m?g:m):null,tw=tight(w),tl=tight(l);
+  const avg=gs.reduce((s,g)=>s+g.m,0)/gs.length;
+  const opp={};gs.forEach(g=>{opp[g.opp]=(opp[g.opp]||0)+1});const top=Object.entries(opp).sort((a,b)=>b[1]-a[1])[0];
+  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><span class="rec">${w.length}–${l.length}</span><span style="color:var(--muted);font-size:13px;font-weight:600">in games decided by under ${AN.close} pts</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
+    <div class="stats"><span class="chip">avg margin <b style="margin-left:4px">${avg.toFixed(2)}</b></span>${tw?`<span class="chip">closest win <b style="margin-left:4px">${tw.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tw.opp)} (${tw.s} wk ${tw.w})</span>`:''}${tl?`<span class="chip">closest loss <b style="margin-left:4px">${tl.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tl.opp)} (${tl.s} wk ${tl.w})</span>`:''}<span class="chip">most often vs <b style="margin-left:4px">${anEsc(top[0])}</b>&nbsp;(${top[1]})</span></div>
+    <div class="games cl">${gs.map(g=>`<div><span class="yr">${g.s} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span><span class="op">vs ${anEsc(g.opp)}</span><span class="mg">${g.m.toFixed(2)}</span></div>`).join('')}</div></div>`;
 }
 
 /* ---- playoff odds by start ---- */
@@ -22234,6 +22253,7 @@ function anRender(){
   const on=$('#an-oddsN');if(on){on.oninput=()=>{$('#an-oddsN-v').textContent=on.value+' games'};on.onchange=()=>{AN.oddsN=+on.value;anRender();};}
   document.querySelectorAll('#an-era button').forEach(b=>b.onclick=()=>{AN.era=b.dataset.v;anRender();});
   document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{AN.h2h=[td.dataset.a,td.dataset.b];anRender();const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('.an-tbl[data-id="close"] tbody tr[data-o]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{AN.sel.close=tr.dataset.o;anRender();const d=$('#an-close-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};});
   document.querySelectorAll('.an-chip[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=AN.arcs.indexOf(o);if(i>=0)AN.arcs.splice(i,1);else{AN.arcs.push(o);if(AN.arcs.length>3)AN.arcs.shift();}anRender();});
   document.querySelectorAll('#an-panel [data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>anTipShow(e,el.dataset.tip));el.addEventListener('mouseleave',anTipHide);el.addEventListener('click',e=>{anTipShow(e,el.dataset.tip);clearTimeout(anTipHide.t);anTipHide.t=setTimeout(anTipHide,2200);});});
 }
