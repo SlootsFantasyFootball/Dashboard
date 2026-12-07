@@ -471,8 +471,10 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-pay-body{padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .hm-pay .pl{display:flex;gap:12px;align-items:flex-start}
 .hm-pay .lb{flex:0 0 40px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:6px}
-.hm-pay .pcs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-.hm-pay .pc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px 3px 3px;font-size:12.5px;white-space:nowrap}
+.hm-pay .pcs{display:flex;gap:8px;min-width:0}
+.hm-pay .pcs .pc{flex:1 1 0;justify-content:center;min-width:0}
+@media(max-width:820px){.hm-pay .pcs{flex-wrap:wrap;gap:6px}.hm-pay .pcs .pc{flex:0 0 auto}}
+.hm-pay .pc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;white-space:nowrap;cursor:default}
 .hm-pay .pc.open{padding-left:10px;border-style:dashed}
 .hm-pay .pc .av{width:20px;height:20px}.hm-pay .pc .av.fallback{font-size:10px}
 .hm-pay .pc .t{font-family:Archivo;font-weight:700}
@@ -523,6 +525,10 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-cutnote{color:var(--muted);font-size:11px;font-weight:600;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel2)}
 .hm-cutnote b{display:inline-block;width:18px;border-top:1px dashed var(--gold-dim);vertical-align:middle;margin-right:6px}
 .hm-recap{display:grid;grid-template-columns:1fr 1fr}
+.hm-grid-eq>.card{display:flex;flex-direction:column}
+.hm-grid-eq .hm-recap{flex:1 1 auto;grid-template-rows:1fr 1fr}
+.hm-grid-eq .hm-recap>div{display:flex;flex-direction:column;justify-content:center;padding:14px 20px}
+@media(min-width:821px){.hm-grid-eq .hm-recap .v{font-size:32px}.hm-grid-eq .hm-recap .s{font-size:13px}}
 .hm-recap>div{padding:13px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
 .hm-recap>div:nth-child(2n){border-right:0}
 .hm-recap>div:nth-last-child(-n+2){border-bottom:0}
@@ -21935,9 +21941,9 @@ function renderHome(){
     const tip=o=>{const z=won[o];return (z?`Weekly top score: week${z.wks.length>1?'s':''} ${z.wks.join(', ')}`:'')+(o===survivor?`${z?' · ':''}Survivor pool: last one standing after week ${survW} (out in order: ${outOrder.join(', ')})`:'')};
     const op=(t,v,who)=>`<span class="pc open"><span class="t">${t}</span><b>${money(v)}</b>${who?`<span class="who">${who}</span>`:''}</span>`;
     $('#hm-pay-h').innerHTML=`${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won</span>`;
-    $('#hm-pay').innerHTML=`<div class="pl"><span class="lb">Won</span><div class="pcs">`+
-      T.map(([o,z])=>`<span class="pc" title="${hmEsc(tip(o))}">${avatarHTML(o)}<span class="t">${hmEsc(o)}</span><b>${money(z.amt)}</b><span class="who">${z.bits.join(' + ')}</span></span>`).join('')+
-      `</div></div>`;
+    $('#hm-pay').innerHTML=`<div class="pcs">`+
+      T.map(([o,z])=>`<span class="pc" title="${hmEsc(z.bits.join(' + ')+' · '+tip(o))}">${avatarHTML(o)}<span class="t">${hmEsc(o)}</span><b>${money(z.amt)}</b></span>`).join('')+
+      `</div>`;
   } else $('.hm-pay').style.display='none';
   // this week in history
   const nw=thru+1;
@@ -21952,7 +21958,7 @@ function renderHome(){
     const bl=pick(mg);
     items.push([bl.s,'Biggest blowout',`<b>${hmEsc(bl.win)}</b> beat ${hmEsc(bl.lose)} by <b>${fmt(mg(bl))}</b>`]);
     const cl=pick(g=>-mg(g));
-    items.push([cl.s,'Closest game',`<b>${hmEsc(cl.win)}</b> edged ${hmEsc(cl.lose)} by <b>${fmt(mg(cl))}</b>`]);
+    items.push([cl.s,'Closest game',`<b>${hmEsc(cl.win)}</b> beat ${hmEsc(cl.lose)} by just <b>${fmt(mg(cl))}</b>`]);
     const sh=pick(g=>g.ws+g.ls);
     items.push([sh.s,'Shootout',`<b>${hmEsc(sh.win)}</b> ${fmt(sh.ws)}, ${hmEsc(sh.lose)} ${fmt(sh.ls)}: <b>${fmt(sh.ws+sh.ls)}</b> combined`]);
     const rec={};past.forEach(g=>{for(const [o,r,p] of [[g.win,'w',g.ws],[g.lose,'l',g.ls]]){if(!DB.alltime[o])continue;const z=rec[o]=rec[o]||{w:0,l:0,pf:0,n:0};z[r]++;z.pf+=p;z.n++;}});
