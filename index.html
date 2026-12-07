@@ -486,6 +486,8 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-champ .who{font-family:Archivo;font-weight:900;font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:3px 0 4px}
 .hm-champ .how{color:var(--muted);font-size:12.5px;font-weight:600}
 .hm-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:20px 0 0;align-items:start}
+.hm-table{margin-top:20px}
+.hm-grid-eq{grid-template-columns:1fr 1fr;align-items:stretch}
 .hm-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .hm-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .hm-tbl th{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding:9px 12px 7px;border-bottom:1px solid var(--line)}
@@ -574,7 +576,9 @@ a.card:hover{border-color:var(--gold-dim)}
   .hm-hero,.hm-grid{grid-template-columns:1fr}
   .hm-hero{padding-top:22px}
   .hm-owners{grid-template-columns:repeat(2,1fr)}
-  .hm-tbl td,.hm-tbl th{padding-left:8px;padding-right:8px}
+  .hm-tbl td,.hm-tbl th{padding-left:5px;padding-right:5px}
+  .hm-tbl{font-size:12.5px}
+  .hm-tbl .own .av{width:20px;height:20px;margin-right:6px}
   .hm-tbl .hide-sm{display:none}
 }
 @media(max-width:560px){.hm-champs{grid-template-columns:repeat(4,1fr);gap:7px}.hm-champs a{padding:10px 4px 9px;gap:5px}.hm-champs .av{width:34px;height:34px}.hm-champs .nm{font-size:12px}.hm-champs .ru{font-size:10px}}
@@ -619,14 +623,12 @@ a.card:hover{border-color:var(--gold-dim)}
       <a class="hm-champ" id="hm-champ"></a>
     </div>
 
-    <div class="hm-grid">
-      <div class="card hm-table"><h2><span id="hm-table-h"></span><span class="tag">by record, then points · tap an owner</span></h2>
-        <div id="hm-table"></div>
-      </div>
-      <div class="hm-col">
-        <div class="card"><h2 id="hm-recap-h"></h2><div class="hm-recap" id="hm-recap"></div></div>
-        <div class="card"><h2 id="hm-sg-h"></h2><div class="hm-sg" id="hm-sg"></div></div>
-      </div>
+    <div class="card hm-table"><h2><span id="hm-table-h"></span><span class="tag">tap an owner</span></h2>
+      <div id="hm-table"></div>
+    </div>
+    <div class="hm-grid hm-grid-eq">
+      <div class="card"><h2 id="hm-recap-h"></h2><div class="hm-recap" id="hm-recap"></div></div>
+      <div class="card"><h2 id="hm-sg-h"></h2><div class="hm-sg" id="hm-sg"></div></div>
     </div>
 
     <div class="hm-grid hm-grid-b">
@@ -21854,15 +21856,15 @@ function renderHome(){
   const rows=DB.owners.map(o=>{const s=(DB.seasons[o]||[]).find(z=>z.season===cur);if(!s)return null;
     const gm=(DB.ownerGames[o]||[]).filter(g=>g.s===cur).sort((a,b)=>a.w-b.w);
     let n=0;const r=gm.length?gm[gm.length-1].res:'';for(let k=gm.length-1;k>=0&&gm[k].res===r;k--)n++;
-    return {o,w:s.wins,l:s.losses,pf:s.pf,pfg:s.pfg,st:r?r+n:'',r,form:gm.slice(-5).map(g=>g.res)};}).filter(Boolean)
+    return {o,w:s.wins,l:s.losses,pf:s.pf,pfg:s.pfg,pa:s.pa,pag:s.pag,st:r?r+n:'',r,form:gm.slice(-5).map(g=>g.res)};}).filter(Boolean)
     .sort((a,b)=>b.w-a.w||b.pf-a.pf);
-  $('#hm-table-h').textContent=`${cur} ${IP?'so far':'regular season'}`;
+  $('#hm-table-h').textContent='Standings';
   const cut=6;
-  $('#hm-table').innerHTML=`<div style="overflow-x:auto"><table class="hm-tbl"><thead><tr><th>#</th><th>Owner</th><th>W–L</th><th>PF</th><th class="hide-sm">PF/G</th><th>Streak</th><th class="hide-sm">Last 5</th></tr></thead><tbody>`+
+  $('#hm-table').innerHTML=`<div style="overflow-x:auto"><table class="hm-tbl"><thead><tr><th>#</th><th>Owner</th><th>W–L</th><th>PF</th><th class="hide-sm">PF/G</th><th>PA</th><th class="hide-sm">PA/G</th><th>Streak</th><th class="hide-sm">Last 5</th></tr></thead><tbody>`+
     rows.map((t,k)=>`<tr data-o="${hmEsc(t.o)}" class="${k===cut-1?'cut':''}"><td>${k+1}</td><td><span class="own">${avatarHTML(t.o)}${hmEsc(t.o)}</span></td>
-      <td class="rec">${t.w}–${t.l}</td><td>${fmt(t.pf)}</td><td class="hide-sm">${fmt(t.pfg)}</td><td class="st ${t.r}">${t.st}</td>
+      <td class="rec">${t.w}–${t.l}</td><td>${fmt(t.pf)}</td><td class="hide-sm">${fmt(t.pfg)}</td><td>${fmt(t.pa)}</td><td class="hide-sm">${fmt(t.pag)}</td><td class="st ${t.r}">${t.st}</td>
       <td class="hide-sm"><span class="form">${t.form.map(r=>`<i class="${r}"></i>`).join('')}</span></td></tr>`).join('')+
-    `</tbody></table></div><div class="hm-cutnote"><b></b>top 6 make the playoffs · ESPN tiebreakers may differ</div>`;
+    `</tbody></table></div><div class="hm-cutnote"><b></b>top 6 make the playoffs · ties broken by points for</div>`;
   $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>tr.onclick=()=>go(hmOwn(tr.dataset.o)+'/'+cur));
   // last week recap
   const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
