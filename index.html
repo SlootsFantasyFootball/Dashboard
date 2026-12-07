@@ -466,6 +466,25 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .faq-sheet .trades-lede{margin:0 0 6px}
 .faq-sheet .faq-body{padding:0}
 
+
+.hm-pay{margin-top:16px}
+.hm-pay-body{display:grid;grid-template-columns:1fr 1.15fr}
+.hm-pay-body>div{padding:14px 18px 16px;min-width:0}
+.hm-pay-body>div+div{border-left:1px solid var(--line)}
+.hm-pay .sub{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;display:flex;gap:8px}
+.hm-pay .sub span{margin-left:auto;color:var(--gold-ink)}
+.hm-pay .row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.hm-pay .row:last-child{border-bottom:0}
+.hm-pay .row .av{width:22px;height:22px}.hm-pay .row .av.fallback{font-size:11px}
+.hm-pay .nm{font-family:Archivo;font-weight:700}
+.hm-pay .wks{color:var(--muted);font-size:11.5px;font-weight:600}
+.hm-pay .amt{margin-left:auto;font-family:Archivo;font-weight:900;color:var(--win);white-space:nowrap}
+.hm-pay .amt.open{color:var(--gold-ink)}
+.hm-pay .what{display:flex;flex-direction:column;min-width:0}
+.hm-pay .what b{font-weight:700}
+.hm-pay .what small{color:var(--muted);font-size:11.5px;font-weight:600}
+.hm-pay .what small strong{color:var(--chalk);font-weight:700}
+@media(max-width:820px){.hm-pay-body{grid-template-columns:1fr}.hm-pay-body>div+div{border-left:0;border-top:1px solid var(--line)}}
 /* ---------- HOME ---------- */
 .nav-ico{width:17px;height:17px;display:none}
 @media(max-width:820px){#nav-home .nav-ico{display:block}#nav-home .nav-home-txt{display:none}#nav-home{flex:0 0 34px!important}}
@@ -630,6 +649,7 @@ a.card:hover{border-color:var(--gold-dim)}
       <div class="card"><h2 id="hm-recap-h"></h2><div class="hm-recap" id="hm-recap"></div></div>
       <div class="card"><h2 id="hm-sg-h"></h2><div class="hm-sg" id="hm-sg"></div></div>
     </div>
+    <div class="card hm-pay"><h2 id="hm-pay-h"></h2><div class="hm-pay-body" id="hm-pay"></div></div>
 
     <div class="hm-grid hm-grid-b">
       <a class="card hm-pr" id="hm-pr" href="#/power"></a>
@@ -21889,6 +21909,37 @@ function renderHome(){
   $('#hm-sg-h').innerHTML=`🍺 ${cur} shotgun count <span class="tag">${sgTot} week${sgTot===1?'':'s'}</span>`;
   $('#hm-sg').innerHTML=sg.map(s=>`<div class="row">${avatarHTML(s.o)}<span class="nm">${hmEsc(s.o)}</span><span class="bar"><i style="width:${s.n/sgMax*100}%"></i></span><span class="n">${s.n}</span></div>`).join('')+
     (clean.length?`<div class="foot">Clean so far: ${clean.map(hmEsc).join(', ')}</div>`:'');
+  // payouts (current season)
+  const PAY={weekly:20,regWeeks:14,survivor:30,first:30,pf:30,game:30,champ:600,second:125,third:75};
+  if(IP){
+    const won={};let paid=0;
+    for(let w=1;w<=Math.min(thru,PAY.regWeeks);w++){
+      const sc=[];DB.games.filter(g=>g.s===cur&&g.w===w).forEach(g=>{sc.push([g.win,g.ws]);sc.push([g.lose,g.ls])});
+      if(!sc.length)continue;const hi=Math.max(...sc.map(s=>s[1]));const ws=sc.filter(s=>s[1]===hi);
+      ws.forEach(([o])=>{const z=won[o]=won[o]||{amt:0,wks:[]};z.amt+=PAY.weekly/ws.length;z.wks.push(w)});paid+=PAY.weekly;
+    }
+    const W=Object.entries(won).sort((a,b)=>b[1].amt-a[1].amt||a[0].localeCompare(b[0]));
+    const money=v=>'$'+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+    const curG=DB.games.filter(g=>g.s===cur);
+    const bigG=curG.reduce((a,b)=>Math.max(b.ws,b.ls)>Math.max(a.ws,a.ls)?b:a);
+    const bigO=bigG.ws>=bigG.ls?bigG.win:bigG.lose, bigS=Math.max(bigG.ws,bigG.ls);
+    const pfL=rows.slice().sort((a,b)=>b.pf-a.pf)[0], first=rows[0];
+    const left=Math.max(0,PAY.regWeeks-thru);
+    const total=PAY.weekly*PAY.regWeeks+PAY.survivor+PAY.first+PAY.pf+PAY.game+PAY.champ+PAY.second+PAY.third;
+    const open=(t,d,v)=>`<div class="row"><span class="what"><b>${t}</b><small>${d}</small></span><span class="amt open">${money(v)}</span></div>`;
+    $('#hm-pay-h').innerHTML=`💰 ${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won so far</span>`;
+    $('#hm-pay').innerHTML=`<div><div class="sub">Weekly top scorer · ${money(PAY.weekly)}/week<span>${money(paid)}</span></div>`+
+      W.map(([o,z])=>`<div class="row">${avatarHTML(o)}<span class="what"><span class="nm">${hmEsc(o)}</span><span class="wks">week${z.wks.length>1?'s':''} ${z.wks.join(', ')}</span></span><span class="amt">${money(z.amt)}</span></div>`).join('')+
+      `</div><div><div class="sub">Still to be decided<span>${money(total-paid)}</span></div>`+
+      (left?open(`Weekly top scorer, week${left>1?'s':''} ${thru+1}${left>1?'–'+PAY.regWeeks:''}`,`${money(PAY.weekly)} each`,PAY.weekly*left):'')+
+      open('First place, regular season',`Leader: <strong>${hmEsc(first.o)}</strong> ${first.w}–${first.l}`,PAY.first)+
+      open('Most points, regular season',`Leader: <strong>${hmEsc(pfL.o)}</strong> ${fmt(pfL.pf)}`,PAY.pf)+
+      open('Highest single-game score',`Leader: <strong>${hmEsc(bigO)}</strong> ${fmt(bigS)} (week ${bigG.w})`,PAY.game)+
+      open('Survivor pool','Paid at the end of the pool',PAY.survivor)+
+      open('Champion','Playoffs, weeks 15–17',PAY.champ)+
+      open('Second place','Playoffs',PAY.second)+
+      open('Third place','Playoffs',PAY.third)+`</div>`;
+  } else $('.hm-pay').style.display='none';
   // this week in history
   const nw=thru+1;
   const past=DB.games.filter(g=>g.w===nw&&g.s<cur);
