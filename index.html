@@ -513,6 +513,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-tile .s{color:var(--muted);font-size:12px;font-weight:600}
 .an-card{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
 .an-card>h3 .tag{white-space:nowrap}
+@media(max-width:620px){.an-card>h3 .tag{white-space:normal;margin-left:0}}
 .an-card>h3{flex-wrap:wrap;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-family:Archivo;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:baseline}
 .an-card>h3 .tag{margin-left:auto;color:var(--muted);font:600 11.5px Inter,system-ui}
 .an-note{color:var(--muted);font-size:12px;padding:10px 16px;border-top:1px solid var(--line)}
@@ -552,12 +553,12 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-list .mut{color:var(--muted);font-size:12px}
 .an-list .v{margin-left:auto;font-family:Archivo;font-weight:900}
 /* h2h matrix */
-.an-mx-wrap{overflow:auto;padding:10px}
+.an-mx-wrap{overflow-x:auto;overflow-y:hidden;padding:10px}
 .an-mx{border-collapse:separate;border-spacing:2px;font-size:12px;margin:0 auto;width:auto}
 .an-mx th{font-weight:700;color:var(--muted);padding:2px}
 .an-mx thead th{height:40px;vertical-align:bottom}
 .an-mx thead th .av{width:26px;height:26px;margin:0 auto}
-.an-mx tbody th{text-align:left;white-space:nowrap;vertical-align:middle;position:sticky;left:0;background:var(--panel);z-index:1;padding-right:8px}
+.an-mx tbody th{text-align:left;white-space:nowrap;vertical-align:middle;padding-right:8px}
 .an-mx tbody th .an-own{font-size:12.5px}
 .an-mx td{width:54px;min-width:46px;white-space:nowrap;height:34px;text-align:center;border-radius:5px;font-family:Archivo;font-weight:800;cursor:pointer;color:var(--chalk);position:relative}
 .an-mx td.self{background:var(--panel2);cursor:default}
@@ -22398,11 +22399,10 @@ function anInj(){
   const per=all&&AN.injMode==='per';
   const rows=Object.keys(S).map(o=>({o,v:per?S[o]/N[o]:S[o],tot:S[o],n:N[o],g:G[o],top:all?[]:(FO.inj[AN.season+'|'+o]||[0,0,[]])[2]})).sort((a,b)=>b.v-a.v);
   const costly=FO.costly.filter(r=>all||r[0]===+AN.season).slice(0,5);
-  let hard='';if(all){const ys=[...new Set(Object.keys(FO.inj).map(k=>+k.split('|')[0]))].sort();hard=' Hardest hit each year: '+ys.map(y=>{let b=null,bv=-1;Object.entries(FO.inj).forEach(([k,v])=>{if(+k.split('|')[0]===y&&v[0]>bv&&DB.alltime[foOwner(k)]){bv=v[0];b=foOwner(k)}});return `’${String(y).slice(2)} ${b}`}).join(', ')+'.';}
   return `<div class="an-head"><div><h2>Injuries</h2><p>Points each owner’s best lineup lost because injured players couldn’t play, while they were on that owner’s roster.</p></div><div class="an-ctl">${all?foSeg('an-injmode',[['per','Per season'],['tot','Total']],AN.injMode):''}${anSeasonSel()}</div></div>
   <div class="an-card"><h3>Points lost to injuries<span class="tag">${anSeasonLbl(AN.season)}${per?' · average per season':''}</span></h3>
     ${foHBars(rows,v=>'−'+v.toFixed(0),'var(--loss)',r=>all?`${r.tot.toFixed(0)} total · ${r.g} games missed · ${r.n} season${r.n>1?'s':''}`:(r.top.length?r.top.map(([n,p])=>`${anEsc(n)} ${p.toFixed(0)}`).join(', '):`${r.g} games missed`))}
-    ${foNote('A missed game = a QB, RB, WR or TE with no game stats that week, outside his bye. Injured players count at their healthy average for that season. Suspensions, the exempt list, personal leave and known COVID-list games are left out.'+hard)}</div>
+    <div class="an-note">Injured players count at their healthy average for that season. Suspensions, the exempt list, personal leave and known COVID-list games are left out.</div>
   <div class="an-card"><h3>Costliest injuries<span class="tag">${anSeasonLbl(AN.season)}</span></h3><div class="an-list">${costly.map(([y,o,n,v],i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(o)}<span><div class="nm">${anEsc(n)}</div><div class="mut">${anEsc(o)} · ${y}</div></span><span class="v" style="color:var(--loss)">−${v.toFixed(0)}</span></div>`).join('')||'<div class="mut">None</div>'}</div></div>`;
 }
 /* draft */
