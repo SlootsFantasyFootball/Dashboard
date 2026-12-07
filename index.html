@@ -580,6 +580,8 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-det .games.cl div{display:grid;grid-template-columns:84px 16px auto 1fr auto;gap:10px;align-items:baseline;white-space:nowrap}
 .an-det .games.cl .op{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .an-det .games.cl .mg{color:var(--muted);text-align:right}
+.an-det .games.cl .yap{display:none}
+@media(max-width:400px){.an-det .games.cl div{gap:5px;font-size:11.5px}.an-det .games.cl .y20{display:none}.an-det .games.cl .yr{width:auto}.an-det .games.cl .yap{display:inline}.an-det .games.cl .op{font-size:11px}}
 @media(max-width:620px){.an-det .games{font-size:12px}.an-det .games.cl div{grid-template-columns:auto 12px auto 1fr auto;gap:7px}.an-det .games.cl .op{font-size:11.5px}.an-det .stats .chip{font-size:11.5px}}
 .an-det .games .W{color:var(--win);font-weight:700}.an-det .games .L{color:var(--loss);font-weight:700}
 /* scatter + lines */
@@ -596,7 +598,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-svg .arc.hi{stroke-width:2.5;opacity:1}
 .an-svg .arcdot{stroke:var(--panel);stroke-width:2}
 .an-svg .lbl{font:800 12px Archivo,Inter,system-ui}
-.an-tip{position:fixed;z-index:60;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12.5px;box-shadow:0 10px 30px -12px var(--shadow);opacity:0;transition:opacity .12s;max-width:240px}
+.an-tip{max-width:min(240px,calc(100vw - 16px));position:fixed;z-index:60;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12.5px;box-shadow:0 10px 30px -12px var(--shadow);opacity:0;transition:opacity .12s;max-width:240px}
 .an-tip.on{opacity:1}
 .an-tip b{font-family:Archivo}
 .an-chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -615,7 +617,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-odds .who{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
 .an-odds .who span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--chalk);background:var(--gold-tint2);border-radius:999px;padding:2px 8px 2px 2px}
 .an-odds .who .av{width:16px;height:16px}.an-odds .who .av.fallback{font-size:9px}
-.an-odds .empty{color:var(--muted2)}
+.an-odds .empty{color:var(--muted2);padding:0}
 @media(max-width:820px){
   .an-tiles,.an-two{grid-template-columns:1fr}
   .an-ctl{margin-left:0;width:100%}
@@ -22123,7 +22125,7 @@ const anOwn=o=>`<span class="an-own">${avatarHTML(o)}${anEsc(o)}</span>`;
 const anOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 const anSign=v=>{v=Math.round(v*10)/10;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);};
 function anTip(){let t=$('#an-tip');if(!t){t=document.createElement('div');t.id='an-tip';t.className='an-tip';document.body.appendChild(t);}return t;}
-function anTipShow(e,html){const t=anTip();t.innerHTML=html;t.classList.add('on');const r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;t.style.left=x+'px';t.style.top=y+'px';}
+function anTipShow(e,html){const t=anTip();t.innerHTML=html;t.classList.add('on');const r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;x=Math.max(8,Math.min(x,innerWidth-r.width-8));y=Math.max(8,y);t.style.left=x+'px';t.style.top=y+'px';}
 function anTipHide(){const t=$('#an-tip');if(t)t.classList.remove('on');}
 // sortable table: cols [{k,label,fmt,cls,num}] ; rows objects
 function anTable(id,cols,rows,defSort,defDir){
@@ -22299,7 +22301,7 @@ function anCloseLog(o,gs){
   const opp={};gs.forEach(g=>{opp[g.opp]=(opp[g.opp]||0)+1});const top=Object.entries(opp).sort((a,b)=>b[1]-a[1])[0];
   return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><span class="rec">${w.length}–${l.length}</span><span style="color:var(--muted);font-size:13px;font-weight:600">in games decided by under ${AN.close} pts</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
     <div class="stats"><span class="chip">avg margin <b style="margin-left:4px">${avg.toFixed(2)}</b></span>${tw?`<span class="chip">closest win <b style="margin-left:4px">${tw.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tw.opp)} (${tw.s} wk ${tw.w})</span>`:''}${tl?`<span class="chip">closest loss <b style="margin-left:4px">${tl.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tl.opp)} (${tl.s} wk ${tl.w})</span>`:''}<span class="chip">most often vs <b style="margin-left:4px">${anEsc(top[0])}</b>&nbsp;(${top[1]})</span></div>
-    <div class="games cl">${gs.map(g=>`<div><span class="yr">${g.s} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span><span class="op">vs ${anEsc(g.opp)}</span><span class="mg">${g.m.toFixed(2)}</span></div>`).join('')}</div></div>`;
+    <div class="games cl">${gs.map(g=>`<div><span class="yr"><span class="y20">20</span><span class="yap">’</span>${String(g.s).slice(2)} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span><span class="op">vs ${anEsc(g.opp)}</span><span class="mg">${g.m.toFixed(2)}</span></div>`).join('')}</div></div>`;
 }
 
 /* ---- playoff odds by start ---- */
@@ -22395,7 +22397,7 @@ function anRoster(){
 /* injuries */
 function anInj(){
   const all=AN.season==='all';const S={},N={},G={};
-  Object.entries(FO.inj).forEach(([k,[v,g,t]])=>{const o=foOwner(k);if(!DB.alltime[o])return;N[o]=(N[o]||0)+1;if(!foKeyOK(k))return;S[o]=(S[o]||0)+v;G[o]=(G[o]||0)+g;});
+  Object.entries(FO.inj).forEach(([k,[v,g,t]])=>{const o=foOwner(k);if(all&&!DB.alltime[o])return;N[o]=(N[o]||0)+1;if(!foKeyOK(k))return;S[o]=(S[o]||0)+v;G[o]=(G[o]||0)+g;});
   const per=all&&AN.injMode==='per';
   const rows=Object.keys(S).map(o=>({o,v:per?S[o]/N[o]:S[o],tot:S[o],n:N[o],g:G[o],top:all?[]:(FO.inj[AN.season+'|'+o]||[0,0,[]])[2]})).sort((a,b)=>b.v-a.v);
   const costly=FO.costly.filter(r=>all||r[0]===+AN.season).slice(0,5);
