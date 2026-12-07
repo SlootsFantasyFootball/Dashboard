@@ -488,7 +488,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 /* ---------- ANALYTICS ---------- */
 :root{--an-s1:#338ced;--an-s2:#e76624;--an-s3:#00a888}
 :root[data-theme="light"]{--an-s1:#257de0;--an-s2:#f47230;--an-s3:#00b894}
-.an-tabs{display:flex;gap:6px;margin:18px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(var(--hdrH,64px) + 8px);z-index:5}
+.an-tabs{display:flex;gap:6px;margin:18px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow-x:auto;scrollbar-width:none}
 .an-tabs::-webkit-scrollbar{display:none}
 .an-tabs button{flex:1 0 auto;border:0;background:none;color:var(--muted);font:700 13px Inter,system-ui;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .an-tabs button:hover{color:var(--chalk)}
@@ -22208,8 +22208,8 @@ function anOdds(){
   yrs.forEach(y=>{const made=anMadePO(y);if(!made)return;const per={};DB.games.filter(g=>g.s===y).forEach(g=>{(per[g.win]=per[g.win]||[]).push({w:g.w,r:'W'});(per[g.lose]=per[g.lose]||[]).push({w:g.w,r:'L'});});
     Object.entries(per).forEach(([o,gs])=>{gs.sort((a,b)=>a.w-b.w);if(gs.length<N)return;const w=gs.slice(0,N).filter(g=>g.r==='W').length;const z=B[w]=B[w]||{n:0,m:0,list:[]};z.n++;teams++;if(made.has(o))z.m++;z.list.push(o+' '+y+(made.has(o)?' ✓':''));});});
   const cur={};if(AN_CUR&&DB.inProgress.thruWeek>=N){DB.owners.forEach(o=>{const gs=(DB.ownerGames[o]||[]).filter(g=>g.s===AN_CUR).sort((a,b)=>a.w-b.w);if(gs.length>=N){const w=gs.slice(0,N).filter(g=>g.res==='W').length;(cur[w]=cur[w]||[]).push(o);}});}
-  const rowsH=[];for(let w=N;w>=0;w--){const z=B[w];const pc=z?z.m/z.n:null;
-    rowsH.push(`<div><span class="r">${w}–${N-w}</span><span class="bar" data-tip="${z?anEsc(z.list.join(' · ')):'No team has started this way'}"><i style="width:${pc==null?0:pc*100}%"></i></span><span class="n">${z?`<b>${Math.round(pc*100)}%</b> · ${z.m} of ${z.n}`:'<span class="empty">never</span>'}</span>${cur[w]?`<span class="who">${cur[w].map(o=>`<span>${avatarHTML(o)}${anEsc(o)} '${String(AN_CUR).slice(2)}</span>`).join('')}</span>`:''}</div>`);}
+  const rowsH=[];for(let w=N;w>=0;w--){const z=B[w];if(!z&&!cur[w])continue;const pc=z?z.m/z.n:null;
+    rowsH.push(`<div><span class="r">${w}–${N-w}</span><span class="bar" data-tip="${z?anEsc(z.list.join(' · ')):'No team has started this way'}"><i style="width:${pc==null?0:pc*100}%"></i></span><span class="n">${z?`<b>${Math.round(pc*100)}%</b> · ${z.m} of ${z.n}`:'<span class="empty">no history</span>'}</span>${cur[w]?`<span class="who">${cur[w].map(o=>`<span>${avatarHTML(o)}${anEsc(o)} '${String(AN_CUR).slice(2)}</span>`).join('')}</span>`:''}</div>`);}
   const maxN=Math.min(...yrs.map(y=>Math.max(...DB.games.filter(g=>g.s===y).map(g=>g.w))));
   return `<div class="an-head"><div><h2>Playoff odds by start</h2><p>How often teams with a given record after ${N} game${N>1?'s':''} went on to make the playoffs. Gold pills show where this year's teams stood at the same point.</p></div>
     <div class="an-ctl"><label>After <input type="range" id="an-oddsN" min="1" max="${maxN}" value="${N}"><span class="val" id="an-oddsN-v">${N} games</span></label>
