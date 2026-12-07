@@ -768,9 +768,6 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-tabs-wrap::after{right:1px;border-radius:0 999px 999px 0;background:linear-gradient(270deg,var(--panel) 50%,transparent)}
 .an-tabs-wrap.fl::before,.an-tabs-wrap.fr::after{opacity:1}
 .an-tabs-wrap .an-chev{display:none}
-.an-tabs-wrap.fr .an-tabs{padding-right:30px}
-.an-tabs-wrap.fr::after{content:"›";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;box-sizing:border-box}
-.an-tabs-wrap.fl::before{content:"‹";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;padding-left:12px;box-sizing:border-box}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -22549,9 +22546,9 @@ function anDraft(){
   <div class="an-card"><h3>Draft grades<span class="tag">2018–2025 · boxes = rank each season</span></h3>${grid}
     ${foNote('Tap an owner or a season box to see the picks. '+(AN.draftMode==='team'?'<b style="color:var(--chalk)">Drafted team:</b> each week’s best lineup using only the players that owner drafted, compared with the league average (points per week).':'<b style="color:var(--chalk)">Healthy picks:</b> each pick judged on points per game when healthy, compared with what that draft slot usually returns, so injured picks aren’t punished.'))}</div>
   <div class="an-card fo-det" id="fo-ddet"><h3>${AN.dSel?`${anEsc(AN.dSel)}’s drafts`:'Draft history'}<span class="tag">each pick vs what that slot usually returns</span></h3>${foDraftDet(AN.dSel)}</div>
+  <div class="an-card" id="fo-fpc"><h3>Draft fingerprint<span class="tag">most common position by round · brighter = more consistent</span></h3>${fp}${foFpDet()}</div>
   <div class="an-card"><h3>Draft tendencies<span class="tag">2018–2026 · earliest QB taker first</span></h3>${tend}
-    <div class="an-note">1st QB, 1st TE, K and D/ST = average round of each owner’s first pick at that position. Earliest kicker ever: ${anEsc(ek[3])} by ${anEsc(ek[2])} in round ${ek[0]} (${ek[1]}). Earliest defense: ${anEsc(ed[3])} by ${anEsc(ed[2])} in round ${ed[0]} (${ed[1]}).</div></div>
-  <div class="an-card" id="fo-fpc"><h3>Draft fingerprint<span class="tag">most common position by round · brighter = more consistent</span></h3>${fp}${foFpDet()}</div>`;
+    <div class="an-note">1st QB, 1st TE, K and D/ST = average round of each owner’s first pick at that position. Earliest kicker ever: ${anEsc(ek[3])} by ${anEsc(ek[2])} in round ${ek[0]} (${ek[1]}). Earliest defense: ${anEsc(ed[3])} by ${anEsc(ed[2])} in round ${ed[0]} (${ed[1]}).</div></div>`;
 }
 function foDraftDet(o){
   if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner or a season box above to see every pick they made that year.</div>';
@@ -22610,16 +22607,16 @@ function anRender(){
    t.onscroll=anTabFade;anTabFade();}
   const cl=$('#an-close');if(cl){cl.oninput=()=>{$('#an-close-v').textContent=cl.value+' pts'};cl.onchange=()=>{AN.close=+cl.value;anRender();};}
   const on=$('#an-oddsN');if(on){on.oninput=()=>{$('#an-oddsN-v').textContent=on.value+' games'};on.onchange=()=>{AN.oddsN=+on.value;anRender();};}
-  const FOA={dsel:d=>{if(AN.dSel!==d.o){AN.dSel=d.o;AN.dYear=null;}return '#fo-ddet'},dyr:d=>{AN.dSel=d.o;AN.dYear=+d.y;return '#fo-ddet'},fp:d=>{AN.fp=AN.fp&&AN.fp[0]===d.o&&AN.fp[1]===+d.r?null:[d.o,+d.r];return null},
-    rsel:d=>{AN.rSel=AN.rSel===d.o?null:d.o;return AN.rSel?'#fo-rdet':null},wpos:d=>{AN.wPos=d.v;return null},isel:d=>{AN.iSel=AN.iSel===d.o?null:d.o;return AN.iSel?'#fo-idet':null},icost:d=>{AN.iCost=AN.iCost===d.k?null:d.k;return null},iyr:d=>{AN.season=+d.y;const s=$('#an-season');return '#fo-idet'}};
-  document.querySelectorAll('#an-panel [data-act]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const d=el.dataset,inDet=!!el.closest('.fo-det');const go2=FOA[d.act](d);const y0=scrollY;anRender();
+  const FOA={dsel:d=>{if(AN.dSel===d.o){AN.dSel=null;AN.dYear=null;return null;}AN.dSel=d.o;AN.dYear=null;return '#fo-ddet'},dyr:(d,inDet)=>{if(!inDet&&AN.dSel===d.o&&AN.dYear===+d.y){AN.dSel=null;AN.dYear=null;return null;}AN.dSel=d.o;AN.dYear=+d.y;return '#fo-ddet'},fp:d=>{AN.fp=AN.fp&&AN.fp[0]===d.o&&AN.fp[1]===+d.r?null:[d.o,+d.r];return null},
+    rsel:d=>{AN.rSel=AN.rSel===d.o?null:d.o;return AN.rSel?'#fo-rdet':null},wpos:d=>{AN.wPos=AN.wPos===d.v?'all':d.v;return null},isel:d=>{AN.iSel=AN.iSel===d.o?null:d.o;return AN.iSel?'#fo-idet':null},icost:d=>{AN.iCost=AN.iCost===d.k?null:d.k;return null},iyr:d=>{AN.season=+d.y;const s=$('#an-season');return '#fo-idet'}};
+  document.querySelectorAll('#an-panel [data-act]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const d=el.dataset,inDet=!!el.closest('.fo-det');const go2=FOA[d.act](d,inDet);const y0=scrollY;anRender();
     if(d.act==='fp'){scrollTo(0,y0);return;}
     if(go2&&!inDet){const t=$(go2);if(t){const r=t.getBoundingClientRect();if(r.top>innerHeight*0.6||r.top<0)t.scrollIntoView({behavior:'smooth',block:'start'});}}else scrollTo(0,y0);});
   [['#an-injmode','injMode'],['#an-draftmode','draftMode'],['#an-trademode','tradeMode']].forEach(([s,k])=>document.querySelectorAll(s+' button').forEach(b=>b.onclick=()=>{AN[k]=b.dataset.v;anRender();}));
   document.querySelectorAll('#an-luckmode button').forEach(b=>b.onclick=()=>{AN.luckMode=b.dataset.v;anRender();});
   document.querySelectorAll('#an-era button').forEach(b=>b.onclick=()=>{AN.era=b.dataset.v;anRender();});
-  document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{AN.h2h=[td.dataset.a,td.dataset.b];anRender();const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
-  document.querySelectorAll('.an-tbl[data-id="close"] tbody tr[data-o]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{AN.sel.close=tr.dataset.o;anRender();const d=$('#an-close-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};});
+  document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{const same=AN.h2h&&AN.h2h[0]===td.dataset.a&&AN.h2h[1]===td.dataset.b;AN.h2h=same?null:[td.dataset.a,td.dataset.b];const y0=scrollY;anRender();if(same){scrollTo(0,y0);return;}const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('.an-tbl[data-id="close"] tbody tr[data-o]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{const same=AN.sel.close===tr.dataset.o;AN.sel.close=same?null:tr.dataset.o;const y0=scrollY;anRender();if(same){scrollTo(0,y0);return;}const d=$('#an-close-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};});
   document.querySelectorAll('.an-chip[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=AN.arcs.indexOf(o);if(i>=0)AN.arcs.splice(i,1);else{AN.arcs.push(o);if(AN.arcs.length>3)AN.arcs.shift();}anRender();});
   document.querySelectorAll('#an-panel [data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>anTipShow(e,el.dataset.tip));el.addEventListener('mouseleave',anTipHide);el.addEventListener('click',e=>{anTipShow(e,el.dataset.tip);clearTimeout(anTipHide.t);anTipHide.t=setTimeout(anTipHide,2200);});});
 }
