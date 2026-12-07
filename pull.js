@@ -49,7 +49,8 @@ const POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'D/ST' };
           const act = (p.stats || []).find(s => s.scoringPeriodId === w && s.statSourceId === 0 && s.statSplitTypeId === 1);
           const prj = (p.stats || []).find(s => s.scoringPeriodId === w && s.statSourceId === 1 && s.statSplitTypeId === 1);
           return [p.id, e.lineupSlotId, act ? Math.round(act.appliedTotal * 100) / 100 : null, prj ? Math.round(prj.appliedTotal * 100) / 100 : null,
-            e.injuryStatus || p.injuryStatus || null, e.acquisitionType || null, e.acquisitionDate || null];
+            e.injuryStatus || p.injuryStatus || null, e.acquisitionType || null, e.acquisitionDate || null,
+            act ? Object.values(act.stats || {}).filter(v => v !== 0).length : null];   // [7] = number of non-zero raw stats that week (0 = no recorded game activity)
         });
       });
       (d.transactions || []).forEach(x => {
