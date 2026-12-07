@@ -528,6 +528,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-tbl tbody tr:last-child td{border-bottom:0}
 .an-tbl tbody tr:hover{background:var(--hover)}
 .an-tbl tbody tr.sel{background:var(--gold-tint2)}
+#an-panel .sel::after{content:none}#an-panel tr.sel{position:static}
 #an-close-det{scroll-margin-top:calc(var(--hdrH,64px) + 70px)}
 .an-own{display:inline-flex;align-items:center;font-family:Archivo;font-weight:700}
 .an-own .av{width:22px;height:22px;margin-right:9px}.an-own .av.fallback{font-size:11px}
@@ -767,6 +768,9 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-tabs-wrap::before{left:1px;border-radius:999px 0 0 999px;background:linear-gradient(90deg,var(--panel) 50%,transparent)}
 .an-tabs-wrap::after{right:1px;border-radius:0 999px 999px 0;background:linear-gradient(270deg,var(--panel) 50%,transparent)}
 .an-tabs-wrap.fl::before,.an-tabs-wrap.fr::after{opacity:1}
+.an-tabs-wrap.fr .an-tabs{padding-right:30px}
+.an-tabs-wrap.fr::after{content:"›";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;box-sizing:border-box}
+.an-tabs-wrap.fl::before{content:"‹";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;padding-left:12px;box-sizing:border-box}
 .an-tabs-wrap .an-chev{display:none}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
@@ -22633,7 +22637,7 @@ function anHash(){
   if(AN_SEASON_P.includes(k)&&AN.season!=='all')s.push(AN.season);
   return '#/analytics/'+[k,...s].map(v=>encodeURIComponent(v)).join('/');
 }
-function anSyncHash(){if(!/^#\/analytics/.test(location.hash))return;const h=anHash();if(decodeURIComponent(location.hash)!==decodeURIComponent(h))history.replaceState(null,'',h);}
+function anSyncHash(){if(!/^#\/analytics/.test(location.hash))return;const h=anHash();if(decodeURIComponent(location.hash)!==decodeURIComponent(h)){try{history.replaceState(null,'',h);}catch(e){}}}
 function renderAnalytics(p,rest){
   if(p&&AN_PANELS.some(([k])=>k===p))AN.panel=p;
   rest=rest||[];const isOwner=o=>DB.owners.includes(o)||!!DB.alltime[o]||o==='Andrew';
