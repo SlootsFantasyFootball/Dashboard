@@ -22210,12 +22210,12 @@ function anOdds(){
   const cur={};if(AN_CUR&&DB.inProgress.thruWeek>=N){DB.owners.forEach(o=>{const gs=(DB.ownerGames[o]||[]).filter(g=>g.s===AN_CUR).sort((a,b)=>a.w-b.w);if(gs.length>=N){const w=gs.slice(0,N).filter(g=>g.res==='W').length;(cur[w]=cur[w]||[]).push(o);}});}
   const rowsH=[];for(let w=N;w>=0;w--){const z=B[w];if(!z&&!cur[w])continue;const pc=z?z.m/z.n:null;
     rowsH.push(`<div><span class="r">${w}–${N-w}</span><span class="bar" data-tip="${z?anEsc(z.list.join(' · ')):'No team has started this way'}"><i style="width:${pc==null?0:pc*100}%"></i></span><span class="n">${z?`<b>${Math.round(pc*100)}%</b> · ${z.m} of ${z.n}`:'<span class="empty">no history</span>'}</span>${cur[w]?`<span class="who">${cur[w].map(o=>`<span>${avatarHTML(o)}${anEsc(o)} '${String(AN_CUR).slice(2)}</span>`).join('')}</span>`:''}</div>`);}
-  const maxN=Math.min(...yrs.map(y=>Math.max(...DB.games.filter(g=>g.s===y).map(g=>g.w))));
+  const len=y=>Math.max(...DB.games.filter(g=>g.s===y).map(g=>g.w)),maxN=Math.max(...yrs.map(len)),short=yrs.filter(y=>len(y)<N);
   return `<div class="an-head"><div><h2>Playoff odds by start</h2><p>How often teams with a given record after ${N} game${N>1?'s':''} went on to make the playoffs. Gold pills show where this year's teams stood at the same point.</p></div>
     <div class="an-ctl"><label>After <input type="range" id="an-oddsN" min="1" max="${maxN}" value="${N}"><span class="val" id="an-oddsN-v">${N} games</span></label>
     <span class="an-seg" id="an-era"><button data-v="6" class="${AN.era==='6'?'on':''}">6-team era (2020+)</button><button data-v="all" class="${AN.era==='all'?'on':''}">All seasons</button></span></div></div>
-  <div class="an-card"><h3>Made the playoffs<span class="tag">${yrs[0]}–${yrs[yrs.length-1]} · ${teams} team-seasons · hover a bar for the teams</span></h3><div class="an-odds">${rowsH.join('')}</div>
-  <div class="an-note">${AN.era==='all'?'2018–19 had a 4-team playoff, so their odds run lower. ':''}${AN_CUR?`${AN_CUR} isn't counted (still in progress).`:''}</div></div>`;
+  <div class="an-card"><h3>Made the playoffs<span class="tag">${yrs[0]}–${yrs[yrs.length-1]}${short.length?' minus '+short.join(', '):''} · ${teams} team-seasons · hover a bar for the teams</span></h3><div class="an-odds">${rowsH.join('')}</div>
+  <div class="an-note">${short.length?`${short.join(', ')} ${short.length>1?'are':'is'} left out at ${N} games (${short.length>1?'those seasons were':'that season was'} only ${len(short[0])} games long). `:''}${yrs.some(y=>y<2020&&len(y)>=N)?'2018–19 had a 4-team playoff, so their odds run lower. ':''}${AN_CUR?`${AN_CUR} isn't counted (still in progress).`:''}</div></div>`;
 }
 
 /* ---- career arcs ---- */
