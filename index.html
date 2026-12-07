@@ -405,7 +405,8 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
   .brand{display:none}
   .nav{margin-left:0;gap:1px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
   .nav::-webkit-scrollbar{display:none}
-  .nav a{padding:4px 1px;font-size:clamp(8.5px,2.7vw,11px);min-width:0;min-height:40px}
+  .nav a{padding:4px 1px;font-size:clamp(8px,2.45vw,11px);min-width:0;min-height:40px}
+  #nav-analytics span{letter-spacing:-.01em}
   .nav{display:flex;justify-content:space-between;overflow:visible}
   .nav a{flex:1 1 auto}
   .picker{gap:0}.picker label{display:none}
@@ -483,6 +484,140 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-pay .pc.open b{color:var(--gold-ink)}
 .hm-pay .pc .who{color:var(--muted);font-size:11px;font-weight:600}
 
+
+/* ---------- ANALYTICS ---------- */
+:root{--an-s1:#338ced;--an-s2:#e76624;--an-s3:#00a888}
+:root[data-theme="light"]{--an-s1:#257de0;--an-s2:#f47230;--an-s3:#00b894}
+.an-tabs{display:flex;gap:6px;margin:18px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(var(--hdrH,64px) + 8px);z-index:5}
+.an-tabs::-webkit-scrollbar{display:none}
+.an-tabs button{flex:1 0 auto;border:0;background:none;color:var(--muted);font:700 13px Inter,system-ui;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.an-tabs button:hover{color:var(--chalk)}
+.an-tabs button.on{background:var(--gold);color:var(--on-gold)}
+.an-panel{margin:16px 0 50px}
+.an-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px;margin-bottom:14px}
+.an-head h2{font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:-.02em;margin:0;line-height:1}
+.an-head p{color:var(--muted);font-size:13.5px;margin:6px 0 0;max-width:70ch}
+.an-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
+.an-ctl label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.an-ctl select{background:var(--panel);color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font:600 13px Inter,system-ui}
+.an-ctl input[type=range]{accent-color:var(--gold);width:140px}
+.an-ctl .val{font-family:Archivo;font-weight:900;color:var(--chalk);font-size:14px;min-width:30px;text-transform:none;letter-spacing:0}
+.an-seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.an-seg button{border:0;background:var(--panel);color:var(--muted);font:600 12.5px Inter,system-ui;padding:7px 11px;cursor:pointer}
+.an-seg button.on{background:var(--gold-tint2);color:var(--chalk)}
+.an-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.an-tile{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:center;min-width:0}
+.an-tile .av{width:42px;height:42px;flex:0 0 auto}.an-tile .av.fallback{font-size:18px}
+.an-tile .k{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.an-tile .v{font-family:Archivo;font-weight:900;font-size:22px;line-height:1.1}
+.an-tile .s{color:var(--muted);font-size:12px;font-weight:600}
+.an-card{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.an-card>h3 .tag{white-space:nowrap}
+.an-card>h3{flex-wrap:wrap;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-family:Archivo;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:baseline}
+.an-card>h3 .tag{margin-left:auto;color:var(--muted);font:600 11.5px Inter,system-ui}
+.an-note{color:var(--muted);font-size:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.an-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.an-tbl th{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding:9px 12px 7px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.an-tbl th:hover{color:var(--chalk)}
+.an-tbl th.sorted{color:var(--gold-ink)}
+.an-tbl th:nth-child(1),.an-tbl th:nth-child(2){text-align:left}
+.an-tbl td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.an-tbl td:first-child{color:var(--muted);font-family:Archivo;font-weight:800;width:28px;text-align:center}
+.an-tbl td:nth-child(2){text-align:left;width:100%}
+.an-tbl tbody tr:last-child td{border-bottom:0}
+.an-tbl tbody tr:hover{background:var(--hover)}
+.an-own{display:inline-flex;align-items:center;font-family:Archivo;font-weight:700}
+.an-own .av{width:22px;height:22px;margin-right:9px}.an-own .av.fallback{font-size:11px}
+.an-tbl .pos{color:var(--win);font-weight:700}.an-tbl .neg{color:var(--loss);font-weight:700}
+.an-tbl b{font-family:Archivo;font-weight:900}
+/* diverging bars */
+.an-div{padding:12px 16px 14px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center}
+.an-div .nm{display:flex;align-items:center;gap:8px;font-family:Archivo;font-weight:700;font-size:13px;white-space:nowrap}
+.an-div .nm .av{width:20px;height:20px}.an-div .nm .av.fallback{font-size:10px}
+.an-div .tr{position:relative;height:22px}
+.an-div .tr::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line2)}
+.an-div .bar{position:absolute;top:4px;height:14px;border-radius:4px;transition:width .5s ease,left .5s ease}
+.an-div .bar.p{background:var(--win)}.an-div .bar.n{background:var(--loss)}
+.an-div .lb{position:absolute;top:2px;font-family:Archivo;font-weight:800;font-size:12px;color:var(--chalk);white-space:nowrap}
+.an-div .axis{grid-column:2;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:600;padding-top:2px}
+/* list of seasons */
+.an-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.an-list>div{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.an-list>div:last-child{border-bottom:0}
+.an-list .av{width:22px;height:22px}.an-list .av.fallback{font-size:11px}
+.an-list .yr{color:var(--gold-ink);font-family:Archivo;font-weight:900;width:38px}
+.an-list .nm{font-family:Archivo;font-weight:700}
+.an-list .mut{color:var(--muted);font-size:12px}
+.an-list .v{margin-left:auto;font-family:Archivo;font-weight:900}
+/* h2h matrix */
+.an-mx-wrap{overflow:auto;padding:10px}
+.an-mx{border-collapse:separate;border-spacing:2px;font-size:12px;margin:0 auto;width:auto}
+.an-mx th{font-weight:700;color:var(--muted);padding:2px}
+.an-mx thead th{height:40px;vertical-align:bottom}
+.an-mx thead th .av{width:26px;height:26px;margin:0 auto}
+.an-mx tbody th{text-align:left;white-space:nowrap;vertical-align:middle;position:sticky;left:0;background:var(--panel);z-index:1;padding-right:8px}
+.an-mx tbody th .an-own{font-size:12.5px}
+.an-mx td{width:54px;min-width:46px;white-space:nowrap;height:34px;text-align:center;border-radius:5px;font-family:Archivo;font-weight:800;cursor:pointer;color:var(--chalk);position:relative}
+.an-mx td.self{background:var(--panel2);cursor:default}
+.an-mx td.none{color:var(--muted2);cursor:default}
+.an-mx td.sel{outline:2px solid var(--gold);outline-offset:1px}
+.an-mx td:not(.self):not(.none):hover{outline:2px solid var(--line2)}
+@media(max-width:620px){.an-mx tbody th .an-own .nm{display:none}.an-mx tbody th .an-own .av{margin-right:0}.an-mx td{width:42px;min-width:40px;height:32px;font-size:11px}.an-mx thead th .av{width:22px;height:22px}}
+.an-mx-key{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--muted);font-size:11.5px;font-weight:600;padding:0 16px 12px}
+.an-mx-key i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--loss),var(--panel2),var(--win))}
+.an-det{padding:14px 16px}
+.an-det .vs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.an-det .side{display:flex;align-items:center;gap:8px;font-family:Archivo;font-weight:800;font-size:16px}
+.an-det .side .av{width:30px;height:30px}
+.an-det .rec{font-family:Archivo;font-weight:900;font-size:26px}
+.an-det .stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.an-det .games{display:flex;flex-direction:column;font-size:13px}
+.an-det .games div{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.an-det .games .yr{color:var(--muted);width:86px;white-space:nowrap}
+.an-det .games .W{color:var(--win);font-weight:700}.an-det .games .L{color:var(--loss);font-weight:700}
+/* scatter + lines */
+.an-svg{display:block;width:100%;height:auto;overflow:visible}
+.an-svg .grid{stroke:var(--line);stroke-width:1}
+.an-svg .mean{stroke:var(--line2);stroke-width:1;stroke-dasharray:4 4}
+.an-svg .axl{fill:var(--muted);font:600 11px Inter,system-ui}
+.an-svg .qd{fill:var(--muted2);font:700 10.5px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase}
+.an-svg .pt{cursor:pointer}
+.an-svg .pt circle.ring{fill:var(--panel);stroke:var(--line2);stroke-width:1.5}
+.an-svg .pt:hover circle.ring,.an-svg .pt.on circle.ring{stroke:var(--gold);stroke-width:2.5}
+.an-svg .pt text{fill:var(--chalk);font:700 11px Archivo,Inter,system-ui}
+.an-svg .arc{fill:none;stroke:var(--line2);stroke-width:1.5;opacity:.55;transition:opacity .2s}
+.an-svg .arc.hi{stroke-width:2.5;opacity:1}
+.an-svg .arcdot{stroke:var(--panel);stroke-width:2}
+.an-svg .lbl{font:800 12px Archivo,Inter,system-ui}
+.an-tip{position:fixed;z-index:60;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12.5px;box-shadow:0 10px 30px -12px var(--shadow);opacity:0;transition:opacity .12s;max-width:240px}
+.an-tip.on{opacity:1}
+.an-tip b{font-family:Archivo}
+.an-chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.an-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px 3px 3px;background:none;color:var(--chalk);font:700 12.5px Archivo,Inter,system-ui;cursor:pointer}
+.an-chip .av{width:20px;height:20px}.an-chip .av.fallback{font-size:10px}
+.an-chip.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.an-chip .sw{width:10px;height:3px;border-radius:2px;background:var(--c)}
+/* odds */
+.an-odds>div{display:grid;grid-template-columns:64px 1fr 120px;gap:12px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.an-odds>div:last-child{border-bottom:0}
+.an-odds .r{font-family:Archivo;font-weight:900;font-size:15px}
+.an-odds .bar{height:14px;border-radius:4px;background:var(--panel2);overflow:hidden;position:relative}
+.an-odds .bar i{display:block;height:100%;border-radius:4px;background:var(--gold);transition:width .5s ease}
+.an-odds .n{color:var(--muted);font-weight:600;text-align:right;white-space:nowrap}
+.an-odds .n b{color:var(--chalk);font-family:Archivo;font-weight:900;font-size:14px}
+.an-odds .who{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
+.an-odds .who span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--chalk);background:var(--gold-tint2);border-radius:999px;padding:2px 8px 2px 2px}
+.an-odds .who .av{width:16px;height:16px}.an-odds .who .av.fallback{font-size:9px}
+.an-odds .empty{color:var(--muted2)}
+@media(max-width:820px){
+  .an-tiles,.an-two{grid-template-columns:1fr}
+  .an-ctl{margin-left:0;width:100%}
+  .an-tbl td,.an-tbl th{padding-left:6px;padding-right:6px}
+  .an-tbl{font-size:12.5px}
+  .an-tbl .hide-sm{display:none}
+  .an-odds>div{grid-template-columns:52px 1fr 92px}
+  .an-tabs button{padding:8px 12px;font-size:12.5px}
+}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -651,6 +786,7 @@ a.card:hover{border-color:var(--gold-dim)}
   <nav class="nav">
     <a href="#/home" id="nav-home" aria-label="Home" title="Home"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg><span class="nav-home-txt">Home</span></a>
     <a href="#/owners" id="nav-owners"><span>Owners</span></a>
+    <a href="#/analytics" id="nav-analytics"><span>Analytics</span></a>
     <a href="#/trades" id="nav-trades" hidden><span>Trade</span><span>Analyzer</span></a>
     <a href="#/history" id="nav-history"><span>Trade</span><span>History</span></a>
     <a href="#/power" id="nav-power"><span>Power</span><span>Rankings</span></a>
@@ -700,6 +836,13 @@ a.card:hover{border-color:var(--gold-dim)}
 
     <div class="hm-sec"><h2>The owners</h2><a href="#/records" class="hm-more">Record book ›</a></div>
     <div class="hm-owners" id="hm-owners"></div>
+  </section>
+
+  <!-- ============ ANALYTICS VIEW ============ -->
+  <section class="view" id="v-analytics">
+    <div class="pagehead"><h1>Analytics</h1><p>Every regular-season game since 2018, run through a few different lenses. Pick a view, change the season, tap anything for detail.</p></div>
+    <div class="an-tabs" id="an-tabs" role="tablist"></div>
+    <div class="an-panel" id="an-panel"></div>
   </section>
 
   <!-- ============ OWNERS VIEW ============ -->
@@ -21891,6 +22034,214 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTrade();});
 const hmEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
 let HM_DONE=false;
+
+/* ---------- ANALYTICS ---------- */
+const AN={panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
+const AN_PANELS=[['luck','Luck'],['h2h','Head-to-head'],['consistency','Consistency'],['close','Close games'],['odds','Playoff odds'],['arcs','Career arcs']];
+const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AN_YEARS=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>b-a);
+const AN_CUR=DB.inProgress?DB.inProgress.season:null;
+const anSeasonLbl=s=>s==='all'?'All-time':(+s===AN_CUR?`${s} (so far)`:String(s));
+const anGames=s=>s==='all'?DB.games:DB.games.filter(g=>g.s===+s);
+function anWeeks(games){const W={};games.forEach(g=>{const k=g.s+'|'+g.w;(W[k]=W[k]||[]).push({o:g.win,p:g.ws,opp:g.lose,r:'W'},{o:g.lose,p:g.ls,opp:g.win,r:'L'})});return W;}
+function anSeasonSel(){return `<label>Season <select id="an-season">${['all',...AN_YEARS].map(y=>`<option value="${y}"${String(AN.season)===String(y)?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label>`;}
+function anBindSeason(){const s=$('#an-season');if(s)s.onchange=()=>{AN.season=s.value==='all'?'all':+s.value;anRender();};}
+const anOwn=o=>`<span class="an-own">${avatarHTML(o)}${anEsc(o)}</span>`;
+const anOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const anSign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+function anTip(){let t=$('#an-tip');if(!t){t=document.createElement('div');t.id='an-tip';t.className='an-tip';document.body.appendChild(t);}return t;}
+function anTipShow(e,html){const t=anTip();t.innerHTML=html;t.classList.add('on');const r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;t.style.left=x+'px';t.style.top=y+'px';}
+function anTipHide(){const t=$('#an-tip');if(t)t.classList.remove('on');}
+// sortable table: cols [{k,label,fmt,cls,num}] ; rows objects
+function anTable(id,cols,rows,defSort,defDir){
+  const st=AN.sort[id]||{k:defSort,d:defDir||-1};AN.sort[id]=st;
+  const sorted=rows.slice().sort((a,b)=>{const A=a[st.k],B=b[st.k];return (typeof A==='string'?A.localeCompare(B):(A-B))*st.d||a.o.localeCompare(b.o)});
+  return `<div style="overflow-x:auto"><table class="an-tbl" data-id="${id}"><thead><tr><th>#</th><th data-k="o">Owner</th>${cols.map(c=>`<th data-k="${c.k}" class="${c.cls||''}${st.k===c.k?' sorted':''}">${c.label}${st.k===c.k?(st.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>`+
+    sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${anOwn(r.o)}</td>${cols.map(c=>`<td class="${c.cls||''}">${c.fmt?c.fmt(r[c.k],r):r[c.k]}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`;
+}
+function anBindTables(){document.querySelectorAll('.an-tbl[data-id] th[data-k]').forEach(th=>th.onclick=()=>{const id=th.closest('table').dataset.id,k=th.dataset.k,st=AN.sort[id];if(st.k===k)st.d*=-1;else{st.k=k;st.d=k==='o'?1:-1;}anRender();});}
+
+/* ---- luck (all-play) ---- */
+function anLuckRows(games){
+  const W=anWeeks(games),R={};
+  const get=o=>R[o]=R[o]||{o,w:0,l:0,apw:0,apl:0,mw:0,ml:0,pf:0,g:0};
+  Object.values(W).forEach(sc=>{
+    const ps=sc.map(x=>x.p).sort((a,b)=>a-b),n=ps.length,med=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;
+    sc.forEach(x=>{const z=get(x.o);z.g++;z.pf+=x.p;x.r==='W'?z.w++:z.l++;
+      sc.forEach(y=>{if(y===x)return;if(x.p>y.p)z.apw++;else if(x.p<y.p)z.apl++;else{z.apw+=.5;z.apl+=.5}});
+      if(x.p>med)z.mw++;else if(x.p<med)z.ml++;});
+  });
+  return Object.values(R).map(z=>{const ap=z.apw/(z.apw+z.apl),dw=ap*z.g;return {...z,ap,dw,luck:z.w-dw,pfg:z.pf/z.g,cw:z.w+z.mw,cl:z.l+z.ml}});
+}
+function anLuck(){
+  const rows=anLuckRows(anGames(AN.season)).filter(r=>AN.season!=='all'||DB.alltime[r.o]);
+  const by=(k,d)=>rows.slice().sort((a,b)=>d*(a[k]-b[k]))[0];
+  const lucky=by('luck',-1),unlucky=by('luck',1),best=by('ap',-1);
+  const mx=Math.max(...rows.map(r=>Math.abs(r.luck)),1);
+  const div=rows.slice().sort((a,b)=>b.luck-a.luck).map(r=>{const w=Math.abs(r.luck)/mx*40;const left=r.luck>=0?50:50-w;
+    return `<span class="nm">${avatarHTML(r.o)}${anEsc(r.o)}</span><span class="tr" data-tip="<b>${anEsc(r.o)}</b><br>Actual ${r.w}–${r.l} · deserved ${r.dw.toFixed(1)} wins<br>Luck ${anSign(r.luck)} wins"><span class="bar ${r.luck>=0?'p':'n'}" style="left:${left}%;width:${w}%"></span><span class="lb" style="${r.luck>=0?`left:calc(${50+w}% + 6px)`:`right:calc(${50+w}% + 6px)`}">${anSign(r.luck)}</span></span>`}).join('');
+  let seasonsHTML='';
+  if(AN.season==='all'){
+    const all=[];AN_YEARS.filter(y=>y!==AN_CUR).forEach(y=>anLuckRows(anGames(y)).forEach(r=>all.push({...r,s:y})));
+    const li=(r)=>`<div><span class="yr">${r.s}</span>${avatarHTML(r.o)}<span><div class="nm">${anEsc(r.o)}</div><div class="mut">${r.w}–${r.l}, scored like ${r.dw.toFixed(1)}–${(r.g-r.dw).toFixed(1)}</div></span><span class="v ${r.luck>0?'pos':'neg'}" style="color:var(--${r.luck>0?'win':'loss'})">${anSign(r.luck)}</span></div>`;
+    seasonsHTML=`<div class="an-two"><div class="an-card"><h3>Luckiest seasons<span class="tag">completed seasons</span></h3><div class="an-list">${all.slice().sort((a,b)=>b.luck-a.luck).slice(0,5).map(li).join('')}</div></div>
+      <div class="an-card"><h3>Unluckiest seasons<span class="tag">completed seasons</span></h3><div class="an-list">${all.slice().sort((a,b)=>a.luck-b.luck).slice(0,5).map(li).join('')}</div></div></div>`;
+  }
+  const tile=(k,r,v,s)=>`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`;
+  return `<div class="an-head"><div><h2>Luck</h2><p>All-play replays every week as if each team played all the others. The record your scores earned, compared with the one you got, is luck.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
+  <div class="an-tiles">${tile('Luckiest',lucky,anSign(lucky.luck),`${lucky.w}–${lucky.l} on a ${(lucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Unluckiest',unlucky,anSign(unlucky.luck),`${unlucky.w}–${unlucky.l} on a ${(unlucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Best scorer',best,(best.ap*100).toFixed(1)+'%',`beats ${(best.ap*11).toFixed(1)} of 11 teams in a typical week`)}</div>
+  <div class="an-card"><h3>Wins above or below what your scoring earned<span class="tag">${anSeasonLbl(AN.season)}</span></h3><div class="an-div">${div}<span></span><span class="axis"><span>← unlucky</span><span>lucky →</span></span></div></div>
+  <div class="an-card"><h3>The full picture<span class="tag">tap a column to sort</span></h3>${anTable('luck',[
+    {k:'w',label:'Actual',fmt:(v,r)=>`<b>${r.w}–${r.l}</b>`},
+    {k:'apw',label:'All-play',fmt:(v,r)=>`${Math.round(r.apw)}–${Math.round(r.apl)}`,cls:'hide-sm'},
+    {k:'ap',label:'AP%',fmt:v=>(v*100).toFixed(1)},
+    {k:'dw',label:'Deserved W',fmt:v=>v.toFixed(1),cls:'hide-sm'},
+    {k:'luck',label:'Luck',fmt:v=>`<span class="${v>=0?'pos':'neg'}">${anSign(v)}</span>`},
+    {k:'cw',label:'With median',fmt:(v,r)=>`${r.cw}–${r.cl}`,cls:'hide-sm'}],rows,'luck')}
+    <div class="an-note">Luck = actual wins − deserved wins (all-play win rate × games played). "With median" adds a second result each week for beating the league median score. Regular season only.</div></div>${seasonsHTML}`;
+}
+
+/* ---- head-to-head matrix ---- */
+function anH2H(){
+  const games=anGames(AN.season),M={};
+  games.forEach(g=>{for(const [a,b,r,pa,pb] of [[g.win,g.lose,'W',g.ws,g.ls],[g.lose,g.win,'L',g.ls,g.ws]]){const k=a+'|'+b;const z=M[k]=M[k]||{w:0,l:0,pf:0,pa:0,g:[]};z[r==='W'?'w':'l']++;z.pf+=pa;z.pa+=pb;z.g.push({s:g.s,w:g.w,r,pf:pa,pa:pb});}});
+  const owners=DB.leaderboard.filter(o=>games.some(g=>g.win===o||g.lose===o));
+  const col=(w,l)=>{const p=w/(w+l),d=Math.abs(p-.5)*2;return `background:color-mix(in oklab,var(--${p>=.5?'win':'loss'}) ${Math.round(18+d*62)}%,var(--panel2))`;};
+  const head=`<thead><tr><th></th>${owners.map(o=>`<th title="${anEsc(o)}">${avatarHTML(o)}</th>`).join('')}</tr></thead>`;
+  const body=owners.map(a=>`<tr><th title="${anEsc(a)}"><span class="an-own">${avatarHTML(a)}<span class="nm">${anEsc(a)}</span></span></th>`+owners.map(b=>{if(a===b)return `<td class="self"></td>`;const z=M[a+'|'+b];if(!z)return `<td class="none">–</td>`;
+    return `<td data-a="${anEsc(a)}" data-b="${anEsc(b)}" class="${AN.h2h&&AN.h2h[0]===a&&AN.h2h[1]===b?'sel':''}" style="${z.w===z.l?'background:var(--panel2)':col(z.w,z.l)}" data-tip="<b>${anEsc(a)}</b> vs ${anEsc(b)}: ${z.w}–${z.l}">${z.w}–${z.l}</td>`}).join('')+`</tr>`).join('');
+  let det='<div class="an-det" style="color:var(--muted)">Tap any square to see that rivalry.</div>';
+  if(AN.h2h&&M[AN.h2h.join('|')]){
+    const [a,b]=AN.h2h,z=M[a+'|'+b];const gs=z.g.slice().sort((x,y)=>y.s-x.s||y.w-x.w);
+    let st=0,sr='';for(const g of gs){if(!sr)sr=g.r;if(g.r===sr)st++;else break;}
+    const big=gs.reduce((m,g)=>Math.abs(g.pf-g.pa)>Math.abs(m.pf-m.pa)?g:m);
+    det=`<div class="an-det"><div class="vs"><span class="side">${avatarHTML(a)}${anEsc(a)}</span><span class="rec">${z.w}–${z.l}</span><span class="side">${anEsc(b)}${avatarHTML(b)}</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(a)}/vs/${encodeURIComponent(b)}">Full log ›</a></div>
+      <div class="stats"><span class="chip"><b>${(z.pf/(z.w+z.l)).toFixed(1)}</b>–${(z.pa/(z.w+z.l)).toFixed(1)} avg score</span><span class="chip"><b>${sr==='W'?a:b}</b>&nbsp;has won ${st} straight</span><span class="chip">biggest margin <b style="margin-left:4px">${Math.abs(big.pf-big.pa).toFixed(2)}</b>&nbsp;(${big.s} wk ${big.w})</span></div>
+      <div class="games">${gs.slice(0,6).map(g=>`<div><span class="yr">${g.s} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span></div>`).join('')}</div></div>`;
+  }
+  return `<div class="an-head"><div><h2>Head-to-head</h2><p>Every owner against every other. Read across a row: green means that owner has the upper hand, red means they don't.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
+  <div class="an-card"><h3>Rivalry grid<span class="tag">${anSeasonLbl(AN.season)} · regular season · rows sorted by all-time rank</span></h3><div class="an-mx-wrap"><table class="an-mx">${head}<tbody>${body}</tbody></table></div><div class="an-mx-key">losing record<i></i>winning record</div></div>
+  <div class="an-card" id="an-h2h-det"><h3>Rivalry detail</h3>${det}</div>`;
+}
+
+/* ---- consistency ---- */
+function anCons(){
+  const W=anWeeks(anGames(AN.season)),S={};
+  Object.values(W).forEach(sc=>sc.forEach(x=>{(S[x.o]=S[x.o]||[]).push(x.p)}));
+  const rows=Object.entries(S).filter(([o])=>AN.season!=='all'||DB.alltime[o]).map(([o,a])=>{const n=a.length,m=a.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(n-1||1));
+    return {o,n,m,sd,hi:Math.max(...a),lo:Math.min(...a),c100:a.filter(v=>v>=100).length/n,cv:sd/m};});
+  const mM=rows.reduce((s,r)=>s+r.m,0)/rows.length,mS=rows.reduce((s,r)=>s+r.sd,0)/rows.length;
+  const SM=innerWidth<620,VW=SM?390:760,VH=SM?470:440,P=SM?{l:40,r:12,t:20,b:44}:{l:48,r:24,t:24,b:44};
+  const xs=rows.map(r=>r.m),ys=rows.map(r=>r.sd);
+  const pad=(a,f)=>{const lo=Math.min(...a),hi=Math.max(...a),d=(hi-lo)||1;return [lo-d*f,hi+d*f]};
+  const [x0,x1]=pad(xs,.12),[y0,y1]=pad(ys,.15);
+  const X=v=>P.l+(v-x0)/(x1-x0)*(VW-P.l-P.r),Y=v=>VH-P.b-(v-y0)/(y1-y0)*(VH-P.t-P.b);
+  const tick=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const s=[1,2,5,10].map(k=>k*st).find(k=>(b-a)/k<=n)||st*10;const r=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)r.push(+v.toFixed(6));return r;};
+  const gx=tick(x0,x1,SM?4:6).map(v=>`<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${VH-P.b}"/><text class="axl" x="${X(v)}" y="${VH-P.b+16}" text-anchor="middle">${v}</text>`).join('');
+  const gy=tick(y0,y1,5).map(v=>`<line class="grid" x1="${P.l}" x2="${VW-P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axl" x="${P.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  const q=(t,x,y,a)=>`<text class="qd" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+  const R=SM?9:11,boxes=[],dots=rows.map(r=>({r,cx:X(r.m),cy:Y(r.sd)}));
+  const hit=(b)=>boxes.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y)||dots.some(d=>b.x<d.cx+R+2&&b.x+b.w>d.cx-R-2&&b.y<d.cy+R+2&&b.y+b.h>d.cy-R-2)||b.x<P.l||b.x+b.w>VW-P.r+20;
+  const pts=dots.map(({r,cx,cy})=>{const img=AVATARS[r.o],tw=r.o.length*(SM?6:6.6)+4,th=13;
+    const cand=[[cx+R+5,cy-th/2,'start'],[cx-R-5-tw,cy-th/2,'end'],[cx-tw/2,cy+R+3,'middle'],[cx-tw/2,cy-R-3-th,'middle'],[cx+R+5,cy-th/2-12,'start'],[cx+R+5,cy-th/2+12,'start'],[cx-R-5-tw,cy-th/2-12,'end'],[cx-R-5-tw,cy-th/2+12,'end']];
+    let c=cand.find(([bx,by])=>!hit({x:bx,y:by,w:tw,h:th}))||cand[0];boxes.push({x:c[0],y:c[1],w:tw,h:th});
+    const tx=c[2]==='start'?c[0]:c[2]==='end'?c[0]+tw:c[0]+tw/2,id='anc-'+r.o.replace(/\W/g,'');
+    return `<g class="pt" data-tip="<b>${anEsc(r.o)}</b><br>Avg ${r.m.toFixed(2)} · swing ±${r.sd.toFixed(1)}<br>High ${r.hi.toFixed(2)} · low ${r.lo.toFixed(2)}<br>${(r.c100*100).toFixed(0)}% of weeks at 100+"><circle class="ring" cx="${cx}" cy="${cy}" r="${R+1.5}"/>${img?`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><image href="${img}" x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" clip-path="url(#${id})"/>`:`<text x="${cx}" y="${cy+4}" text-anchor="middle">${anEsc(r.o[0])}</text>`}<text x="${tx}" y="${c[1]+10.5}" text-anchor="${c[2]}">${anEsc(r.o)}</text></g>`;}).join('');
+  const svg=`<svg class="an-svg" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Average score against week-to-week swing">${gx}${gy}
+    <line class="mean" x1="${X(mM)}" x2="${X(mM)}" y1="${P.t}" y2="${VH-P.b}"/><line class="mean" x1="${P.l}" x2="${VW-P.r}" y1="${Y(mS)}" y2="${Y(mS)}"/>
+    ${q('Boom or bust',VW-P.r-6,P.t+14,'end')}${q('Steady & strong',VW-P.r-6,VH-P.b-8,'end')}${q('Erratic',P.l+6,P.t+14,'start')}${q('Steady but low',P.l+6,VH-P.b-8,'start')}
+    <text class="axl" x="${(VW+P.l-P.r)/2}" y="${VH-6}" text-anchor="middle">Average points per game →</text>
+    <text class="axl" transform="translate(12 ${(VH-P.b+P.t)/2}) rotate(-90)" text-anchor="middle">Week-to-week swing (std dev) →</text>${pts}</svg>`;
+  const steady=rows.slice().sort((a,b)=>a.sd-b.sd)[0],wild=rows.slice().sort((a,b)=>b.sd-a.sd)[0];
+  return `<div class="an-head"><div><h2>Consistency</h2><p>Two teams can average the same score and live very different seasons. Further right scores more; higher up swings more from week to week.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
+  <div class="an-card"><h3>Good vs. volatile<span class="tag">${anSeasonLbl(AN.season)} · dashed lines = league average · hover or tap a crest</span></h3><div style="padding:8px 10px 4px">${svg}</div>
+  <div class="an-note"><b style="color:var(--chalk)">${anEsc(steady.o)}</b> is the steadiest (±${steady.sd.toFixed(1)} a week); <b style="color:var(--chalk)">${anEsc(wild.o)}</b> swings the most (±${wild.sd.toFixed(1)}).</div></div>
+  <div class="an-card"><h3>By the numbers<span class="tag">tap a column to sort</span></h3>${anTable('cons',[
+    {k:'m',label:'Avg',fmt:v=>v.toFixed(2)},{k:'sd',label:'Swing ±',fmt:v=>v.toFixed(1)},{k:'hi',label:'High',fmt:v=>v.toFixed(2),cls:'hide-sm'},{k:'lo',label:'Low',fmt:v=>v.toFixed(2),cls:'hide-sm'},{k:'c100',label:'100+ weeks',fmt:v=>(v*100).toFixed(0)+'%'}],rows,'m')}</div>`;
+}
+
+/* ---- close games / robbed & stole ---- */
+function anClose(){
+  const W=anWeeks(anGames(AN.season)),R={};const get=o=>R[o]=R[o]||{o,cw:0,cl:0,rob:0,stole:0,g:0};
+  Object.values(W).forEach(sc=>{const ord=sc.slice().sort((a,b)=>b.p-a.p),n=ord.length;
+    sc.forEach(x=>{const z=get(x.o);z.g++;const opp=sc.find(y=>y.o===x.opp);const m=Math.abs(x.p-(opp?opp.p:x.p));
+      if(m<AN.close){x.r==='W'?z.cw++:z.cl++;}
+      const rk=ord.indexOf(x)+1;if(x.r==='L'&&rk<=3)z.rob++;if(x.r==='W'&&rk>n-3)z.stole++;});});
+  const rows=Object.values(R).filter(r=>AN.season!=='all'||DB.alltime[r.o]).map(r=>({...r,cg:r.cw+r.cl,cp:r.cw+r.cl?r.cw/(r.cw+r.cl):0,net:r.stole-r.rob}));
+  const tot=rows.reduce((s,r)=>s+r.cw,0);
+  const clutch=rows.filter(r=>r.cg>=3).sort((a,b)=>b.cp-a.cp||b.cw-a.cw)[0],choke=rows.filter(r=>r.cg>=3).sort((a,b)=>a.cp-b.cp||b.cl-a.cl)[0];
+  const rob=rows.slice().sort((a,b)=>b.rob-a.rob)[0],stole=rows.slice().sort((a,b)=>b.stole-a.stole)[0];
+  const tile=(k,r,v,s)=>r?`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`:'';
+  return `<div class="an-head"><div><h2>Close games</h2><p>Who wins the coin flips, who keeps losing with a big score, and who keeps winning with a bad one.</p></div>
+    <div class="an-ctl">${anSeasonSel()}<label>Close = under <input type="range" id="an-close" min="1" max="15" step="1" value="${AN.close}"><span class="val" id="an-close-v">${AN.close} pts</span></label></div></div>
+  <div class="an-tiles">${tile('Best in close games',clutch,clutch?`${clutch.cw}–${clutch.cl}`:'','decided by under '+AN.close+' points')}${tile('Most robbed',rob,rob.rob,'losses with a top-3 score that week')}${tile('Biggest thief',stole,stole.stole,'wins with a bottom-3 score that week')}</div>
+  <div class="an-card"><h3>Close-game records<span class="tag">${anSeasonLbl(AN.season)} · ${tot} games decided by under ${AN.close} pts</span></h3>${anTable('close',[
+    {k:'cw',label:'Close W–L',fmt:(v,r)=>`<b>${r.cw}–${r.cl}</b>`},{k:'cp',label:'Win %',fmt:(v,r)=>r.cg?(v*100).toFixed(0)+'%':'—'},
+    {k:'rob',label:'Robbed',fmt:v=>v?`<span class="neg">${v}</span>`:'0'},{k:'stole',label:'Stole',fmt:v=>v?`<span class="pos">${v}</span>`:'0'},{k:'net',label:'Net',fmt:v=>`<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${v}</span>`,cls:'hide-sm'}],rows,'cp')}
+  <div class="an-note">Robbed = lost while posting one of the week's three highest scores. Stole = won with one of the week's three lowest. ${choke&&choke!==clutch?`Worst close-game record: <b style="color:var(--chalk)">${anEsc(choke.o)}</b> ${choke.cw}–${choke.cl}.`:''}</div></div>`;
+}
+
+/* ---- playoff odds by start ---- */
+function anMadePO(y){const d=PO.data[y];if(!d)return null;const s=new Set();(d.tracks[0].rounds[0].games||[]).forEach(g=>{if(g.bye)s.add(g.bye);if(g.a)s.add(g.a);if(g.b)s.add(g.b);});return s;}
+function anOdds(){
+  const yrs=PO.years.map(Number).filter(y=>y!==AN_CUR&&(AN.era==='all'||y>=2020)).sort();
+  const N=AN.oddsN,B={};let teams=0;
+  yrs.forEach(y=>{const made=anMadePO(y);if(!made)return;const per={};DB.games.filter(g=>g.s===y).forEach(g=>{(per[g.win]=per[g.win]||[]).push({w:g.w,r:'W'});(per[g.lose]=per[g.lose]||[]).push({w:g.w,r:'L'});});
+    Object.entries(per).forEach(([o,gs])=>{gs.sort((a,b)=>a.w-b.w);if(gs.length<N)return;const w=gs.slice(0,N).filter(g=>g.r==='W').length;const z=B[w]=B[w]||{n:0,m:0,list:[]};z.n++;teams++;if(made.has(o))z.m++;z.list.push(o+' '+y+(made.has(o)?' ✓':''));});});
+  const cur={};if(AN_CUR&&DB.inProgress.thruWeek>=N){DB.owners.forEach(o=>{const gs=(DB.ownerGames[o]||[]).filter(g=>g.s===AN_CUR).sort((a,b)=>a.w-b.w);if(gs.length>=N){const w=gs.slice(0,N).filter(g=>g.res==='W').length;(cur[w]=cur[w]||[]).push(o);}});}
+  const rowsH=[];for(let w=N;w>=0;w--){const z=B[w];const pc=z?z.m/z.n:null;
+    rowsH.push(`<div><span class="r">${w}–${N-w}</span><span class="bar" data-tip="${z?anEsc(z.list.join(' · ')):'No team has started this way'}"><i style="width:${pc==null?0:pc*100}%"></i></span><span class="n">${z?`<b>${Math.round(pc*100)}%</b> · ${z.m} of ${z.n}`:'<span class="empty">never</span>'}</span>${cur[w]?`<span class="who">${cur[w].map(o=>`<span>${avatarHTML(o)}${anEsc(o)} '${String(AN_CUR).slice(2)}</span>`).join('')}</span>`:''}</div>`);}
+  const maxN=Math.min(...yrs.map(y=>Math.max(...DB.games.filter(g=>g.s===y).map(g=>g.w))));
+  return `<div class="an-head"><div><h2>Playoff odds by start</h2><p>How often teams with a given record after ${N} game${N>1?'s':''} went on to make the playoffs. Gold pills show where this year's teams stood at the same point.</p></div>
+    <div class="an-ctl"><label>After <input type="range" id="an-oddsN" min="1" max="${maxN}" value="${N}"><span class="val" id="an-oddsN-v">${N} games</span></label>
+    <span class="an-seg" id="an-era"><button data-v="6" class="${AN.era==='6'?'on':''}">6-team era (2020+)</button><button data-v="all" class="${AN.era==='all'?'on':''}">All seasons</button></span></div></div>
+  <div class="an-card"><h3>Made the playoffs<span class="tag">${yrs[0]}–${yrs[yrs.length-1]} · ${teams} team-seasons · hover a bar for the teams</span></h3><div class="an-odds">${rowsH.join('')}</div>
+  <div class="an-note">${AN.era==='all'?'2018–19 had a 4-team playoff, so their odds run lower. ':''}${AN_CUR?`${AN_CUR} isn't counted (still in progress).`:''}</div></div>`;
+}
+
+/* ---- career arcs ---- */
+function anArcs(){
+  const yrs=PO.years.map(Number).sort();const fin={};
+  yrs.forEach(y=>(PO.data[y].standings||[]).forEach(s=>{(fin[s.team]=fin[s.team]||{})[y]=s.rk;}));
+  const owners=DB.leaderboard.filter(o=>fin[o]);
+  const SM=innerWidth<620,VW=SM?390:760,VH=SM?330:380,P=SM?{l:34,r:62,t:14,b:34}:{l:44,r:76,t:18,b:36},n=12;
+  const X=y=>P.l+(yrs.indexOf(y))/(yrs.length-1)*(VW-P.l-P.r),Y=r=>P.t+(r-1)/(n-1)*(VH-P.t-P.b);
+  const cols=['var(--an-s1)','var(--an-s2)','var(--an-s3)'];
+  const sel=AN.arcs.filter(o=>owners.includes(o)).slice(0,3);
+  const path=o=>{const pts=yrs.filter(y=>fin[o][y]).map(y=>[X(y),Y(fin[o][y])]);return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');};
+  const grid=yrs.map(y=>`<line class="grid" x1="${X(y)}" x2="${X(y)}" y1="${P.t}" y2="${VH-P.b}"/><text class="axl" x="${X(y)}" y="${VH-P.b+24}" text-anchor="middle">${SM?"'"+String(y).slice(2):y}</text>`).join('')+
+    [1,6,12].map(r=>`<text class="axl" x="${P.l-10}" y="${Y(r)+4}" text-anchor="end">${r===1?'1st':r===6?'6th':'12th'}</text>`).join('')+`<line class="mean" x1="${P.l}" x2="${VW-P.r}" y1="${(Y(6)+Y(7))/2}" y2="${(Y(6)+Y(7))/2}"/>`;
+  const bg=owners.filter(o=>!sel.includes(o)).map(o=>`<path class="arc" d="${path(o)}" data-tip="<b>${anEsc(o)}</b>"/>`).join('');
+  const fg=sel.map((o,i)=>{const c=cols[i];const ys=yrs.filter(y=>fin[o][y]);const last=ys[ys.length-1];
+    return `<path class="arc hi" d="${path(o)}" style="stroke:${c}"/>`+ys.map(y=>`<circle class="arcdot" cx="${X(y)}" cy="${Y(fin[o][y])}" r="5" style="fill:${c}" data-tip="<b>${anEsc(o)}</b> · ${y}: finished ${anOrd(fin[o][y])}${PO.data[y].champion===o?' 🏆':''}"/>`).join('')+
+      `<text class="lbl" x="${X(last)+10}" y="${Y(fin[o][last])+4}" style="fill:var(--chalk)">${anEsc(o)}</text>`;}).join('');
+  const svg=`<svg class="an-svg" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Final finish by season">${grid}${bg}${fg}</svg>`;
+  const chips=owners.map(o=>{const i=sel.indexOf(o);return `<button class="an-chip${i>=0?' on':''}" data-o="${anEsc(o)}" style="--c:${i>=0?cols[i]:'var(--line2)'}">${avatarHTML(o)}${anEsc(o)}${i>=0?'<span class="sw"></span>':''}</button>`}).join('');
+  const rows=owners.map(o=>{const r=Object.values(fin[o]);const avg=r.reduce((s,v)=>s+v,0)/r.length;const a=DB.alltime[o]||{};return {o,avg,best:Math.min(...r),worst:Math.max(...r),champs:a.champs||0,po:a.playoffs||0,top3:r.filter(v=>v<=3).length,n:r.length}});
+  return `<div class="an-head"><div><h2>Career arcs</h2><p>Final finish every season, champion at the top. Pick up to three owners to trace.</p></div></div>
+  <div class="an-card"><div class="an-chips">${chips}</div><div style="padding:8px 10px 4px">${svg}</div><div class="an-note">Final standings after the playoffs, ${yrs[0]}–${yrs[yrs.length-1]}. Dashed line = playoff cut in the 6-team era.</div></div>
+  <div class="an-card"><h3>Finishing record<span class="tag">tap a column to sort</span></h3>${anTable('arcs',[
+    {k:'avg',label:'Avg finish',fmt:v=>v.toFixed(1)},{k:'best',label:'Best',fmt:v=>v},{k:'worst',label:'Worst',fmt:v=>v,cls:'hide-sm'},{k:'top3',label:'Top 3',fmt:v=>v},{k:'champs',label:'Titles',fmt:v=>v?'🏆'.repeat(v):'—'}],rows,'avg',1)}</div>`;
+}
+
+function anRender(){
+  const P={luck:anLuck,h2h:anH2H,consistency:anCons,close:anClose,odds:anOdds,arcs:anArcs}[AN.panel]||anLuck;
+  $('#an-tabs').innerHTML=AN_PANELS.map(([k,l])=>`<button role="tab" class="${k===AN.panel?'on':''}" data-p="${k}">${l}</button>`).join('');
+  $('#an-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go('#/analytics/'+b.dataset.p));
+  $('#an-panel').innerHTML=P();
+  anBindSeason();anBindTables();
+  const cl=$('#an-close');if(cl){cl.oninput=()=>{$('#an-close-v').textContent=cl.value+' pts'};cl.onchange=()=>{AN.close=+cl.value;anRender();};}
+  const on=$('#an-oddsN');if(on){on.oninput=()=>{$('#an-oddsN-v').textContent=on.value+' games'};on.onchange=()=>{AN.oddsN=+on.value;anRender();};}
+  document.querySelectorAll('#an-era button').forEach(b=>b.onclick=()=>{AN.era=b.dataset.v;anRender();});
+  document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{AN.h2h=[td.dataset.a,td.dataset.b];anRender();const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('.an-chip[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=AN.arcs.indexOf(o);if(i>=0)AN.arcs.splice(i,1);else{AN.arcs.push(o);if(AN.arcs.length>3)AN.arcs.shift();}anRender();});
+  document.querySelectorAll('#an-panel [data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>anTipShow(e,el.dataset.tip));el.addEventListener('mouseleave',anTipHide);el.addEventListener('click',e=>{anTipShow(e,el.dataset.tip);clearTimeout(anTipHide.t);anTipHide.t=setTimeout(anTipHide,2200);});});
+}
+let AN_SM=innerWidth<620;addEventListener('resize',()=>{const s=innerWidth<620;if(s!==AN_SM){AN_SM=s;if($('#v-analytics').classList.contains('on'))anRender();}});
+function renderAnalytics(p){
+  if(p&&AN_PANELS.some(([k])=>k===p))AN.panel=p;
+  anRender();
+}
 function hmCutLine(){document.querySelectorAll('.hm-tbl tr.cut td').forEach(td=>{td.style.backgroundPosition=(-td.offsetLeft)+'px 100%'})}
 window.addEventListener('resize',hmCutLine);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>hmCutLine());
@@ -22126,9 +22477,10 @@ function route(){
   const h=location.hash.replace(/^#\/?/,'');
   const parts=h.split('/').filter(Boolean).map(decodeURIComponent);
   const v=parts[0];
-  const isPower=v==='power', isDraft=v==='draft', isPO=v==='playoffs', isRec=v==='records', isTrades=v==='trades', isHist=v==='history', isHome=v==='home'||!v;
+  const isPower=v==='power', isDraft=v==='draft', isPO=v==='playoffs', isRec=v==='records', isTrades=v==='trades', isHist=v==='history', isHome=v==='home'||!v, isAn=v==='analytics';
   document.body.classList.toggle('trades-on',isTrades);
-  $('#nav-owners').classList.toggle('active',!isPower&&!isDraft&&!isPO&&!isRec&&!isTrades&&!isHist&&!isHome);
+  $('#nav-owners').classList.toggle('active',!isPower&&!isDraft&&!isPO&&!isRec&&!isTrades&&!isHist&&!isHome&&!isAn);
+  $('#nav-analytics').classList.toggle('active',isAn);
   $('#nav-home').classList.toggle('active',isHome);
   $('#nav-history').classList.toggle('active',isHist);
   $('#nav-power').classList.toggle('active',isPower);
@@ -22136,10 +22488,11 @@ function route(){
   $('#nav-playoffs').classList.toggle('active',isPO);
   $('#nav-records').classList.toggle('active',isRec);
   $('#nav-trades').classList.toggle('active',isTrades);
-  const away=isPower||isDraft||isPO||isRec||isTrades||isHist||isHome;
+  const away=isPower||isDraft||isPO||isRec||isTrades||isHist||isHome||isAn;
   if(!isHist)closeTrade(true);
   $('#picker').style.display=away?'none':'flex';
   $('#theme-toggle').style.marginLeft=away?'auto':'';
+  if(isAn){const same=$('#v-analytics').classList.contains('on');setView('v-analytics');if(!same)window.scrollTo(0,0);closeSeason();anTipHide();renderAnalytics(parts[1]);return;}
   if(isHome){setView('v-home');window.scrollTo(0,0);closeSeason();renderHome();return;}
   if(isPower){setView('v-power');window.scrollTo(0,0);closeSeason();loadPower();return;}
   if(isDraft){setView('v-draft');window.scrollTo(0,0);closeSeason();showDraft(parts[1]);return;}
