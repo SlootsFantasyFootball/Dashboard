@@ -21809,7 +21809,7 @@ function loadTrades(){
 /* ---------- TRADE HISTORY ---------- */
 const TH=JSON.parse(document.getElementById('trade-data').textContent);
 const thEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-(function(){const s=$('#th-season');s.innerHTML=TH.years.map(y=>`<option value="${y}">${y}${y===TH.inProgress?' (so far)':''}</option>`).join('');s.onchange=()=>go('#/history/'+s.value);})();
+(function(){const s=$('#th-season');s.innerHTML=TH.years.map(y=>`<option value="${y}">${y}</option>`).join('');s.onchange=()=>go('#/history/'+s.value);})();
 function thTag(p){if(p.p==='D/ST')return p.t?`<span class="th-tag">${thEsc(p.t)}</span>`:'';return p.p?`<span class="th-tag">${thEsc(p.p)}${p.t?' · '+thEsc(p.t):''}</span>`:'';}
 function thOwner(o){return DB.alltime[o]?`<a href="#/owners/${encodeURIComponent(o)}">${thEsc(o)}</a>`:thEsc(o);}
 function showHistory(year,n){
