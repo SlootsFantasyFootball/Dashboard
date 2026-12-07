@@ -551,7 +551,7 @@ a.card:hover,.hm-champs a:hover,.hm-owners a:hover,.hm-champ:hover{transform:tra
 .hm-tbl .own .av{width:24px;height:24px;margin-right:9px}.hm-tbl .own .av.fallback{font-size:12px}
 .hm-tbl .rec{font-family:Archivo;font-weight:800}
 .hm-tbl tr.cut,.hm-tbl tr.cut td{border-bottom:2px solid transparent}
-.hm-tbl tr.cut td{background:repeating-linear-gradient(90deg,var(--gold-dim) 0 12px,transparent 12px 19px) left bottom/100% 2px no-repeat}
+.hm-tbl tr.cut td{background-image:linear-gradient(90deg,var(--gold-dim) 0 12px,transparent 12px 19px);background-size:19px 2px;background-repeat:repeat-x;background-position:0 100%}
 .hm-tbl .st{font-family:Archivo;font-weight:800;font-size:12px}
 .hm-tbl .st.W{color:var(--win)}.hm-tbl .st.L{color:var(--loss)}
 .form{display:inline-flex;gap:3px;vertical-align:middle}
@@ -21888,9 +21888,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTrade();});
 const hmEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
 let HM_DONE=false;
+function hmCutLine(){document.querySelectorAll('.hm-tbl tr.cut td').forEach(td=>{td.style.backgroundPosition=(-td.offsetLeft)+'px 100%'})}
+window.addEventListener('resize',hmCutLine);
 function renderHome(){
   homePR();
-  if(HM_DONE)return;HM_DONE=true;
+  if(HM_DONE){hmCutLine();return;}HM_DONE=true;
   const IP=DB.inProgress||null;
   const seasonsAll=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>a-b);
   const cur=IP?IP.season:seasonsAll[seasonsAll.length-1];
@@ -21922,6 +21924,7 @@ function renderHome(){
       <td class="rec">${t.w}–${t.l}</td><td>${fmt(t.pf)}</td><td class="hide-sm">${fmt(t.pfg)}</td><td>${fmt(t.pa)}</td><td class="hide-sm">${fmt(t.pag)}</td><td class="st ${t.r}">${t.st}</td>
       <td class="hide-sm">${hmSpark(t.gm,spkLo,spkHi)}</td></tr>`).join('')+
     `</tbody></table></div>`;
+  requestAnimationFrame(hmCutLine);
   $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>tr.onclick=()=>go(hmOwn(tr.dataset.o)+'/'+cur));
   // last week recap
   const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
