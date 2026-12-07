@@ -22042,7 +22042,7 @@ const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
 let HM_DONE=false;
 
 /* ---------- ANALYTICS ---------- */
-const AN={sel:{},panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
+const AN={luckMode:'ap',sel:{},panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
 const AN_PANELS=[['luck','Luck'],['h2h','Head-to-head'],['consistency','Consistency'],['close','Close games'],['odds','Playoff odds'],['arcs','Career arcs']];
 const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AN_YEARS=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>b-a);
@@ -22054,7 +22054,7 @@ function anSeasonSel(){return `<label>Season <select id="an-season">${['all',...
 function anBindSeason(){const s=$('#an-season');if(s)s.onchange=()=>{AN.season=s.value==='all'?'all':+s.value;anRender();};}
 const anOwn=o=>`<span class="an-own">${avatarHTML(o)}${anEsc(o)}</span>`;
 const anOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
-const anSign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const anSign=v=>{v=Math.round(v*10)/10;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);};
 function anTip(){let t=$('#an-tip');if(!t){t=document.createElement('div');t.id='an-tip';t.className='an-tip';document.body.appendChild(t);}return t;}
 function anTipShow(e,html){const t=anTip();t.innerHTML=html;t.classList.add('on');const r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;t.style.left=x+'px';t.style.top=y+'px';}
 function anTipHide(){const t=$('#an-tip');if(t)t.classList.remove('on');}
@@ -22079,7 +22079,42 @@ function anLuckRows(games){
   });
   return Object.values(R).map(z=>{const ap=z.apw/(z.apw+z.apl),dw=ap*z.g;return {...z,ap,dw,luck:z.w-dw,pfg:z.pf/z.g,cw:z.w+z.mw,cl:z.l+z.ml}});
 }
-function anLuck(){
+// Pythagorean: per team-season expected wins = G * PF^X/(PF^X+PA^X); X fitted to completed seasons
+function anTeamSeasons(games){const T={};games.forEach(g=>{for(const [o,r,pf,pa] of [[g.win,1,g.ws,g.ls],[g.lose,0,g.ls,g.ws]]){const k=g.s+'|'+o;const z=T[k]=T[k]||{o,s:g.s,w:0,l:0,pf:0,pa:0};r?z.w++:z.l++;z.pf+=pf;z.pa+=pa;}});return Object.values(T);}
+let AN_PX=null;
+function anPythX(){if(AN_PX)return AN_PX;const ts=anTeamSeasons(DB.games.filter(g=>g.s!==AN_CUR));let best=[1e9,2];
+  for(let i=5;i<=300;i++){const x=i/10;let e=0;ts.forEach(t=>{const p=t.pf**x/(t.pf**x+t.pa**x);e+=(p*(t.w+t.l)-t.w)**2});if(e<best[0])best=[e,x];}
+  AN_PX={x:best[1],rmse:Math.sqrt(best[0]/ts.length),n:ts.length};return AN_PX;}
+function anPythRows(games){const X=anPythX().x,R={};anTeamSeasons(games).forEach(t=>{const g=t.w+t.l,e=t.pf**X/(t.pf**X+t.pa**X)*g;const z=R[t.o]=R[t.o]||{o:t.o,w:0,l:0,pf:0,pa:0,g:0,dw:0};z.w+=t.w;z.l+=t.l;z.pf+=t.pf;z.pa+=t.pa;z.g+=g;z.dw+=e;});
+  return Object.values(R).map(z=>({...z,luck:z.w-z.dw,ratio:z.pf/z.pa,ap:z.dw/z.g,diff:(z.pf-z.pa)/z.g}));}
+function anLuck(){if(AN.luckMode==='py')return anLuckPy();return anLuckAp();}
+function anLuckSeg(){return `<span class="an-seg" id="an-luckmode"><button data-v="ap" class="${AN.luckMode==='ap'?'on':''}">All-play</button><button data-v="py" class="${AN.luckMode==='py'?'on':''}">Pythagorean</button></span>`;}
+function anLuckBars(rows,tipf){const mx=Math.max(...rows.map(r=>Math.abs(r.luck)),1);
+  return rows.slice().sort((a,b)=>b.luck-a.luck).map(r=>{const w=Math.abs(r.luck)/mx*40;const left=r.luck>=0?50:50-w;
+    return `<span class="nm">${avatarHTML(r.o)}${anEsc(r.o)}</span><span class="tr" data-tip="${tipf(r)}"><span class="bar ${r.luck>=0?'p':'n'}" style="left:${left}%;width:${w}%"></span><span class="lb" style="${r.luck>=0?`left:calc(${50+w}% + 6px)`:`right:calc(${50+w}% + 6px)`}">${anSign(r.luck)}</span></span>`}).join('');}
+function anLuckPy(){
+  const P=anPythX(),rows=anPythRows(anGames(AN.season)).filter(r=>AN.season!=='all'||DB.alltime[r.o]);
+  const by=(k,d)=>rows.slice().sort((a,b)=>d*(a[k]-b[k]))[0];
+  const lucky=by('luck',-1),unlucky=by('luck',1),best=by('ratio',-1);
+  const tile=(k,r,v,s)=>`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`;
+  const fx=n=>Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  let seasonsHTML='';
+  if(AN.season==='all'){const all=[];AN_YEARS.filter(y=>y!==AN_CUR).forEach(y=>anPythRows(anGames(y)).forEach(r=>all.push({...r,s:y})));
+    const li=r=>`<div><span class="yr">${r.s}</span>${avatarHTML(r.o)}<span><div class="nm">${anEsc(r.o)}</div><div class="mut">${r.w}–${r.l}, margin pointed to ${r.dw.toFixed(1)}–${(r.g-r.dw).toFixed(1)}</div></span><span class="v" style="color:var(--${r.luck>0?'win':'loss'})">${anSign(r.luck)}</span></div>`;
+    seasonsHTML=`<div class="an-two"><div class="an-card"><h3>Luckiest seasons<span class="tag">completed seasons</span></h3><div class="an-list">${all.slice().sort((a,b)=>b.luck-a.luck).slice(0,5).map(li).join('')}</div></div>
+      <div class="an-card"><h3>Unluckiest seasons<span class="tag">completed seasons</span></h3><div class="an-list">${all.slice().sort((a,b)=>a.luck-b.luck).slice(0,5).map(li).join('')}</div></div></div>`;}
+  return `<div class="an-head"><div><h2>Luck</h2><p>Pythagorean expectation predicts a record from points for and against. Wins above or below that prediction are luck, mostly from how close games broke.</p></div><div class="an-ctl">${anLuckSeg()}${anSeasonSel()}</div></div>
+  <div class="an-tiles">${tile('Luckiest',lucky,anSign(lucky.luck),`${lucky.w}–${lucky.l} vs ${lucky.dw.toFixed(1)} expected wins`)}${tile('Unluckiest',unlucky,anSign(unlucky.luck),`${unlucky.w}–${unlucky.l} vs ${unlucky.dw.toFixed(1)} expected wins`)}${tile('Best scoring margin',best,anSign(best.diff),'points per game better than opponents')}</div>
+  <div class="an-card"><h3>Wins above or below what points for and against predict<span class="tag">${anSeasonLbl(AN.season)}</span></h3><div class="an-div">${anLuckBars(rows,r=>`<b>${anEsc(r.o)}</b><br>Actual ${r.w}–${r.l} · expected ${r.dw.toFixed(1)} wins<br>Luck ${anSign(r.luck)} wins`)}<span></span><span class="axis"><span>← unlucky</span><span>lucky →</span></span></div></div>
+  <div class="an-card"><h3>The full picture<span class="tag">tap a column to sort</span></h3>${anTable('pyth',[
+    {k:'w',label:'Actual',fmt:(v,r)=>`<b>${r.w}–${r.l}</b>`},
+    {k:'pf',label:'PF',fmt:v=>fx(v),cls:'hide-sm'},{k:'pa',label:'PA',fmt:v=>fx(v),cls:'hide-sm'},
+    {k:'diff',label:'Margin/G',fmt:v=>anSign(v)},
+    {k:'dw',label:'Expected',fmt:(v,r)=>`${v.toFixed(1)}–${(r.g-v).toFixed(1)}`},
+    {k:'luck',label:'Luck',fmt:v=>`<span class="${v>=0?'pos':'neg'}">${anSign(v)}</span>`}],rows,'luck')}
+    <div class="an-note">Expected win % = PF<sup>${P.x}</sup> ÷ (PF<sup>${P.x}</sup> + PA<sup>${P.x}</sup>), worked out season by season and added up. The exponent ${P.x} is the best fit to all ${P.n} completed team-seasons (typical miss ${P.rmse.toFixed(2)} wins a season); it's much higher than the NFL's 2.37 because fantasy scores bunch together. Unlike all-play, this already counts who you faced, so what's left is mostly close-game luck.</div></div>${seasonsHTML}`;
+}
+function anLuckAp(){
   const rows=anLuckRows(anGames(AN.season)).filter(r=>AN.season!=='all'||DB.alltime[r.o]);
   const by=(k,d)=>rows.slice().sort((a,b)=>d*(a[k]-b[k]))[0];
   const lucky=by('luck',-1),unlucky=by('luck',1),best=by('ap',-1);
@@ -22094,7 +22129,7 @@ function anLuck(){
       <div class="an-card"><h3>Unluckiest seasons<span class="tag">completed seasons</span></h3><div class="an-list">${all.slice().sort((a,b)=>a.luck-b.luck).slice(0,5).map(li).join('')}</div></div></div>`;
   }
   const tile=(k,r,v,s)=>`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`;
-  return `<div class="an-head"><div><h2>Luck</h2><p>All-play replays every week as if each team played all the others. The record your scores earned, compared with the one you got, is luck.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
+  return `<div class="an-head"><div><h2>Luck</h2><p>All-play replays every week as if each team played all the others. The record your scores earned, compared with the one you got, is luck.</p></div><div class="an-ctl">${anLuckSeg()}${anSeasonSel()}</div></div>
   <div class="an-tiles">${tile('Luckiest',lucky,anSign(lucky.luck),`${lucky.w}–${lucky.l} on a ${(lucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Unluckiest',unlucky,anSign(unlucky.luck),`${unlucky.w}–${unlucky.l} on a ${(unlucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Best scorer',best,(best.ap*100).toFixed(1)+'%',`beats ${(best.ap*11).toFixed(1)} of 11 teams in a typical week`)}</div>
   <div class="an-card"><h3>Wins above or below what your scoring earned<span class="tag">${anSeasonLbl(AN.season)}</span></h3><div class="an-div">${div}<span></span><span class="axis"><span>← unlucky</span><span>lucky →</span></span></div></div>
   <div class="an-card"><h3>The full picture<span class="tag">tap a column to sort</span></h3>${anTable('luck',[
@@ -22251,6 +22286,7 @@ function anRender(){
   anBindSeason();anBindTables();
   const cl=$('#an-close');if(cl){cl.oninput=()=>{$('#an-close-v').textContent=cl.value+' pts'};cl.onchange=()=>{AN.close=+cl.value;anRender();};}
   const on=$('#an-oddsN');if(on){on.oninput=()=>{$('#an-oddsN-v').textContent=on.value+' games'};on.onchange=()=>{AN.oddsN=+on.value;anRender();};}
+  document.querySelectorAll('#an-luckmode button').forEach(b=>b.onclick=()=>{AN.luckMode=b.dataset.v;anRender();});
   document.querySelectorAll('#an-era button').forEach(b=>b.onclick=()=>{AN.era=b.dataset.v;anRender();});
   document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{AN.h2h=[td.dataset.a,td.dataset.b];anRender();const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
   document.querySelectorAll('.an-tbl[data-id="close"] tbody tr[data-o]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{AN.sel.close=tr.dataset.o;anRender();const d=$('#an-close-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};});
