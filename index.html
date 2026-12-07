@@ -465,6 +465,137 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .faq-sheet-hd button{border:1px solid var(--line2);background:transparent;color:var(--chalk);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .faq-sheet .trades-lede{margin:0 0 6px}
 .faq-sheet .faq-body{padding:0}
+
+
+.hm-pay{margin-top:16px}
+.hm-pay-body{padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.hm-pay .pl{display:flex;gap:12px;align-items:flex-start}
+.hm-pay .lb{flex:0 0 40px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:6px}
+.hm-pay .pcs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.hm-pay .pc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 10px 3px 3px;font-size:12.5px;white-space:nowrap}
+.hm-pay .pc.open{padding-left:10px;border-style:dashed}
+.hm-pay .pc .av{width:20px;height:20px}.hm-pay .pc .av.fallback{font-size:10px}
+.hm-pay .pc .t{font-family:Archivo;font-weight:700}
+.hm-pay .pc b{font-family:Archivo;font-weight:900;color:var(--win)}
+.hm-pay .pc.open b{color:var(--gold-ink)}
+.hm-pay .pc .who{color:var(--muted);font-size:11px;font-weight:600}
+/* ---------- HOME ---------- */
+.nav-ico{width:17px;height:17px;display:none}
+@media(max-width:820px){#nav-home .nav-ico{display:block}#nav-home .nav-home-txt{display:none}#nav-home{flex:0 0 34px!important}}
+.hm-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:end;padding:30px 0 6px}
+.hm-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold-ink);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hm-kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 0 3px rgba(95,184,122,.18)}
+.hm-title{font-family:Archivo;font-weight:900;font-size:clamp(40px,6.6vw,70px);line-height:.88;letter-spacing:-.035em;margin:12px 0 0;
+  background:linear-gradient(180deg,var(--name-a),var(--name-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hm-stats .chip b{margin-left:0;margin-right:4px}
+.hm-champ{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:var(--r);text-decoration:none;color:inherit;
+  border:1px solid rgba(231,178,76,.45);background:linear-gradient(150deg,var(--gold-tint2),var(--panel) 70%);position:relative;overflow:hidden}
+.hm-champ:hover{border-color:var(--gold)}
+.hm-champ .trophy{position:absolute;right:-6px;bottom:-22px;font-size:96px;opacity:.13;transform:rotate(-8deg);pointer-events:none}
+.hm-champ .av{width:68px;height:68px;box-shadow:0 0 0 3px var(--gold)}
+.hm-champ .av.fallback{font-size:30px}
+.hm-champ .k{color:var(--gold-ink);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hm-champ .who{font-family:Archivo;font-weight:900;font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:3px 0 4px}
+.hm-champ .how{color:var(--muted);font-size:12.5px;font-weight:600}
+.hm-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:20px 0 0;align-items:start}
+.hm-table{margin-top:20px}
+.hm-grid-eq{grid-template-columns:1fr 1fr;align-items:stretch}
+.hm-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hm-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.hm-tbl th{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding:9px 12px 7px;border-bottom:1px solid var(--line)}
+.hm-tbl th:nth-child(2){text-align:left}
+.hm-tbl td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.hm-tbl tr:last-child td{border-bottom:0}
+.hm-tbl td:first-child{width:30px;text-align:center;color:var(--muted);font-family:Archivo;font-weight:800}
+.hm-tbl td:nth-child(2){text-align:left;width:100%}
+.hm-tbl tbody tr{cursor:pointer}
+.hm-tbl tbody tr:hover{background:var(--hover)}
+.hm-tbl .own{font-family:Archivo;font-weight:700;display:inline-flex;align-items:center}
+.hm-tbl .own .av{width:24px;height:24px;margin-right:9px}.hm-tbl .own .av.fallback{font-size:12px}
+.hm-tbl .rec{font-family:Archivo;font-weight:800}
+.hm-tbl tr.cut td{border-bottom:1px dashed var(--gold-dim)}
+.hm-tbl .st{font-family:Archivo;font-weight:800;font-size:12px}
+.hm-tbl .st.W{color:var(--win)}.hm-tbl .st.L{color:var(--loss)}
+.form{display:inline-flex;gap:3px;vertical-align:middle}
+.form i{width:7px;height:7px;border-radius:2px;background:var(--loss);opacity:.85}
+.form i.W{background:var(--win)}
+.hm-cutnote{color:var(--muted);font-size:11px;font-weight:600;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+.hm-cutnote b{display:inline-block;width:18px;border-top:1px dashed var(--gold-dim);vertical-align:middle;margin-right:6px}
+.hm-recap{display:grid;grid-template-columns:1fr 1fr}
+.hm-recap>div{padding:13px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.hm-recap>div:nth-child(2n){border-right:0}
+.hm-recap>div:nth-last-child(-n+2){border-bottom:0}
+.hm-recap .k{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.hm-recap .v{font-family:Archivo;font-weight:900;font-size:22px;line-height:1}
+.hm-recap .v.hi{color:var(--win)}.hm-recap .v.lo{color:var(--loss)}
+.hm-recap .s{color:var(--muted);font-size:12px;font-weight:600;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-recap .s b{color:var(--chalk);font-weight:700}
+.hm-sg{padding:12px 16px 14px;display:flex;flex-direction:column;gap:7px}
+.hm-sg .row{display:flex;align-items:center;gap:10px;font-size:13px}
+.hm-sg .row .av{width:22px;height:22px}.hm-sg .row .av.fallback{font-size:11px}
+.hm-sg .nm{font-family:Archivo;font-weight:700;width:78px;flex:0 0 auto}
+.hm-sg .bar{flex:1 1 auto;height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.hm-sg .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:4px}
+.hm-sg .n{font-family:Archivo;font-weight:900;width:18px;text-align:right}
+.hm-sg .foot{color:var(--muted);font-size:11.5px;font-weight:600;margin-top:3px}
+a.card{display:block;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--gold-dim)}
+.hm-pr{display:flex!important;flex-direction:column;min-height:100%}
+.hm-pr .img{height:150px;background:var(--panel2) center/cover no-repeat;border-bottom:1px solid var(--line)}
+.hm-pr .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto}
+.hm-pr .k,.hm-trade .k{color:var(--gold-ink);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hm-pr .t{font-family:Archivo;font-weight:900;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.hm-pr .d{color:var(--muted);font-size:12px;font-weight:600}
+.hm-pr .x{color:var(--muted);font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hm-pr .go,.hm-trade .go{margin-top:auto;color:var(--gold-ink);font-weight:700;font-size:13px}
+.hm-trade{padding:14px 16px 15px}
+.hm-trade .head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.hm-trade .head .go{margin-left:auto}
+.hm-trade .sides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
+.hm-trade .who{font-family:Archivo;font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.hm-trade .who .av{width:22px;height:22px}.hm-trade .who .av.fallback{font-size:11px}
+.hm-trade .who span{color:var(--muted);font-family:Inter;font-weight:600;font-size:11.5px}
+.hm-trade ul{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.45}
+.hm-trade li small{color:var(--muted);font-weight:600;font-size:11px;margin-left:5px}
+.hm-trade .sw{color:var(--gold-ink);font-size:18px;padding-top:12px}
+.hm-past{display:flex;flex-direction:column}
+.hm-past>div{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.hm-past>div:last-child{border-bottom:0}
+.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:42px;flex:0 0 auto}
+.hm-past .lbl{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.hm-past>div{padding:11px 18px}
+.hm-past .tx{color:var(--muted)}.hm-past .tx b{color:var(--chalk);font-weight:700}
+.hm-sec{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px}
+.hm-sec h2{font-family:Archivo;font-weight:900;font-size:22px;letter-spacing:-.02em;margin:0}
+.hm-more{margin-left:auto;color:var(--gold-ink);font-weight:700;font-size:13px;text-decoration:none}
+.hm-more:hover{text-decoration:underline}
+.hm-champs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.hm-champs a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);text-decoration:none;color:inherit;text-align:center}
+.hm-champs a:hover{border-color:var(--gold-dim)}
+.hm-champs a.latest{border-color:rgba(231,178,76,.45);background:linear-gradient(180deg,var(--gold-tint),var(--panel))}
+.hm-champs .yr{font-family:Archivo;font-weight:900;font-size:13px;color:var(--gold-ink)}
+.hm-champs .av{width:44px;height:44px}.hm-champs .av.fallback{font-size:20px}
+.hm-champs .nm{font-family:Archivo;font-weight:800;font-size:13.5px;line-height:1.1}
+.hm-champs .ru{color:var(--muted);font-size:11px;font-weight:600}
+.hm-owners{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:40px}
+.hm-owners a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rs);border:1px solid var(--line);background:var(--panel);text-decoration:none;color:inherit;min-width:0}
+.hm-owners a:hover{border-color:var(--gold-dim)}
+.hm-owners .av{width:34px;height:34px}.hm-owners .av.fallback{font-size:16px}
+.hm-owners .nm{font-family:Archivo;font-weight:800;font-size:14px;line-height:1.1}
+.hm-owners .sub{color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
+@media(max-width:1000px){.hm-champs{grid-template-columns:repeat(4,1fr)}.hm-owners{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:820px){
+  .hm-hero,.hm-grid{grid-template-columns:1fr}
+  .hm-hero{padding-top:22px}
+  .hm-owners{grid-template-columns:repeat(2,1fr)}
+  .hm-tbl td,.hm-tbl th{padding-left:5px;padding-right:5px}
+  .hm-tbl{font-size:12.5px}
+  .hm-tbl .own .av{width:20px;height:20px;margin-right:6px}
+  .hm-tbl .hide-sm{display:none}
+}
+@media(max-width:560px){.hm-champs{grid-template-columns:repeat(4,1fr);gap:7px}.hm-champs a{padding:10px 4px 9px;gap:5px}.hm-champs .av{width:34px;height:34px}.hm-champs .nm{font-size:12px}.hm-champs .ru{font-size:10px}}
+@media(max-width:420px){.hm-champ .who{font-size:24px}.hm-recap .v{font-size:19px}}
 </style>
 </head>
 <body>
@@ -474,6 +605,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
     <div class="brand-txt"><b class="brand-full">Sloots Fantasy Football</b><b class="brand-min">Sloots</b></div>
   </div>
   <nav class="nav">
+    <a href="#/home" id="nav-home" aria-label="Home" title="Home"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg><span class="nav-home-txt">Home</span></a>
     <a href="#/owners" id="nav-owners"><span>Owners</span></a>
     <a href="#/trades" id="nav-trades"><span>Trade</span><span>Analyzer</span></a>
     <a href="#/history" id="nav-history"><span>Trade</span><span>History</span></a>
@@ -493,6 +625,38 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 </div></header>
 
 <main class="wrap">
+  <!-- ============ HOME VIEW ============ -->
+  <section class="view" id="v-home">
+    <div class="hm-hero">
+      <div class="hm-id">
+        <div class="hm-kicker" id="hm-kicker"></div>
+        <h1 class="hm-title">Sloots<br>Fantasy Football</h1>
+        <div class="hm-stats" id="hm-stats"></div>
+      </div>
+      <a class="hm-champ" id="hm-champ"></a>
+    </div>
+
+    <div class="card hm-table"><h2><span id="hm-table-h"></span><span class="tag">tap an owner</span></h2>
+      <div id="hm-table"></div>
+    </div>
+    <div class="hm-grid hm-grid-eq">
+      <div class="card"><h2 id="hm-recap-h"></h2><div class="hm-recap" id="hm-recap"></div></div>
+      <div class="card"><h2 id="hm-sg-h"></h2><div class="hm-sg" id="hm-sg"></div></div>
+    </div>
+    <div class="card hm-pay"><h2 id="hm-pay-h"></h2><div class="hm-pay-body" id="hm-pay"></div></div>
+
+    <div class="hm-grid hm-grid-b">
+      <a class="card hm-pr" id="hm-pr" href="#/power"></a>
+      <div class="card hm-pastcard"><h2 id="hm-past-h"></h2><div class="hm-past" id="hm-past"></div></div>
+    </div>
+
+    <div class="hm-sec"><h2>Champions</h2><a href="#/playoffs" class="hm-more">Playoff history ›</a></div>
+    <div class="hm-champs" id="hm-champs"></div>
+
+    <div class="hm-sec"><h2>The owners</h2><a href="#/records" class="hm-more">Record book ›</a></div>
+    <div class="hm-owners" id="hm-owners"></div>
+  </section>
+
   <!-- ============ OWNERS VIEW ============ -->
   <section class="view" id="v-owners">
     <div class="mobile-owner" id="mobile-owner"><span>Owner</span><div class="sel"><select id="owner-m" aria-label="Select owner"></select></div></div>
@@ -21369,12 +21533,14 @@ function prRenderPost(){
   $('#pr-post').innerHTML=`<div class="pr-h"><h2 class="pr-title">${p.title||'(untitled)'}</h2><div class="pr-date">${prDate(p.date)}${link}</div></div><div class="pr-body">${p.content||''}</div>`;
 }
 function prError(msg){
+  PR_FAILED=true;if(typeof homePR==='function')setTimeout(homePR,0);
   $('#pr-grid').style.display='none';
   const st=$('#pr-status'); st.style.display='';
   st.innerHTML=msg+' You can read them directly on the <a href="https://slootsfantasyfootball.blogspot.com/" target="_blank" rel="noopener">league blog ↗</a>.';
 }
 window.__prCB=function(data){
   if(PR_TIMER){clearTimeout(PR_TIMER);PR_TIMER=null;}
+  setTimeout(()=>{if(typeof homePR==='function')homePR();},0);
   try{
     const entries=(data&&data.feed&&data.feed.entry)||[];
     PR_POSTS=entries.map(e=>{
@@ -21675,23 +21841,171 @@ function closeTrade(silent){
 $('#thm-close').onclick=()=>closeTrade();
 $('#th-backdrop').onclick=e=>{if(e.target.id==='th-backdrop')closeTrade();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTrade();});
+
+/* ---------- HOME ---------- */
+const hmEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
+let HM_DONE=false;
+function renderHome(){
+  homePR();
+  if(HM_DONE)return;HM_DONE=true;
+  const IP=DB.inProgress||null;
+  const seasonsAll=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>a-b);
+  const cur=IP?IP.season:seasonsAll[seasonsAll.length-1];
+  const thru=IP?IP.thruWeek:Math.max(...DB.games.filter(g=>g.s===cur).map(g=>g.w));
+  const poYears=PO.years.slice().sort();
+  const lastY=poYears[poYears.length-1], LC=PO.data[lastY];
+  // hero
+  $('#hm-kicker').innerHTML=IP?`<span class="dot"></span>${cur} season · week ${thru+1} underway`:`${cur} season complete`;
+  const nTrades=Object.values(TH.data).reduce((n,a)=>n+a.length,0);
+  const champs=new Set(poYears.map(y=>PO.data[y].champion));
+  $('#hm-stats').innerHTML=[[seasonsAll.length,'seasons'],[DB.owners.length,'owners'],[DB.games.length.toLocaleString(),'games'],[nTrades,'trades'],[champs.size,'different champions']]
+    .map(([v,k])=>`<span class="chip"><b>${v}</b>${k}</span>`).join('');
+  const fin=(LC.tracks[0].rounds.slice(-1)[0].games||[])[0]||{};
+  const ws=fin.win===fin.a?fin.as:fin.bs, ls=fin.win===fin.a?fin.bs:fin.as;
+  const ch=$('#hm-champ');ch.href='#/playoffs/'+lastY;
+  ch.innerHTML=`<span class="trophy">🏆</span>${avatarHTML(LC.champion)}<div><div class="k">${IP?'Defending champion':lastY+' champion'}</div><div class="who">${hmEsc(LC.champion)}</div>
+    <div class="how">${lastY} title · beat ${hmEsc(LC.runnerUp)} ${fmt(ws)}–${fmt(ls)}</div></div>`;
+  // current season table
+  const rows=DB.owners.map(o=>{const s=(DB.seasons[o]||[]).find(z=>z.season===cur);if(!s)return null;
+    const gm=(DB.ownerGames[o]||[]).filter(g=>g.s===cur).sort((a,b)=>a.w-b.w);
+    let n=0;const r=gm.length?gm[gm.length-1].res:'';for(let k=gm.length-1;k>=0&&gm[k].res===r;k--)n++;
+    return {o,w:s.wins,l:s.losses,pf:s.pf,pfg:s.pfg,pa:s.pa,pag:s.pag,st:r?r+n:'',r,form:gm.slice(-5).map(g=>g.res)};}).filter(Boolean)
+    .sort((a,b)=>b.w-a.w||b.pf-a.pf);
+  $('#hm-table-h').textContent='Standings';
+  const cut=6;
+  $('#hm-table').innerHTML=`<div style="overflow-x:auto"><table class="hm-tbl"><thead><tr><th>#</th><th>Owner</th><th>W–L</th><th>PF</th><th class="hide-sm">PF/G</th><th>PA</th><th class="hide-sm">PA/G</th><th>Streak</th><th class="hide-sm">Last 5</th></tr></thead><tbody>`+
+    rows.map((t,k)=>`<tr data-o="${hmEsc(t.o)}" class="${k===cut-1?'cut':''}"><td>${k+1}</td><td><span class="own">${avatarHTML(t.o)}${hmEsc(t.o)}</span></td>
+      <td class="rec">${t.w}–${t.l}</td><td>${fmt(t.pf)}</td><td class="hide-sm">${fmt(t.pfg)}</td><td>${fmt(t.pa)}</td><td class="hide-sm">${fmt(t.pag)}</td><td class="st ${t.r}">${t.st}</td>
+      <td class="hide-sm"><span class="form">${t.form.map(r=>`<i class="${r}"></i>`).join('')}</span></td></tr>`).join('')+
+    `</tbody></table></div><div class="hm-cutnote"><b></b>top 6 make the playoffs · ties broken by points for</div>`;
+  $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>tr.onclick=()=>go(hmOwn(tr.dataset.o)+'/'+cur));
+  // last week recap
+  const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
+  $('#hm-recap-h').innerHTML=`Week ${thru} recap`;
+  if(wk.length){
+    const sc=[];wk.forEach(g=>{sc.push({o:g.win,p:g.ws,vs:g.lose,res:'beat'});sc.push({o:g.lose,p:g.ls,vs:g.win,res:'lost to'})});
+    const hi=sc.reduce((a,b)=>b.p>a.p?b:a), lo=sc.reduce((a,b)=>b.p<a.p?b:a);
+    const mg=g=>g.ws-g.ls;
+    const close=wk.reduce((a,b)=>mg(b)<mg(a)?b:a), blow=wk.reduce((a,b)=>mg(b)>mg(a)?b:a);
+    const avg=sc.reduce((n,s)=>n+s.p,0)/sc.length;
+    $('#hm-recap').innerHTML=
+      `<div><div class="k">High score</div><div class="v hi">${fmt(hi.p)}</div><div class="s"><b>${hmEsc(hi.o)}</b> ${hi.res} ${hmEsc(hi.vs)}</div></div>`+
+      `<div><div class="k">Low score 🍺</div><div class="v lo">${fmt(lo.p)}</div><div class="s"><b>${hmEsc(lo.o)}</b> ${lo.res} ${hmEsc(lo.vs)}</div></div>`+
+      `<div><div class="k">Closest game</div><div class="v">${fmt(mg(close))}</div><div class="s"><b>${hmEsc(close.win)}</b> over ${hmEsc(close.lose)}</div></div>`+
+      `<div><div class="k">Biggest blowout</div><div class="v">${fmt(mg(blow))}</div><div class="s"><b>${hmEsc(blow.win)}</b> over ${hmEsc(blow.lose)}</div></div>`;
+    $('#hm-recap-h').innerHTML=`Week ${thru} recap <span class="tag">league avg ${fmt(avg)}</span>`;
+  } else $('#hm-recap').innerHTML='';
+  // shotgun race
+  const sg=DB.owners.map(o=>({o,n:(DB.shotgunBySeason[o]||{})[cur]||0})).filter(s=>s.n).sort((a,b)=>b.n-a.n||a.o.localeCompare(b.o));
+  const sgMax=sg.length?sg[0].n:1, sgTot=sg.reduce((n,s)=>n+s.n,0);
+  const clean=DB.owners.filter(o=>!((DB.shotgunBySeason[o]||{})[cur])).sort();
+  $('#hm-sg-h').innerHTML=`🍺 ${cur} shotgun count <span class="tag">${sgTot} week${sgTot===1?'':'s'}</span>`;
+  $('#hm-sg').innerHTML=sg.map(s=>`<div class="row">${avatarHTML(s.o)}<span class="nm">${hmEsc(s.o)}</span><span class="bar"><i style="width:${s.n/sgMax*100}%"></i></span><span class="n">${s.n}</span></div>`).join('')+
+    (clean.length?`<div class="foot">Clean so far: ${clean.map(hmEsc).join(', ')}</div>`:'');
+  // payouts (current season)
+  const PAY={weekly:20,regWeeks:14,survivor:30,first:30,pf:30,game:30,champ:600,second:125,third:75};
+  if(IP){
+    const won={};let paid=0;
+    for(let w=1;w<=Math.min(thru,PAY.regWeeks);w++){
+      const sc=[];DB.games.filter(g=>g.s===cur&&g.w===w).forEach(g=>{sc.push([g.win,g.ws]);sc.push([g.lose,g.ls])});
+      if(!sc.length)continue;const hi=Math.max(...sc.map(s=>s[1]));const ws=sc.filter(s=>s[1]===hi);
+      ws.forEach(([o])=>{const z=won[o]=won[o]||{amt:0,wks:[]};z.amt+=PAY.weekly/ws.length;z.wks.push(w)});paid+=PAY.weekly;
+    }
+    // survivor pool: lowest remaining score each week is eliminated; last one standing wins
+    const alive=new Set(DB.owners);const outOrder=[];let survW=0;
+    for(let w=1;w<=thru&&alive.size>1;w++){
+      const sc={};DB.games.filter(g=>g.s===cur&&g.w===w).forEach(g=>{sc[g.win]=g.ws;sc[g.lose]=g.ls});
+      const live=[...alive].filter(o=>sc[o]!=null);if(!live.length)continue;
+      const lo=Math.min(...live.map(o=>sc[o]));live.filter(o=>sc[o]===lo).forEach(o=>{alive.delete(o);outOrder.push(o)});survW=w;
+    }
+    const survivor=alive.size===1?[...alive][0]:null;if(survivor)paid+=PAY.survivor;
+    const W=Object.entries(won).sort((a,b)=>b[1].amt-a[1].amt||a[0].localeCompare(b[0]));
+    const money=v=>'$'+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+    const curG=DB.games.filter(g=>g.s===cur);
+    const bigG=curG.reduce((a,b)=>Math.max(b.ws,b.ls)>Math.max(a.ws,a.ls)?b:a);
+    const bigO=bigG.ws>=bigG.ls?bigG.win:bigG.lose, bigS=Math.max(bigG.ws,bigG.ls);
+    const pfL=rows.slice().sort((a,b)=>b.pf-a.pf)[0], first=rows[0];
+    const left=Math.max(0,PAY.regWeeks-thru);
+    const total=PAY.weekly*PAY.regWeeks+PAY.survivor+PAY.first+PAY.pf+PAY.game+PAY.champ+PAY.second+PAY.third;
+    const open=(t,d,v)=>`<div class="row"><span class="what"><b>${t}</b><small>${d}</small></span><span class="amt open">${money(v)}</span></div>`;
+    const tot={};W.forEach(([o,z])=>{tot[o]={amt:z.amt,bits:[`${z.wks.length} week${z.wks.length>1?'s':''}`]}});
+    if(survivor){const z=tot[survivor]=tot[survivor]||{amt:0,bits:[]};z.amt+=PAY.survivor;z.bits.push('survivor')}
+    const T=Object.entries(tot).sort((a,b)=>b[1].amt-a[1].amt||a[0].localeCompare(b[0]));
+    const tip=o=>{const z=won[o];return (z?`Weekly top score: week${z.wks.length>1?'s':''} ${z.wks.join(', ')}`:'')+(o===survivor?`${z?' · ':''}Survivor pool: last one standing after week ${survW} (out in order: ${outOrder.join(', ')})`:'')};
+    const op=(t,v,who)=>`<span class="pc open"><span class="t">${t}</span><b>${money(v)}</b>${who?`<span class="who">${who}</span>`:''}</span>`;
+    $('#hm-pay-h').innerHTML=`${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won</span>`;
+    $('#hm-pay').innerHTML=`<div class="pl"><span class="lb">Won</span><div class="pcs">`+
+      T.map(([o,z])=>`<span class="pc" title="${hmEsc(tip(o))}">${avatarHTML(o)}<span class="t">${hmEsc(o)}</span><b>${money(z.amt)}</b><span class="who">${z.bits.join(' + ')}</span></span>`).join('')+
+      `</div></div>`;
+  } else $('.hm-pay').style.display='none';
+  // this week in history
+  const nw=thru+1;
+  const past=DB.games.filter(g=>g.w===nw&&g.s<cur);
+  $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history`;
+  if(past.length){
+    const items=[], used=new Set(), mg=g=>g.ws-g.ls, pick=(f)=>past.reduce((a,b)=>f(b)>f(a)?b:a);
+    const top=pick(g=>g.ws);used.add(top);
+    items.push([top.s,'Best score',`<b>${hmEsc(top.win)}</b> put up <b>${fmt(top.ws)}</b> against ${hmEsc(top.lose)}`]);
+    const low=pick(g=>-g.ls);used.add(low);
+    items.push([low.s,'Worst score',`<b>${hmEsc(low.lose)}</b> managed just <b>${fmt(low.ls)}</b> against ${hmEsc(low.win)}`]);
+    const bl=pick(mg);
+    items.push([bl.s,'Biggest blowout',`<b>${hmEsc(bl.win)}</b> beat ${hmEsc(bl.lose)} by <b>${fmt(mg(bl))}</b>`]);
+    const cl=pick(g=>-mg(g));
+    items.push([cl.s,'Closest game',`<b>${hmEsc(cl.win)}</b> edged ${hmEsc(cl.lose)} by <b>${fmt(mg(cl))}</b>`]);
+    const sh=pick(g=>g.ws+g.ls);
+    items.push([sh.s,'Shootout',`<b>${hmEsc(sh.win)}</b> ${fmt(sh.ws)}, ${hmEsc(sh.lose)} ${fmt(sh.ls)}: <b>${fmt(sh.ws+sh.ls)}</b> combined`]);
+    const rec={};past.forEach(g=>{for(const [o,r,p] of [[g.win,'w',g.ws],[g.lose,'l',g.ls]]){if(!DB.alltime[o])continue;const z=rec[o]=rec[o]||{w:0,l:0,pf:0,n:0};z[r]++;z.pf+=p;z.n++;}});
+    const R=Object.entries(rec).map(([o,z])=>({o,...z,pct:z.w/(z.w+z.l)}));
+    const best=R.slice().sort((a,b)=>b.pct-a.pct||b.w-a.w||b.pf/b.n-a.pf/a.n)[0];
+    const worst=R.slice().sort((a,b)=>a.pct-b.pct||b.l-a.l||a.pf/a.n-b.pf/b.n)[0];
+    items.push(['Ever','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
+    items.push(['Ever','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
+    const avg=past.reduce((n,g)=>n+g.ws+g.ls,0)/(past.length*2);
+    $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history <span class="tag">${past.length} games · avg ${fmt(avg)}</span>`;
+    $('#hm-past').innerHTML=items.map(([y,k,t])=>`<div><span class="yr">${y}</span><span class="tx"><span class="lbl">${k}</span>${t}</span></div>`).join('');
+  }
+  // champions
+  $('#hm-champs').innerHTML=poYears.slice().reverse().map((y,k)=>{const d=PO.data[y];
+    return `<a href="#/playoffs/${y}" class="${k===0?'latest':''}"><span class="yr">${y}</span>${avatarHTML(d.champion)}<span class="nm">${hmEsc(d.champion)}</span><span class="ru">over ${hmEsc(d.runnerUp)}</span></a>`}).join('');
+  // owners
+  $('#hm-owners').innerHTML=DB.leaderboard.map((o,k)=>{const a=DB.alltime[o];
+    return `<a href="${hmOwn(o)}">${avatarHTML(o)}<span><div class="nm">${hmEsc(o)}</div><div class="sub">#${k+1} · ${a.wins}–${a.losses}${a.champs?' · '+'🏆'.repeat(a.champs):''}</div></span></a>`}).join('');
+}
+let PR_FAILED=false;
+function homePR(){
+  const el=$('#hm-pr');if(!el)return;
+  if(PR_POSTS&&PR_POSTS.length){
+    const p=PR_POSTS[0];const doc=new DOMParser().parseFromString(p.content||'','text/html');
+    const img=doc.querySelector('img');const txt=(doc.body.textContent||'').replace(/\s+/g,' ').trim();
+    el.innerHTML=(img&&img.getAttribute('src')?`<div class="img" style="background-image:url('${hmEsc(img.getAttribute('src')).replace(/'/g,'%27')}')"></div>`:'')+
+      `<div class="body"><span class="k">Latest power rankings</span><div class="t">${hmEsc(p.title||'Power Rankings')}</div><div class="d">${prDate(p.date)}</div><div class="x">${hmEsc(txt)}</div><span class="go">Read the rankings ›</span></div>`;
+    return;
+  }
+  if(PR_FAILED){el.href='https://slootsfantasyfootball.blogspot.com/';el.target='_blank';el.rel='noopener';
+    el.innerHTML=`<div class="body"><span class="k">Power rankings</span><div class="t">On the league blog</div><div class="x">The latest rankings couldn’t be loaded here right now.</div><span class="go">Open the blog ↗</span></div>`;return;}
+  el.innerHTML=`<div class="body"><span class="k">Latest power rankings</span><div class="d">Loading…</div></div>`;
+  loadPower();
+}
 function route(){
   const h=location.hash.replace(/^#\/?/,'');
   const parts=h.split('/').filter(Boolean).map(decodeURIComponent);
   const v=parts[0];
-  const isPower=v==='power', isDraft=v==='draft', isPO=v==='playoffs', isRec=v==='records', isTrades=v==='trades', isHist=v==='history';
+  const isPower=v==='power', isDraft=v==='draft', isPO=v==='playoffs', isRec=v==='records', isTrades=v==='trades', isHist=v==='history', isHome=v==='home'||!v;
   document.body.classList.toggle('trades-on',isTrades);
-  $('#nav-owners').classList.toggle('active',!isPower&&!isDraft&&!isPO&&!isRec&&!isTrades&&!isHist);
+  $('#nav-owners').classList.toggle('active',!isPower&&!isDraft&&!isPO&&!isRec&&!isTrades&&!isHist&&!isHome);
+  $('#nav-home').classList.toggle('active',isHome);
   $('#nav-history').classList.toggle('active',isHist);
   $('#nav-power').classList.toggle('active',isPower);
   $('#nav-draft').classList.toggle('active',isDraft);
   $('#nav-playoffs').classList.toggle('active',isPO);
   $('#nav-records').classList.toggle('active',isRec);
   $('#nav-trades').classList.toggle('active',isTrades);
-  const away=isPower||isDraft||isPO||isRec||isTrades||isHist;
+  const away=isPower||isDraft||isPO||isRec||isTrades||isHist||isHome;
   if(!isHist)closeTrade(true);
   $('#picker').style.display=away?'none':'flex';
   $('#theme-toggle').style.marginLeft=away?'auto':'';
+  if(isHome){setView('v-home');window.scrollTo(0,0);closeSeason();renderHome();return;}
   if(isPower){setView('v-power');window.scrollTo(0,0);closeSeason();loadPower();return;}
   if(isDraft){setView('v-draft');window.scrollTo(0,0);closeSeason();showDraft(parts[1]);return;}
   if(isPO){setView('v-playoffs');window.scrollTo(0,0);closeSeason();showPlayoffs(parts[1]);return;}
@@ -21715,7 +22029,7 @@ function route(){
 }
 sel.onchange=()=>go('#/owners/'+encodeURIComponent(sel.value));
 selM.onchange=()=>go('#/owners/'+encodeURIComponent(selM.value));
-$('#brand').onclick=()=>go('#/owners/'+encodeURIComponent(sel.value||DEFAULT_OWNER));
+$('#brand').onclick=()=>go('#/home');
 window.addEventListener('hashchange',route);
 
 /* theme toggle */
@@ -21727,7 +22041,8 @@ $('#theme-toggle').onclick=()=>{
 };
 
 /* init */
-if(!location.hash){sel.value=DEFAULT_OWNER;go('#/owners/'+encodeURIComponent(DEFAULT_OWNER));}
+sel.value=DEFAULT_OWNER;
+if(!location.hash){go('#/home');}
 else route();
 </script>
 </body>
