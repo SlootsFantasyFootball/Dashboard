@@ -1,0 +1,34 @@
+name: ESPN history pull (one-off)
+
+# Runs once when this branch is pushed. Pulls 2018-2026 weekly rosters, drafts and
+# transactions with the repository's ESPN cookies and saves them to the data/espn-history branch.
+on:
+  push:
+    branches: [run/espn-history]
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Pull from ESPN
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: |
+          if [ -z "$ESPN_S2" ] || [ -z "$ESPN_SWID" ]; then echo "ESPN secrets missing"; exit 1; fi
+          node pull.js
+      - name: Save to the data branch
+        run: |
+          mkdir ../data && cp out/* ../data/ && cd ../data
+          git init -q && git checkout -q -b data/espn-history
+          git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "ESPN history 2018-2026 (pulled $(date -u +%F))"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data/espn-history
