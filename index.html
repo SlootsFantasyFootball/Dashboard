@@ -21918,6 +21918,14 @@ function renderHome(){
       if(!sc.length)continue;const hi=Math.max(...sc.map(s=>s[1]));const ws=sc.filter(s=>s[1]===hi);
       ws.forEach(([o])=>{const z=won[o]=won[o]||{amt:0,wks:[]};z.amt+=PAY.weekly/ws.length;z.wks.push(w)});paid+=PAY.weekly;
     }
+    // survivor pool: lowest remaining score each week is eliminated; last one standing wins
+    const alive=new Set(DB.owners);const outOrder=[];let survW=0;
+    for(let w=1;w<=thru&&alive.size>1;w++){
+      const sc={};DB.games.filter(g=>g.s===cur&&g.w===w).forEach(g=>{sc[g.win]=g.ws;sc[g.lose]=g.ls});
+      const live=[...alive].filter(o=>sc[o]!=null);if(!live.length)continue;
+      const lo=Math.min(...live.map(o=>sc[o]));live.filter(o=>sc[o]===lo).forEach(o=>{alive.delete(o);outOrder.push(o)});survW=w;
+    }
+    const survivor=alive.size===1?[...alive][0]:null;if(survivor)paid+=PAY.survivor;
     const W=Object.entries(won).sort((a,b)=>b[1].amt-a[1].amt||a[0].localeCompare(b[0]));
     const money=v=>'$'+(Math.round(v*100)/100).toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
     const curG=DB.games.filter(g=>g.s===cur);
@@ -21928,14 +21936,16 @@ function renderHome(){
     const total=PAY.weekly*PAY.regWeeks+PAY.survivor+PAY.first+PAY.pf+PAY.game+PAY.champ+PAY.second+PAY.third;
     const open=(t,d,v)=>`<div class="row"><span class="what"><b>${t}</b><small>${d}</small></span><span class="amt open">${money(v)}</span></div>`;
     $('#hm-pay-h').innerHTML=`💰 ${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won so far</span>`;
-    $('#hm-pay').innerHTML=`<div><div class="sub">Weekly top scorer · ${money(PAY.weekly)}/week<span>${money(paid)}</span></div>`+
+    $('#hm-pay').innerHTML=`<div><div class="sub">Won so far<span>${money(paid)}</span></div>`+
+      (survivor?`<div class="row">${avatarHTML(survivor)}<span class="what"><span class="nm">${hmEsc(survivor)} · survivor pool</span><span class="wks">last one standing after week ${survW} · out in order: ${outOrder.map(hmEsc).join(', ')}</span></span><span class="amt">${money(PAY.survivor)}</span></div>`:'')+
+      `<div class="sub" style="margin-top:12px">Weekly top scorer · ${money(PAY.weekly)}/week<span>${money(paid-(survivor?PAY.survivor:0))}</span></div>`+
       W.map(([o,z])=>`<div class="row">${avatarHTML(o)}<span class="what"><span class="nm">${hmEsc(o)}</span><span class="wks">week${z.wks.length>1?'s':''} ${z.wks.join(', ')}</span></span><span class="amt">${money(z.amt)}</span></div>`).join('')+
       `</div><div><div class="sub">Still to be decided<span>${money(total-paid)}</span></div>`+
       (left?open(`Weekly top scorer, week${left>1?'s':''} ${thru+1}${left>1?'–'+PAY.regWeeks:''}`,`${money(PAY.weekly)} each`,PAY.weekly*left):'')+
       open('First place, regular season',`Leader: <strong>${hmEsc(first.o)}</strong> ${first.w}–${first.l}`,PAY.first)+
       open('Most points, regular season',`Leader: <strong>${hmEsc(pfL.o)}</strong> ${fmt(pfL.pf)}`,PAY.pf)+
       open('Highest single-game score',`Leader: <strong>${hmEsc(bigO)}</strong> ${fmt(bigS)} (week ${bigG.w})`,PAY.game)+
-      open('Survivor pool','Paid at the end of the pool',PAY.survivor)+
+      (survivor?'':open('Survivor pool',`${alive.size} still alive: ${[...alive].sort().map(hmEsc).join(', ')}`,PAY.survivor))+
       open('Champion','Playoffs, weeks 15–17',PAY.champ)+
       open('Second place','Playoffs',PAY.second)+
       open('Third place','Playoffs',PAY.third)+`</div>`;
