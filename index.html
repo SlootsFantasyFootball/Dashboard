@@ -21937,11 +21937,7 @@ function renderHome(){
     $('#hm-pay-h').innerHTML=`${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won</span>`;
     $('#hm-pay').innerHTML=`<div class="pl"><span class="lb">Won</span><div class="pcs">`+
       T.map(([o,z])=>`<span class="pc" title="${hmEsc(tip(o))}">${avatarHTML(o)}<span class="t">${hmEsc(o)}</span><b>${money(z.amt)}</b><span class="who">${z.bits.join(' + ')}</span></span>`).join('')+
-      `</div></div><div class="pl"><span class="lb">Open</span><div class="pcs">`+
-      (left?op(`Weeks ${thru+1}${left>1?'–'+PAY.regWeeks:''}`,PAY.weekly*left,`${money(PAY.weekly)} each`):'')+
-      op('1st place',PAY.first,hmEsc(first.o)+' leads')+op('Most PF',PAY.pf,hmEsc(pfL.o)+' leads')+op('Top game',PAY.game,`${hmEsc(bigO)} ${fmt(bigS)}`)+
-      (survivor?'':op('Survivor',PAY.survivor,`${alive.size} alive`))+
-      op('Champion',PAY.champ)+op('2nd',PAY.second)+op('3rd',PAY.third)+`</div></div>`;
+      `</div></div>`;
   } else $('.hm-pay').style.display='none';
   // this week in history
   const nw=thru+1;
