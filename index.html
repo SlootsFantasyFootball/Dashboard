@@ -602,7 +602,7 @@ a.card:hover{border-color:var(--gold-dim)}
 .hm-past{display:flex;flex-direction:column}
 .hm-past>div{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px}
 .hm-past>div:last-child{border-bottom:0}
-.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:42px;flex:0 0 auto}
+.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:58px;flex:0 0 auto;white-space:nowrap}
 .hm-past .lbl{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
 .hm-past>div{padding:11px 18px}
 .hm-past .tx{color:var(--muted)}.hm-past .tx b{color:var(--chalk);font-weight:700}
@@ -22001,8 +22001,8 @@ function renderHome(){
     const R=Object.entries(rec).map(([o,z])=>({o,...z,pct:z.w/(z.w+z.l)}));
     const best=R.slice().sort((a,b)=>b.pct-a.pct||b.w-a.w||b.pf/b.n-a.pf/a.n)[0];
     const worst=R.slice().sort((a,b)=>a.pct-b.pct||b.l-a.l||a.pf/a.n-b.pf/b.n)[0];
-    items.push(['Ever','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
-    items.push(['Ever','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
+    items.push(['All-time','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
+    items.push(['All-time','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
     const avg=past.reduce((n,g)=>n+g.ws+g.ls,0)/(past.length*2);
     $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history <span class="tag">${past.length} games · avg ${fmt(avg)}</span>`;
     $('#hm-past').innerHTML=items.map(([y,k,t])=>`<div><span class="yr">${y}</span><span class="tx"><span class="lbl">${k}</span>${t}</span></div>`).join('');
