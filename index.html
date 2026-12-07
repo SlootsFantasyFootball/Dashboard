@@ -755,6 +755,22 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .fo-strip .lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11px;color:var(--muted);font-weight:600}
 .fo-strip .lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .fo-strip .lg .x::before{background:color-mix(in srgb,var(--loss) 75%,var(--panel2))}.fo-strip .lg .by::before{background:var(--panel2)}.fo-strip .lg .off::before{border:1px dashed var(--line2)}
+
+/* ---------- ANALYTICS: share + view bar swipe hint ---------- */
+.an-share{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:none;color:var(--muted);font:700 12px Inter,system-ui;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.an-share:hover{color:var(--chalk);border-color:var(--muted2)}
+.an-det .vs .an-share+.hm-more{margin-left:10px}
+.an-tabs-wrap{position:relative;margin:18px 0 0}
+.an-groups+.an-tabs-wrap{margin-top:8px}
+.an-tabs-wrap>.an-tabs{margin:0}
+.an-tabs-wrap::before,.an-tabs-wrap::after{content:"";position:absolute;top:1px;bottom:1px;width:56px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.an-tabs-wrap::before{left:1px;border-radius:999px 0 0 999px;background:linear-gradient(90deg,var(--panel) 50%,transparent)}
+.an-tabs-wrap::after{right:1px;border-radius:0 999px 999px 0;background:linear-gradient(270deg,var(--panel) 50%,transparent)}
+.an-tabs-wrap.fl::before,.an-tabs-wrap.fr::after{opacity:1}
+.an-tabs-wrap .an-chev{display:none}
+.an-tabs-wrap.fr .an-tabs{padding-right:30px}
+.an-tabs-wrap.fr::after{content:"›";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;box-sizing:border-box}
+.an-tabs-wrap.fl::before{content:"‹";color:var(--muted);font:800 18px/1 Inter,system-ui;display:flex;align-items:center;padding-left:12px;box-sizing:border-box}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -978,7 +994,7 @@ a.card:hover{border-color:var(--gold-dim)}
   <!-- ============ ANALYTICS VIEW ============ -->
   <section class="view" id="v-analytics">
     <div class="pagehead"><h1>Analytics</h1><p>Every regular-season game since 2018, run through a few different lenses. Pick a view, change the season, tap anything for detail.</p></div>
-    <div class="an-groups" id="an-groups"></div><div class="an-tabs" id="an-tabs" role="tablist"></div>
+    <div class="an-groups" id="an-groups"></div><div class="an-tabs-wrap"><div class="an-tabs" id="an-tabs" role="tablist"></div></div>
     <div class="an-panel" id="an-panel"></div>
   </section>
 
@@ -22291,7 +22307,7 @@ function anH2H(){
     const [a,b]=AN.h2h,z=M[a+'|'+b];const gs=z.g.slice().sort((x,y)=>y.s-x.s||y.w-x.w);
     let st=0,sr='';for(const g of gs){if(!sr)sr=g.r;if(g.r===sr)st++;else break;}
     const big=gs.reduce((m,g)=>Math.abs(g.pf-g.pa)>Math.abs(m.pf-m.pa)?g:m);
-    det=`<div class="an-det"><div class="vs"><span class="side">${avatarHTML(a)}${anEsc(a)}</span><span class="rec">${z.w}–${z.l}</span><span class="side">${anEsc(b)}${avatarHTML(b)}</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(a)}/vs/${encodeURIComponent(b)}">Full log ›</a></div>
+    det=`<div class="an-det"><div class="vs"><span class="side">${avatarHTML(a)}${anEsc(a)}</span><span class="rec">${z.w}–${z.l}</span><span class="side">${anEsc(b)}${avatarHTML(b)}</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(a)}/vs/${encodeURIComponent(b)}">Full log ›</a></div>
       <div class="stats"><span class="chip"><b>${(z.pf/(z.w+z.l)).toFixed(1)}</b>–${(z.pa/(z.w+z.l)).toFixed(1)} avg score</span><span class="chip"><b>${sr==='W'?a:b}</b>&nbsp;has won ${st} straight</span><span class="chip">biggest margin <b style="margin-left:4px">${Math.abs(big.pf-big.pa).toFixed(2)}</b>&nbsp;(${big.s} wk ${big.w})</span></div>
       <div class="games">${gs.slice(0,6).map(g=>`<div><span class="yr">${g.s} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span></div>`).join('')}</div></div>`;
   }
@@ -22365,7 +22381,7 @@ function anCloseLog(o,gs){
   const tight=(a)=>a.length?a.reduce((m,g)=>g.m<m.m?g:m):null,tw=tight(w),tl=tight(l);
   const avg=gs.reduce((s,g)=>s+g.m,0)/gs.length;
   const opp={};gs.forEach(g=>{opp[g.opp]=(opp[g.opp]||0)+1});const top=Object.entries(opp).sort((a,b)=>b[1]-a[1])[0];
-  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><span class="rec">${w.length}–${l.length}</span><span style="color:var(--muted);font-size:13px;font-weight:600">in games decided by under ${AN.close} pts</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
+  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><span class="rec">${w.length}–${l.length}</span><span style="color:var(--muted);font-size:13px;font-weight:600">in games decided by under ${AN.close} pts</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
     <div class="stats"><span class="chip">avg margin <b style="margin-left:4px">${avg.toFixed(2)}</b></span>${tw?`<span class="chip">closest win <b style="margin-left:4px">${tw.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tw.opp)} (${tw.s} wk ${tw.w})</span>`:''}${tl?`<span class="chip">closest loss <b style="margin-left:4px">${tl.m.toFixed(2)}</b>&nbsp;vs ${anEsc(tl.opp)} (${tl.s} wk ${tl.w})</span>`:''}<span class="chip">most often vs <b style="margin-left:4px">${anEsc(top[0])}</b>&nbsp;(${top[1]})</span></div>
     <div class="games cl">${gs.map(g=>`<div><span class="yr"><span class="y20">20</span><span class="yap">’</span>${String(g.s).slice(2)} wk ${g.w}</span><span class="${g.r}">${g.r}</span><span>${g.pf.toFixed(2)}–${g.pa.toFixed(2)}</span><span class="op">vs ${anEsc(g.opp)}</span><span class="mg">${g.m.toFixed(2)}</span></div>`).join('')}</div></div>`;
 }
@@ -22469,7 +22485,7 @@ function foRosterDet(o,row){
   const all=AN.season==='all';const yl=ys=>{ys=ys.sort();return ys.length>2?`’${String(ys[0]).slice(2)}–’${String(ys[ys.length-1]).slice(2)}`:ys.map(y=>`’${String(y).slice(2)}`).join(', ')};
   const col=(src,label,c,share)=>{const L=Object.values(P).filter(p=>p.src===src).sort((a,b)=>b.pts-a.pts);const tot=L.reduce((s,p)=>s+p.pts,0);
     return `<div class="fo-rc"><div class="hd"><span class="sw" style="background:${c}"></span><b>${label}</b><span>${(share*100).toFixed(0)}% · ${Math.round(tot).toLocaleString()} pts</span></div>${L.length?L.slice(0,6).map(p=>`<div class="pl"><span><b>${anEsc(p.n)}</b> <span class="mut">${p.pos}</span><small>${p.wk} start${p.wk>1?'s':''}${all?' · '+yl(p.ys):''}</small></span><span class="v">${Math.round(p.pts)}</span></div>`).join(''):'<div class="pl mut">None</div>'}</div>`;};
-  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
+  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
     <div class="fo-rcs">${col('d','Drafted','var(--muted2)',row.d)}${col('w','Waivers','var(--gold)',row.w)}${col('t','Trades','#4C8DFF',row.t)}</div></div>`;
 }
 /* injuries */
@@ -22497,7 +22513,7 @@ function foInjDet(o){
   const all=AN.season==='all';
   const ks=Object.keys(FO.injlog).filter(k=>foOwner(k)===o&&foKeyOK(k)).sort((a,b)=>b.split('|')[0]-a.split('|')[0]);
   const yrs=Object.keys(FO.inj).filter(k=>foOwner(k)===o&&foKeyOK(k)).map(k=>+k.split('|')[0]).sort((a,b)=>b-a);
-  const head=`<div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>`;
+  const head=`<div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>`;
   const row=([n,pos,v,ws],y)=>`<div class="fo-il"><span class="n"><b>${anEsc(n)}</b> <span class="mut">${pos}</span><small>${y?`’${String(y).slice(2)} · `:''}${foWks(ws)} · ${ws.length} game${ws.length>1?'s':''} out</small></span><span class="v">−${v.toFixed(0)}</span></div>`;
   if(!all){const L=FO.injlog[AN.season+'|'+o]||[];const t=FO.inj[AN.season+'|'+o]||[0,0];
     return `<div class="an-det">${head}<div class="stats"><span class="chip">points lost <b style="margin-left:4px;color:var(--loss)">−${t[0].toFixed(0)}</b></span><span class="chip">games missed <b style="margin-left:4px">${t[1]}</b></span></div>${L.length?L.map(r=>row(r)).join(''):'<div class="mut">No injuries cost them points this season.</div>'}</div>`;}
@@ -22546,7 +22562,7 @@ function foDraftDet(o){
   const L=FO.picks[AN.dYear+'|'+o]||[];const live=L.every(p=>p[3]==null);
   const rk=(FO.dhealthy[AN.dYear+'|'+o]||[])[1],tk=(FO.dteam[AN.dYear+'|'+o]||[])[1];
   const mx=5;
-  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><a class="hm-more" style="margin-left:auto" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
+  return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
     <div class="stats">${best?`<span class="chip">best pick <b style="margin-left:4px">${anEsc(best[2])}</b>&nbsp;R${best[1]} ’${String(best[0]).slice(2)} · <span class="pos">${foPpg(best[4])}/g</span></span>`:''}${worst?`<span class="chip">worst pick <b style="margin-left:4px">${anEsc(worst[2])}</b>&nbsp;R${worst[1]} ’${String(worst[0]).slice(2)} · <span class="neg">${foPpg(worst[4])}/g</span></span>`:''}</div>
     <div class="fo-yrs">${ys.map(y=>`<button class="${y===AN.dYear?'on':''}" data-act="dyr" data-o="${anEsc(o)}" data-y="${y}">${y}</button>`).join('')}</div>
     ${live?`<div class="mut" style="margin:10px 0 2px;font-size:12.5px">${AN.dYear} picks get graded once the season is over.</div>`:`<div class="mut" style="margin:10px 0 2px;font-size:12.5px">${AN.dYear}: ranked ${anOrd(tk)} on drafted team, ${anOrd(rk)} on healthy picks.</div>`}
@@ -22589,11 +22605,13 @@ function anRender(){
   $('#an-tabs').innerHTML=grp[1].map(([k,l])=>`<button role="tab" class="${k===AN.panel?'on':''}" data-p="${k}">${l}</button>`).join('');
   $('#an-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go('#/analytics/'+b.dataset.p));
   $('#an-panel').innerHTML=P();
-  anBindSeason();anBindTables();
+  anBindSeason();anBindTables();anBindShare();anSyncHash();
+  {const t=$('#an-tabs'),a=t.querySelector('.on');if(a&&t.scrollWidth>t.clientWidth){const l=a.offsetLeft-t.offsetLeft,r=l+a.offsetWidth;if(l<t.scrollLeft+8||r>t.scrollLeft+t.clientWidth-8)t.scrollLeft=Math.max(0,l-(t.clientWidth-a.offsetWidth)/2);}
+   t.onscroll=anTabFade;anTabFade();}
   const cl=$('#an-close');if(cl){cl.oninput=()=>{$('#an-close-v').textContent=cl.value+' pts'};cl.onchange=()=>{AN.close=+cl.value;anRender();};}
   const on=$('#an-oddsN');if(on){on.oninput=()=>{$('#an-oddsN-v').textContent=on.value+' games'};on.onchange=()=>{AN.oddsN=+on.value;anRender();};}
   const FOA={dsel:d=>{if(AN.dSel!==d.o){AN.dSel=d.o;AN.dYear=null;}return '#fo-ddet'},dyr:d=>{AN.dSel=d.o;AN.dYear=+d.y;return '#fo-ddet'},fp:d=>{AN.fp=AN.fp&&AN.fp[0]===d.o&&AN.fp[1]===+d.r?null:[d.o,+d.r];return null},
-    rsel:d=>{AN.rSel=AN.rSel===d.o?null:d.o;return AN.rSel?'#fo-rdet':null},wpos:d=>{AN.wPos=d.v;return null},isel:d=>{AN.iSel=AN.iSel===d.o?null:d.o;return AN.iSel?'#fo-idet':null},icost:d=>{AN.iCost=AN.iCost===d.k?null:d.k;return null},iyr:d=>{AN.season=d.y;const s=$('#an-season');return '#fo-idet'}};
+    rsel:d=>{AN.rSel=AN.rSel===d.o?null:d.o;return AN.rSel?'#fo-rdet':null},wpos:d=>{AN.wPos=d.v;return null},isel:d=>{AN.iSel=AN.iSel===d.o?null:d.o;return AN.iSel?'#fo-idet':null},icost:d=>{AN.iCost=AN.iCost===d.k?null:d.k;return null},iyr:d=>{AN.season=+d.y;const s=$('#an-season');return '#fo-idet'}};
   document.querySelectorAll('#an-panel [data-act]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const d=el.dataset,inDet=!!el.closest('.fo-det');const go2=FOA[d.act](d);const y0=scrollY;anRender();
     if(d.act==='fp'){scrollTo(0,y0);return;}
     if(go2&&!inDet){const t=$(go2);if(t){const r=t.getBoundingClientRect();if(r.top>innerHeight*0.6||r.top<0)t.scrollIntoView({behavior:'smooth',block:'start'});}}else scrollTo(0,y0);});
@@ -22606,12 +22624,45 @@ function anRender(){
   document.querySelectorAll('#an-panel [data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>anTipShow(e,el.dataset.tip));el.addEventListener('mouseleave',anTipHide);el.addEventListener('click',e=>{anTipShow(e,el.dataset.tip);clearTimeout(anTipHide.t);anTipHide.t=setTimeout(anTipHide,2200);});});
 }
 let AN_SM=innerWidth<620;addEventListener('resize',()=>{const s=innerWidth<620;if(s!==AN_SM){AN_SM=s;if($('#v-analytics').classList.contains('on'))anRender();}});
-function renderAnalytics(p){
-  if(p&&AN_PANELS.some(([k])=>k===p))AN.panel=p;
-  anRender();
+const AN_SEASON_P=['h2h','consistency','close','startsit','roster','injuries'];
+const AN_DET={draft:'#fo-ddet',roster:'#fo-rdet',injuries:'#fo-idet',close:'#an-close-det',h2h:'#an-h2h-det'};
+function anHash(){
+  const k=AN.panel,s=[];
+  if(k==='draft'&&AN.dSel){s.push(AN.dSel);if(AN.dYear)s.push(AN.dYear);}
+  if(k==='roster'&&AN.rSel)s.push(AN.rSel);
+  if(k==='injuries'&&AN.iSel)s.push(AN.iSel);
+  if(k==='close'&&AN.sel.close)s.push(AN.sel.close);
+  if(k==='h2h'&&AN.h2h)s.push(...AN.h2h);
+  if(AN_SEASON_P.includes(k)&&AN.season!=='all')s.push(AN.season);
+  return '#/analytics/'+[k,...s].map(v=>encodeURIComponent(v)).join('/');
 }
+function anSyncHash(){if(!/^#\/analytics/.test(location.hash))return;const h=anHash();if(decodeURIComponent(location.hash)!==decodeURIComponent(h))history.replaceState(null,'',h);}
+function renderAnalytics(p,rest){
+  if(p&&AN_PANELS.some(([k])=>k===p))AN.panel=p;
+  rest=rest||[];const isOwner=o=>DB.owners.includes(o)||!!DB.alltime[o]||o==='Andrew';
+  const own=rest.filter(isOwner),yrs=rest.filter(v=>/^\d{4}$/.test(v)).map(Number);
+  const k=AN.panel;
+  if(yrs.length&&AN_SEASON_P.includes(k)&&AN_YEARS.includes(yrs[0]))AN.season=yrs[0];
+  if(own.length){
+    if(k==='draft'){AN.dSel=own[0];AN.dYear=yrs[0]||null;}
+    else if(k==='roster')AN.rSel=own[0];
+    else if(k==='injuries')AN.iSel=own[0];
+    else if(k==='close')AN.sel.close=own[0];
+    else if(k==='h2h'&&own.length>1)AN.h2h=[own[0],own[1]];
+  }
+  anRender();
+  if(own.length&&AN_DET[k])setTimeout(()=>{const d=$(AN_DET[k]);if(d)d.scrollIntoView({block:'start'});},60);
+}
+function anShare(){return `<button class="an-share" data-share type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.5 2.5 0 013.5 3.5L10.5 8M9 11.5l-1.2 1.2a2.5 2.5 0 01-3.5-3.5L5.5 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Share</span></button>`;}
+function anBindShare(){document.querySelectorAll('#an-panel [data-share]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();const url=location.href.split('#')[0]+anHash();
+  const lbl=b.querySelector('span');
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({url,title:'Sloots Analytics'});}catch(e){}return;}
+  try{await navigator.clipboard.writeText(url);lbl.textContent='Link copied';}catch(e){window.prompt('Copy this link:',url);}
+  clearTimeout(b._t);b._t=setTimeout(()=>{lbl.textContent='Share'},1600);});}
+function anTabFade(){const t=$('#an-tabs'),w=t&&t.parentElement;if(!w||!w.classList.contains('an-tabs-wrap'))return;
+  w.classList.toggle('fl',t.scrollLeft>4);w.classList.toggle('fr',t.scrollLeft+t.clientWidth<t.scrollWidth-4);}
 function hmCutLine(){document.querySelectorAll('.hm-tbl tr.cut td').forEach(td=>{td.style.backgroundPosition=(-td.offsetLeft)+'px 100%'})}
-window.addEventListener('resize',hmCutLine);
+window.addEventListener('resize',hmCutLine);window.addEventListener('resize',()=>anTabFade());
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>hmCutLine());
 function renderHome(){
   homePR();
@@ -22860,7 +22911,7 @@ function route(){
   if(!isHist)closeTrade(true);
   $('#picker').style.display=away?'none':'flex';
   $('#theme-toggle').style.marginLeft=away?'auto':'';
-  if(isAn){const same=$('#v-analytics').classList.contains('on');setView('v-analytics');if(!same)window.scrollTo(0,0);closeSeason();anTipHide();renderAnalytics(parts[1]);return;}
+  if(isAn){const same=$('#v-analytics').classList.contains('on');setView('v-analytics');if(!same)window.scrollTo(0,0);closeSeason();anTipHide();renderAnalytics(parts[1],parts.slice(2));return;}
   if(isHome){setView('v-home');window.scrollTo(0,0);closeSeason();renderHome();return;}
   if(isPower){setView('v-power');window.scrollTo(0,0);closeSeason();loadPower();return;}
   if(isDraft){setView('v-draft');window.scrollTo(0,0);closeSeason();showDraft(parts[1]);return;}
