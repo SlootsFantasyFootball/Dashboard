@@ -22107,7 +22107,7 @@ let HM_DONE=false;
 /* ---------- ANALYTICS ---------- */
 const AN={injMode:'per',draftMode:'team',tradeMode:'per',luckMode:'ap',sel:{},panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
 const AN_GROUPS=[['Scores & luck',[['luck','Luck'],['h2h','Head-to-head'],['consistency','Consistency'],['close','Close games'],['odds','Playoff odds'],['arcs','Career arcs']]],
-  ['Front office',[['startsit','Start/sit'],['roster','Roster building'],['injuries','Injuries'],['draft','Draft'],['trades','Trades'],['franchise','Franchise players']]]];
+  ['Front office',[['draft','Draft'],['roster','Roster building'],['injuries','Injuries'],['trades','Trades'],['startsit','Start/sit'],['franchise','Franchise players']]]];
 const AN_PANELS=AN_GROUPS.flatMap(g=>g[1]);
 const FO=JSON.parse(document.getElementById('fo-data').textContent);
 const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
