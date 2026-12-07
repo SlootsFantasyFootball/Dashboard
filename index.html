@@ -482,6 +482,39 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-pay .pc b{font-family:Archivo;font-weight:900;color:var(--win)}
 .hm-pay .pc.open b{color:var(--gold-ink)}
 .hm-pay .pc .who{color:var(--muted);font-size:11px;font-weight:600}
+
+/* ---------- HOME: alive ---------- */
+.hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
+.hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
+.hm-wire .lbl i{width:7px;height:7px;border-radius:50%;background:#c0392b;box-shadow:0 0 0 0 rgba(192,57,43,.6);animation:hmPulse 1.6s ease-out infinite}
+@keyframes hmPulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}80%,100%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
+.hm-wire .vp{flex:1 1 auto;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 40px),transparent)}
+.hm-wire .trk{display:flex;width:max-content;height:100%;align-items:center;animation:hmTick var(--dur,60s) linear infinite}
+.hm-wire:hover .trk{animation-play-state:paused}
+.hm-wire .run{display:flex;align-items:center;white-space:nowrap;padding-left:18px}
+.hm-wire .it{font-size:13.5px;color:var(--muted);font-weight:500}
+.hm-wire .it b{color:var(--chalk);font-weight:700}
+.hm-wire .sep{color:var(--gold-dim);margin:0 16px;font-size:10px}
+@keyframes hmTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.spk{display:block;margin-left:auto;overflow:visible}
+.spk .ln{fill:none;stroke:var(--muted);stroke-opacity:.75;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.spk circle{fill:var(--loss)}.spk circle.W{fill:var(--win)}
+.hm-anim .spk .ln{animation:hmDraw 1.1s .35s cubic-bezier(.4,0,.2,1) both}
+@keyframes hmDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.hm-anim .spk circle{animation:hmPop .3s calc(.35s + var(--d,0s)) both}
+@keyframes hmPop{from{opacity:0}to{opacity:1}}
+.hm-tbl th.hm-spk-h{text-align:right}
+.hm-anim{animation:hmIn .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes hmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hm-sg .bar i{transition:width .9s cubic-bezier(.2,.7,.2,1) .3s}
+.hm-champ::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,236,190,.16) 50%,transparent 65%);transform:translateX(-120%);animation:hmShine 7s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes hmShine{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
+.hm-champ .av{transition:transform .25s ease}.hm-champ:hover .av{transform:rotate(-6deg) scale(1.05)}
+a.card,.hm-champs a,.hm-owners a,.hm-champ{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+a.card:hover,.hm-champs a:hover,.hm-owners a:hover,.hm-champ:hover{transform:translateY(-2px);box-shadow:0 8px 24px -12px var(--shadow)}
+.hm-tbl tbody tr{transition:background-color .15s ease}
+@media(max-width:820px){.hm-wire{height:36px}.hm-wire .lbl{padding:0 12px;font-size:10.5px}.hm-wire .it{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.hm-anim{opacity:1!important;transform:none!important}.hm-wire .trk{animation:none!important;width:auto}.hm-wire .vp{overflow-x:auto}.hm-wire .run[aria-hidden]{display:none}.spk .ln{stroke-dashoffset:0!important}}
 /* ---------- HOME ---------- */
 .nav-ico{width:17px;height:17px;display:none}
 @media(max-width:820px){#nav-home .nav-ico{display:block}#nav-home .nav-home-txt{display:none}#nav-home{flex:0 0 34px!important}}
@@ -517,14 +550,15 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .hm-tbl .own{font-family:Archivo;font-weight:700;display:inline-flex;align-items:center}
 .hm-tbl .own .av{width:24px;height:24px;margin-right:9px}.hm-tbl .own .av.fallback{font-size:12px}
 .hm-tbl .rec{font-family:Archivo;font-weight:800}
-.hm-tbl tr.cut td{border-bottom:1px dashed var(--gold-dim)}
+.hm-tbl tr.cut,.hm-tbl tr.cut td{border-bottom:2px solid transparent}
+.hm-tbl tr.cut td{background-image:linear-gradient(90deg,var(--gold-dim) 0 12px,transparent 12px 19px);background-size:19px 2px;background-repeat:repeat-x;background-position:0 100%}
 .hm-tbl .st{font-family:Archivo;font-weight:800;font-size:12px}
 .hm-tbl .st.W{color:var(--win)}.hm-tbl .st.L{color:var(--loss)}
 .form{display:inline-flex;gap:3px;vertical-align:middle}
 .form i{width:7px;height:7px;border-radius:2px;background:var(--loss);opacity:.85}
 .form i.W{background:var(--win)}
 .hm-cutnote{color:var(--muted);font-size:11px;font-weight:600;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel2)}
-.hm-cutnote b{display:inline-block;width:18px;border-top:1px dashed var(--gold-dim);vertical-align:middle;margin-right:6px}
+.hm-cutnote b{display:inline-block;width:18px;border-top:2px dashed var(--gold-dim);vertical-align:middle;margin-right:6px}
 .hm-recap{display:grid;grid-template-columns:1fr 1fr}
 .hm-grid-eq>.card{display:flex;flex-direction:column}
 .hm-grid-eq .hm-recap{flex:1 1 auto;grid-template-rows:1fr 1fr}
@@ -569,7 +603,7 @@ a.card:hover{border-color:var(--gold-dim)}
 .hm-past{display:flex;flex-direction:column}
 .hm-past>div{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px}
 .hm-past>div:last-child{border-bottom:0}
-.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:42px;flex:0 0 auto}
+.hm-past .yr{font-family:Archivo;font-weight:900;color:var(--gold-ink);width:58px;flex:0 0 auto;white-space:nowrap}
 .hm-past .lbl{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
 .hm-past>div{padding:11px 18px}
 .hm-past .tx{color:var(--muted)}.hm-past .tx b{color:var(--chalk);font-weight:700}
@@ -642,6 +676,7 @@ a.card:hover{border-color:var(--gold-dim)}
       </div>
       <a class="hm-champ" id="hm-champ"></a>
     </div>
+    <div class="hm-wire" id="hm-wire" aria-label="League headlines"><span class="lbl"><i></i>League wire</span><div class="vp"><div class="trk" id="hm-wire-trk"></div></div></div>
 
     <div class="card hm-table"><h2><span id="hm-table-h"></span><span class="tag">tap an owner</span></h2>
       <div id="hm-table"></div>
@@ -21775,7 +21810,7 @@ function loadTrades(){
 /* ---------- TRADE HISTORY ---------- */
 const TH=JSON.parse(document.getElementById('trade-data').textContent);
 const thEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-(function(){const s=$('#th-season');s.innerHTML=TH.years.map(y=>`<option value="${y}">${y}${y===TH.inProgress?' (so far)':''}</option>`).join('');s.onchange=()=>go('#/history/'+s.value);})();
+(function(){const s=$('#th-season');s.innerHTML=TH.years.map(y=>`<option value="${y}">${y}</option>`).join('');s.onchange=()=>go('#/history/'+s.value);})();
 function thTag(p){if(p.p==='D/ST')return p.t?`<span class="th-tag">${thEsc(p.t)}</span>`:'';return p.p?`<span class="th-tag">${thEsc(p.p)}${p.t?' · '+thEsc(p.t):''}</span>`:'';}
 function thOwner(o){return DB.alltime[o]?`<a href="#/owners/${encodeURIComponent(o)}">${thEsc(o)}</a>`:thEsc(o);}
 function showHistory(year,n){
@@ -21853,9 +21888,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTrade();});
 const hmEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hmOwn=o=>DB.alltime[o]?'#/owners/'+encodeURIComponent(o):'#/owners';
 let HM_DONE=false;
+function hmCutLine(){document.querySelectorAll('.hm-tbl tr.cut td').forEach(td=>{td.style.backgroundPosition=(-td.offsetLeft)+'px 100%'})}
+window.addEventListener('resize',hmCutLine);
 function renderHome(){
   homePR();
-  if(HM_DONE)return;HM_DONE=true;
+  if(HM_DONE){hmCutLine();return;}HM_DONE=true;
   const IP=DB.inProgress||null;
   const seasonsAll=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>a-b);
   const cur=IP?IP.season:seasonsAll[seasonsAll.length-1];
@@ -21867,7 +21904,7 @@ function renderHome(){
   const nTrades=Object.values(TH.data).reduce((n,a)=>n+a.length,0);
   const champs=new Set(poYears.map(y=>PO.data[y].champion));
   $('#hm-stats').innerHTML=[[seasonsAll.length,'seasons'],[DB.owners.length,'owners'],[DB.games.length.toLocaleString(),'games'],[nTrades,'trades'],[champs.size,'different champions']]
-    .map(([v,k])=>`<span class="chip"><b>${v}</b>${k}</span>`).join('');
+    .map(([v,k])=>`<span class="chip"><b class="cu">${v}</b>${k}</span>`).join('');
   const fin=(LC.tracks[0].rounds.slice(-1)[0].games||[])[0]||{};
   const ws=fin.win===fin.a?fin.as:fin.bs, ls=fin.win===fin.a?fin.bs:fin.as;
   const ch=$('#hm-champ');ch.href='#/playoffs/'+lastY;
@@ -21877,15 +21914,17 @@ function renderHome(){
   const rows=DB.owners.map(o=>{const s=(DB.seasons[o]||[]).find(z=>z.season===cur);if(!s)return null;
     const gm=(DB.ownerGames[o]||[]).filter(g=>g.s===cur).sort((a,b)=>a.w-b.w);
     let n=0;const r=gm.length?gm[gm.length-1].res:'';for(let k=gm.length-1;k>=0&&gm[k].res===r;k--)n++;
-    return {o,w:s.wins,l:s.losses,pf:s.pf,pfg:s.pfg,pa:s.pa,pag:s.pag,st:r?r+n:'',r,form:gm.slice(-5).map(g=>g.res)};}).filter(Boolean)
+    return {o,w:s.wins,l:s.losses,pf:s.pf,pfg:s.pfg,pa:s.pa,pag:s.pag,st:r?r+n:'',r,n,gm};}).filter(Boolean)
     .sort((a,b)=>b.w-a.w||b.pf-a.pf);
   $('#hm-table-h').textContent='Standings';
   const cut=6;
-  $('#hm-table').innerHTML=`<div style="overflow-x:auto"><table class="hm-tbl"><thead><tr><th>#</th><th>Owner</th><th>W–L</th><th>PF</th><th class="hide-sm">PF/G</th><th>PA</th><th class="hide-sm">PA/G</th><th>Streak</th><th class="hide-sm">Last 5</th></tr></thead><tbody>`+
+  const allCur=DB.games.filter(g=>g.s===cur);const spkLo=Math.min(...allCur.map(g=>g.ls)),spkHi=Math.max(...allCur.map(g=>g.ws));
+  $('#hm-table').innerHTML=`<div style="overflow-x:auto"><table class="hm-tbl"><thead><tr><th>#</th><th>Owner</th><th>W–L</th><th>PF</th><th class="hide-sm">PF/G</th><th>PA</th><th class="hide-sm">PA/G</th><th>Streak</th><th class="hide-sm hm-spk-h">Weekly scores</th></tr></thead><tbody>`+
     rows.map((t,k)=>`<tr data-o="${hmEsc(t.o)}" class="${k===cut-1?'cut':''}"><td>${k+1}</td><td><span class="own">${avatarHTML(t.o)}${hmEsc(t.o)}</span></td>
       <td class="rec">${t.w}–${t.l}</td><td>${fmt(t.pf)}</td><td class="hide-sm">${fmt(t.pfg)}</td><td>${fmt(t.pa)}</td><td class="hide-sm">${fmt(t.pag)}</td><td class="st ${t.r}">${t.st}</td>
-      <td class="hide-sm"><span class="form">${t.form.map(r=>`<i class="${r}"></i>`).join('')}</span></td></tr>`).join('')+
-    `</tbody></table></div><div class="hm-cutnote"><b></b>top 6 make the playoffs · ties broken by points for</div>`;
+      <td class="hide-sm">${hmSpark(t.gm,spkLo,spkHi)}</td></tr>`).join('')+
+    `</tbody></table></div>`;
+  requestAnimationFrame(hmCutLine);
   $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>tr.onclick=()=>go(hmOwn(tr.dataset.o)+'/'+cur));
   // last week recap
   const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
@@ -21897,10 +21936,10 @@ function renderHome(){
     const close=wk.reduce((a,b)=>mg(b)<mg(a)?b:a), blow=wk.reduce((a,b)=>mg(b)>mg(a)?b:a);
     const avg=sc.reduce((n,s)=>n+s.p,0)/sc.length;
     $('#hm-recap').innerHTML=
-      `<div><div class="k">High score</div><div class="v hi">${fmt(hi.p)}</div><div class="s"><b>${hmEsc(hi.o)}</b> ${hi.res} ${hmEsc(hi.vs)}</div></div>`+
-      `<div><div class="k">Low score 🍺</div><div class="v lo">${fmt(lo.p)}</div><div class="s"><b>${hmEsc(lo.o)}</b> ${lo.res} ${hmEsc(lo.vs)}</div></div>`+
-      `<div><div class="k">Closest game</div><div class="v">${fmt(mg(close))}</div><div class="s"><b>${hmEsc(close.win)}</b> over ${hmEsc(close.lose)}</div></div>`+
-      `<div><div class="k">Biggest blowout</div><div class="v">${fmt(mg(blow))}</div><div class="s"><b>${hmEsc(blow.win)}</b> over ${hmEsc(blow.lose)}</div></div>`;
+      `<div><div class="k">High score</div><div class="v hi cu">${fmt(hi.p)}</div><div class="s"><b>${hmEsc(hi.o)}</b> ${hi.res} ${hmEsc(hi.vs)}</div></div>`+
+      `<div><div class="k">Low score 🍺</div><div class="v lo cu">${fmt(lo.p)}</div><div class="s"><b>${hmEsc(lo.o)}</b> ${lo.res} ${hmEsc(lo.vs)}</div></div>`+
+      `<div><div class="k">Closest game</div><div class="v cu">${fmt(mg(close))}</div><div class="s"><b>${hmEsc(close.win)}</b> over ${hmEsc(close.lose)}</div></div>`+
+      `<div><div class="k">Biggest blowout</div><div class="v cu">${fmt(mg(blow))}</div><div class="s"><b>${hmEsc(blow.win)}</b> over ${hmEsc(blow.lose)}</div></div>`;
     $('#hm-recap-h').innerHTML=`Week ${thru} recap <span class="tag">league avg ${fmt(avg)}</span>`;
   } else $('#hm-recap').innerHTML='';
   // shotgun race
@@ -21908,7 +21947,7 @@ function renderHome(){
   const sgMax=sg.length?sg[0].n:1, sgTot=sg.reduce((n,s)=>n+s.n,0);
   const clean=DB.owners.filter(o=>!((DB.shotgunBySeason[o]||{})[cur])).sort();
   $('#hm-sg-h').innerHTML=`🍺 ${cur} shotgun count <span class="tag">${sgTot} week${sgTot===1?'':'s'}</span>`;
-  $('#hm-sg').innerHTML=sg.map(s=>`<div class="row">${avatarHTML(s.o)}<span class="nm">${hmEsc(s.o)}</span><span class="bar"><i style="width:${s.n/sgMax*100}%"></i></span><span class="n">${s.n}</span></div>`).join('')+
+  $('#hm-sg').innerHTML=sg.map(s=>`<div class="row">${avatarHTML(s.o)}<span class="nm">${hmEsc(s.o)}</span><span class="bar"><i data-w="${s.n/sgMax*100}" style="width:0"></i></span><span class="n">${s.n}</span></div>`).join('')+
     (clean.length?`<div class="foot">Clean so far: ${clean.map(hmEsc).join(', ')}</div>`:'');
   // payouts (current season)
   const PAY={weekly:20,regWeeks:14,survivor:30,first:30,pf:30,game:30,champ:600,second:125,third:75};
@@ -21966,8 +22005,8 @@ function renderHome(){
     const R=Object.entries(rec).map(([o,z])=>({o,...z,pct:z.w/(z.w+z.l)}));
     const best=R.slice().sort((a,b)=>b.pct-a.pct||b.w-a.w||b.pf/b.n-a.pf/a.n)[0];
     const worst=R.slice().sort((a,b)=>a.pct-b.pct||b.l-a.l||a.pf/a.n-b.pf/b.n)[0];
-    items.push(['Ever','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
-    items.push(['Ever','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
+    items.push(['All-time','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
+    items.push(['All-time','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
     const avg=past.reduce((n,g)=>n+g.ws+g.ls,0)/(past.length*2);
     $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history <span class="tag">${past.length} games · avg ${fmt(avg)}</span>`;
     $('#hm-past').innerHTML=items.map(([y,k,t])=>`<div><span class="yr">${y}</span><span class="tx"><span class="lbl">${k}</span>${t}</span></div>`).join('');
@@ -21975,9 +22014,93 @@ function renderHome(){
   // champions
   $('#hm-champs').innerHTML=poYears.slice().reverse().map((y,k)=>{const d=PO.data[y];
     return `<a href="#/playoffs/${y}" class="${k===0?'latest':''}"><span class="yr">${y}</span>${avatarHTML(d.champion)}<span class="nm">${hmEsc(d.champion)}</span><span class="ru">over ${hmEsc(d.runnerUp)}</span></a>`}).join('');
-  // owners
+  // owners (rendered below)
   $('#hm-owners').innerHTML=DB.leaderboard.map((o,k)=>{const a=DB.alltime[o];
     return `<a href="${hmOwn(o)}">${avatarHTML(o)}<span><div class="nm">${hmEsc(o)}</div><div class="sub">#${k+1} · ${a.wins}–${a.losses}${a.champs?' · '+'🏆'.repeat(a.champs):''}</div></span></a>`}).join('');
+  // league wire
+  const HL=hmHeadlines(cur,thru,rows,IP);
+  if(HL.length){
+    const one=HL.map(h=>`<span class="it">${h}</span>`).join('<span class="sep">•</span>');
+    $('#hm-wire-trk').innerHTML=`<div class="run">${one}<span class="sep">•</span></div><div class="run" aria-hidden="true">${one}<span class="sep">•</span></div>`;
+    $('#hm-wire').style.setProperty('--dur',Math.max(30,HL.join(' ').replace(/<[^>]+>/g,'').length/9)+'s');
+  } else $('#hm-wire').style.display='none';
+  hmAnimate();
+}
+function hmSpark(gm,lo,hi){
+  if(!gm.length)return '';
+  const W=140,H=30,p=3.5,n=gm.length,X=i=>p+(n>1?i*(W-2*p)/(n-1):(W-2*p)/2),Y=v=>H-p-(v-lo)/((hi-lo)||1)*(H-2*p);
+  const d=gm.map((g,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(g.pf).toFixed(1)).join(' ');
+  const last=gm[gm.length-1];
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path class="ln" d="${d}" pathLength="1"/>`+
+    gm.map((g,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(g.pf).toFixed(1)}" r="${g===last?3:2}" class="${g.res}"><title>Week ${g.w}: ${fmt(g.pf)} (${g.res==='W'?'beat':'lost to'} ${hmEsc(g.opp)})</title></circle>`).join('')+`</svg>`;
+}
+function hmHeadlines(cur,thru,rows,IP){
+  const H=[], list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1], ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+  const b=s=>`<b>${hmEsc(s)}</b>`;
+  // streaks
+  for(const [R,verb] of [['W','won'],['L','lost']]){
+    const s=rows.filter(t=>t.r===R&&t.n>=3);if(!s.length)continue;const top=Math.max(...s.map(t=>t.n));const who=s.filter(t=>t.n===top).map(t=>t.o);
+    H.push(`${R==='W'?'🔥':'🧊'} ${list(who.map(b))} ${who.length>1?'have each':'has'} ${verb} ${top} straight`);
+  }
+  // best / worst start through this many weeks
+  const past={};DB.games.forEach(g=>{if(g.s>=cur||g.w>thru)return;for(const [o,r] of [[g.win,1],[g.lose,0]]){const k=g.s+'|'+o;past[k]=past[k]||{s:g.s,o,w:0,g:0};past[k].w+=r;past[k].g++;}});
+  const P=Object.values(past).filter(z=>z.g===thru);
+  if(IP&&P.length&&rows.length){
+    const best=rows[0],worst=rows[rows.length-1];
+    const bW=Math.max(...P.map(z=>z.w)), wW=Math.min(...P.map(z=>z.w));
+    if(best.w>bW)H.push(`📈 ${b(best.o)}'s ${best.w}–${best.l} is the best start through ${thru} weeks in league history`);
+    else if(best.w===bW){const t=P.filter(z=>z.w===bW);H.push(`📈 ${b(best.o)}'s ${best.w}–${best.l} ties the best start through ${thru} weeks in league history (${t.map(z=>z.o+' '+z.s).join(', ')})`);}
+    if(worst.w<wW)H.push(`📉 ${b(worst.o)}'s ${worst.w}–${worst.l} is the worst start through ${thru} weeks in league history`);
+    else if(worst.w===wW){const t=P.filter(z=>z.w===wW);H.push(`📉 ${b(worst.o)}'s ${worst.w}–${worst.l} matches the worst start through ${thru} weeks in league history (${t.map(z=>z.o+' '+z.s).join(', ')})`);}
+  }
+  // record watch: points per game
+  const done=[];Object.keys(DB.seasons).forEach(o=>DB.seasons[o].forEach(s=>{if(!s.inProgress)done.push({o,s:s.season,pfg:s.pfg})}));
+  if(done.length&&rows.length){
+    const rec=done.reduce((a,c)=>c.pfg>a.pfg?c:a), lead=rows.slice().sort((a,c)=>c.pfg-a.pfg)[0];
+    H.push(lead.pfg>rec.pfg?`🏁 ${b(lead.o)} is averaging ${fmt(lead.pfg)} a game, on pace for the highest-scoring season ever (record: ${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`
+      :`🏁 ${b(lead.o)} is averaging ${fmt(lead.pfg)} a game, ${fmt(rec.pfg-lead.pfg)} short of the league record (${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`);
+  }
+  // season-high score in all-time context
+  const cg=DB.games.filter(g=>g.s===cur);
+  if(cg.length){
+    const top=cg.reduce((a,c)=>c.ws>a.ws?c:a);const rank=1+DB.games.filter(g=>g.ws>top.ws).length+DB.games.filter(g=>g.ls>top.ws).length;
+    if(rank<=15)H.push(`💥 ${b(top.win)}'s ${fmt(top.ws)} in week ${top.w} is the ${ord(rank)}-highest score in league history`);
+  }
+  // playoff bubble
+  if(IP&&rows.length>6){
+    const cutW=rows[5].w,tied=rows.filter(t=>t.w===cutW),inside=tied.filter(t=>rows.indexOf(t)<6);
+    if(tied.length>inside.length&&tied.length>=3)H.push(`🫧 ${tied.length} teams are ${cutW}–${rows[5].l} for the last ${inside.length===1?'playoff spot':inside.length+' playoff spots'}; ${list(inside.map(t=>b(t.o)))} ${inside.length>1?'hold them':'holds it'} on points`);
+  }
+  // luck: standings vs points
+  const pfR=rows.slice().sort((a,c)=>c.pf-a.pf);const gaps=rows.map((t,k)=>({t,sr:k+1,pr:pfR.indexOf(t)+1}));
+  const lucky=gaps.filter(z=>z.pr-z.sr>=3).sort((a,c)=>(c.pr-c.sr)-(a.pr-a.sr))[0], unlucky=gaps.filter(z=>z.sr-z.pr>=3).sort((a,c)=>(c.sr-c.pr)-(a.sr-a.pr))[0];
+  if(lucky)H.push(`🍀 ${b(lucky.t.o)} is ${ord(lucky.sr)} in the standings despite ranking ${ord(lucky.pr)} in points`);
+  if(unlucky)H.push(`😤 ${b(unlucky.t.o)} is ${ord(unlucky.pr)} in points but only ${ord(unlucky.sr)} in the standings`);
+  const paL=rows.slice().sort((a,c)=>c.pa-a.pa)[0];if(paL)H.push(`🎯 ${b(paL.o)} has had ${Number(paL.pa).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} scored against him, the most in the league`);
+  // shotguns
+  const sg=DB.owners.map(o=>({o,n:(DB.shotgunBySeason[o]||{})[cur]||0}));const sgM=Math.max(...sg.map(s=>s.n));
+  if(sgM>0){const l=sg.filter(s=>s.n===sgM).map(s=>s.o).sort();H.push(`🍺 ${list(l.map(b))} ${l.length>1?'lead':'leads'} the ${cur} shotgun count with ${sgM}${l.length>1?' each':''}`);}
+  const allT=DB.owners.map(o=>({o,t:(DB.shotgun[o]||{}).total||0})).sort((a,c)=>c.t-a.t)[0];
+  if(allT&&allT.t)H.push(`🍺 ${b(allT.o)} owns the career shotgun record with ${allT.t}`);
+  return H;
+}
+function hmCount(el){
+  const t=el.textContent.trim(),m=t.match(/^(-?[\d,]*\.?\d+)(.*)$/);if(!m)return;
+  const raw=m[1].replace(/,/g,''),end=parseFloat(raw),dec=(raw.split('.')[1]||'').length,comma=m[1].includes(',');
+  if(!isFinite(end))return;const t0=performance.now(),dur=750;
+  const f=v=>{let s=v.toFixed(dec);if(comma)s=Number(s).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});return s+m[2]};
+  el.textContent=f(0);
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(end*e);if(k<1)requestAnimationFrame(step);else el.textContent=t;};
+  requestAnimationFrame(step);
+}
+function hmAnimate(){
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v=$('#v-home');
+  [...v.children].forEach((el,i)=>{el.style.setProperty('--i',i);el.classList.add('hm-anim')});
+  const fill=()=>v.querySelectorAll('.hm-sg .bar i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');
+  if(calm){fill();return;}
+  v.querySelectorAll('.cu').forEach(hmCount);
+  requestAnimationFrame(()=>requestAnimationFrame(fill));
 }
 let PR_FAILED=false;
 function homePR(){
