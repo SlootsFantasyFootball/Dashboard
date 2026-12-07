@@ -45,7 +45,7 @@ const POS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'D/ST' };
       (d.teams || []).forEach(t => {
         wk[t.id] = (t.roster?.entries || []).map(e => {
           const p = e.playerPoolEntry?.player || {};
-          if (!out.players[p.id]) out.players[p.id] = { n: p.fullName, pos: POS[p.defaultPositionId] || p.defaultPositionId, el: p.eligibleSlots, pro: p.proTeamId };
+          if (!out.players[p.id] || !out.players[p.id].n) out.players[p.id] = { n: p.fullName, pos: POS[p.defaultPositionId] || p.defaultPositionId, el: p.eligibleSlots, pro: p.proTeamId };
           const act = (p.stats || []).find(s => s.scoringPeriodId === w && s.statSourceId === 0 && s.statSplitTypeId === 1);
           const prj = (p.stats || []).find(s => s.scoringPeriodId === w && s.statSourceId === 1 && s.statSplitTypeId === 1);
           return [p.id, e.lineupSlotId, act ? Math.round(act.appliedTotal * 100) / 100 : null, prj ? Math.round(prj.appliedTotal * 100) / 100 : null,
