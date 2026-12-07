@@ -22222,15 +22222,14 @@ function anBindTables(){document.querySelectorAll('.an-tbl[data-id] th[data-k]')
 /* ---- luck (all-play) ---- */
 function anLuckRows(games){
   const W=anWeeks(games),R={};
-  const get=o=>R[o]=R[o]||{o,w:0,l:0,apw:0,apl:0,mw:0,ml:0,pf:0,g:0,rob:0,stole:0};
+  const get=o=>R[o]=R[o]||{o,w:0,l:0,apw:0,apl:0,mw:0,ml:0,pf:0,g:0};
   Object.values(W).forEach(sc=>{
-    const ps=sc.map(x=>x.p).sort((a,b)=>a-b),n=ps.length,med=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2,ord=sc.slice().sort((a,b)=>b.p-a.p);
+    const ps=sc.map(x=>x.p).sort((a,b)=>a-b),n=ps.length,med=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;
     sc.forEach(x=>{const z=get(x.o);z.g++;z.pf+=x.p;x.r==='W'?z.w++:z.l++;
       sc.forEach(y=>{if(y===x)return;if(x.p>y.p)z.apw++;else if(x.p<y.p)z.apl++;else{z.apw+=.5;z.apl+=.5}});
-      if(x.p>med)z.mw++;else if(x.p<med)z.ml++;
-      const rk=ord.indexOf(x)+1;if(x.r==='L'&&rk<=3)z.rob++;if(x.r==='W'&&rk>n-3)z.stole++;});
+      if(x.p>med)z.mw++;else if(x.p<med)z.ml++;});
   });
-  return Object.values(R).map(z=>{const ap=z.apw/(z.apw+z.apl),dw=ap*z.g;return {...z,ap,dw,luck:z.w-dw,pfg:z.pf/z.g,cw:z.w+z.mw,cl:z.l+z.ml,net:z.stole-z.rob}});
+  return Object.values(R).map(z=>{const ap=z.apw/(z.apw+z.apl),dw=ap*z.g;return {...z,ap,dw,luck:z.w-dw,pfg:z.pf/z.g,cw:z.w+z.mw,cl:z.l+z.ml}});
 }
 // Pythagorean: per team-season expected wins = G * PF^X/(PF^X+PA^X); X fitted to completed seasons
 function anTeamSeasons(games){const T={};games.forEach(g=>{for(const [o,r,pf,pa] of [[g.win,1,g.ws,g.ls],[g.lose,0,g.ls,g.ws]]){const k=g.s+'|'+o;const z=T[k]=T[k]||{o,s:g.s,w:0,l:0,pf:0,pa:0};r?z.w++:z.l++;z.pf+=pf;z.pa+=pa;}});return Object.values(T);}
@@ -22267,11 +22266,6 @@ function anLuckPy(){
     {k:'luck',label:'Luck',fmt:v=>`<span class="${v>=0?'pos':'neg'}">${anSign(v)}</span>`}],rows,'luck')}
     <div class="an-note">Expected win % = PF<sup>${P.x}</sup> ÷ (PF<sup>${P.x}</sup> + PA<sup>${P.x}</sup>), worked out season by season and added up. The exponent ${P.x} is the best fit to all ${P.n} completed team-seasons (typical miss ${P.rmse.toFixed(2)} wins a season); it's much higher than the NFL's 2.37 because fantasy scores bunch together. Unlike all-play, this already counts who you faced, so what's left is mostly close-game luck.</div></div>${seasonsHTML}`;
 }
-function anRobCard(rows){
-  const top=(k,c)=>rows.slice().sort((a,b)=>b[k]-a[k]||(k==='rob'?a.stole-b.stole:a.rob-b.rob)).slice(0,5).map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.o)}<span><div class="nm">${anEsc(r.o)}</div><div class="mut">${r.rob} robbed · ${r.stole} stole · net ${r.net>0?'+':r.net<0?'−':''}${Math.abs(r.net)}</div></span><span class="v" style="color:var(--${c})">${r[k]}</span></div>`).join('');
-  return `<div class="an-two"><div class="an-card"><h3>Most robbed<span class="tag">lost with a top-3 score that week</span></h3><div class="an-list">${top('rob','loss')}</div></div>
-    <div class="an-card"><h3>Biggest thieves<span class="tag">won with a bottom-3 score that week</span></h3><div class="an-list">${top('stole','win')}</div></div></div>`;
-}
 function anLuckAp(){
   const rows=anLuckRows(anGames(AN.season)).filter(r=>AN.season!=='all'||DB.alltime[r.o]);
   const by=(k,d)=>rows.slice().sort((a,b)=>d*(a[k]-b[k]))[0];
@@ -22290,16 +22284,14 @@ function anLuckAp(){
   return `<div class="an-head"><div><h2>Luck</h2><p>All-play replays every week as if each team played all the others. The record your scores earned, compared with the one you got, is luck.</p></div><div class="an-ctl">${anLuckSeg()}${anSeasonSel()}</div></div>
   <div class="an-tiles">${tile('Luckiest',lucky,anSign(lucky.luck),`${lucky.w}–${lucky.l} on a ${(lucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Unluckiest',unlucky,anSign(unlucky.luck),`${unlucky.w}–${unlucky.l} on a ${(unlucky.ap*100).toFixed(1)}% all-play rate`)}${tile('Best scorer',best,(best.ap*100).toFixed(1)+'%',`beats ${(best.ap*11).toFixed(1)} of 11 teams in a typical week`)}</div>
   <div class="an-card"><h3>Wins above or below what your scoring earned<span class="tag">${anSeasonLbl(AN.season)}</span></h3><div class="an-div">${div}<span></span><span class="axis"><span>← unlucky</span><span>lucky →</span></span></div></div>
-  ${anRobCard(rows)}
   <div class="an-card"><h3>The full picture<span class="tag">tap a column to sort</span></h3>${anTable('luck',[
     {k:'w',label:'Actual',fmt:(v,r)=>`<b>${r.w}–${r.l}</b>`},
     {k:'apw',label:'All-play',fmt:(v,r)=>`${Math.round(r.apw)}–${Math.round(r.apl)}`,cls:'hide-sm'},
     {k:'ap',label:'AP%',fmt:v=>(v*100).toFixed(1)},
     {k:'dw',label:'Deserved W',fmt:v=>v.toFixed(1),cls:'hide-sm'},
     {k:'luck',label:'Luck',fmt:v=>`<span class="${v>=0?'pos':'neg'}">${anSign(v)}</span>`},
-    {k:'cw',label:'With median',fmt:(v,r)=>`${r.cw}–${r.cl}`,cls:'hide-sm'},
-    {k:'rob',label:'Robbed',fmt:v=>v?`<span class="neg">${v}</span>`:'0',cls:'hide-sm'},{k:'stole',label:'Stole',fmt:v=>v?`<span class="pos">${v}</span>`:'0',cls:'hide-sm'}],rows,'luck')}
-    <div class="an-note">Luck = actual wins − deserved wins (all-play win rate × games played). "With median" adds a second result each week for beating the league median score. Robbed = lost with one of the week’s three highest scores; Stole = won with one of the three lowest. Regular season only.</div></div>${seasonsHTML}`;
+    {k:'cw',label:'With median',fmt:(v,r)=>`${r.cw}–${r.cl}`,cls:'hide-sm'}],rows,'luck')}
+    <div class="an-note">Luck = actual wins − deserved wins (all-play win rate × games played). "With median" adds a second result each week for beating the league median score. Regular season only.</div></div>${seasonsHTML}`;
 }
 
 /* ---- head-to-head matrix ---- */
@@ -22373,12 +22365,12 @@ function anClose(){
   const most=rows.slice().sort((a,b)=>b.cg-a.cg||b.share-a.share)[0];
   const tile=(k,r,v,s)=>r?`<div class="an-tile">${avatarHTML(r.o)}<div><div class="k">${k}</div><div class="v">${anEsc(r.o)} <span style="color:var(--muted);font-size:16px">${v}</span></div><div class="s">${s}</div></div></div>`:'';
   return `<div class="an-head"><div><h2>Close games</h2><p>Who wins the coin flips. Drag the slider to set how close counts as close.</p></div>
-    <div class="an-ctl">${anSeasonSel()}<label>Close = under <input type="range" id="an-close" min="1" max="15" step="1" value="${AN.close}"><span class="val" id="an-close-v">${AN.close} pts</span></label></div></div>
+    <div class="an-ctl">${anSeasonSel()}<label>Close = under <input type="range" id="an-close" min="1" max="10" step="1" value="${AN.close}"><span class="val" id="an-close-v">${AN.close} pts</span></label></div></div>
   <div class="an-tiles">${tile('Best in close games',clutch,clutch?`${clutch.cw}–${clutch.cl}`:'','decided by under '+AN.close+(AN.close===1?' point':' points'))}${tile('Worst in close games',choke,choke?`${choke.cw}–${choke.cl}`:'','decided by under '+AN.close+(AN.close===1?' point':' points'))}${tile('Most close games',most&&most.cg?most:null,most?most.cg:'',most?`${(most.share*100).toFixed(0)}% of their games`:'')}</div>
   <div class="an-card"><h3>Close-game records<span class="tag">${anSeasonLbl(AN.season)} · ${tot} games decided by under ${AN.close} pts</span></h3>${anTable('close',[
     {k:'cw',label:'Close W–L',fmt:(v,r)=>`<b>${r.cw}–${r.cl}</b>`},{k:'cp',label:'Win %',fmt:(v,r)=>r.cg?(v*100).toFixed(0)+'%':'—'},
     {k:'cg',label:'Games',fmt:v=>v},{k:'share',label:'Share',fmt:v=>(v*100).toFixed(0)+'%',cls:'hide-sm'}],rows,'cp')}
-  <div class="an-note">Tap an owner to see their close games below. Games = close games played; Share = close games as a share of all their games. Best and worst need at least 3 close games. Robbed and Stole now live on the Luck view.</div></div>
+  <div class="an-note">Tap an owner to see their close games below. Games = close games played; Share = close games as a share of all their games. Best and worst need at least 3 close games.</div></div>
   <div class="an-card" id="an-close-det"><h3>Close-game log${AN.sel.close?`<span class="tag">${anSeasonLbl(AN.season)} · under ${AN.close} pts</span>`:''}</h3>${anCloseLog(AN.sel.close,LOG[AN.sel.close]||[])}</div>`;
 }
 function anCloseLog(o,gs){
