@@ -782,13 +782,10 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .wn-scrim.on{opacity:1}
 .wn-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:91;background:var(--ink);color:var(--chalk);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
 .wn-panel.on{transform:none}
-.wn-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+.wn-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
 .wn-head h2{font:900 24px Archivo;margin:0}
 .wn-x{border:1px solid var(--line2);background:var(--panel);color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}
 .wn-x:hover{color:var(--chalk)}
-.wn-filt{display:flex;gap:6px;padding:4px 20px 12px;border-bottom:1px solid var(--line)}
-.wn-filt button{border:1px solid var(--line2);background:none;color:var(--muted);font:700 12px Inter,system-ui;padding:5px 12px;border-radius:999px;cursor:pointer}
-.wn-filt button.on{color:var(--gold-ink);border-color:var(--gold-dim);background:var(--gold-tint)}
 .wn-list{overflow-y:auto;padding:6px 20px 30px;flex:1 1 auto;overscroll-behavior:contain}
 .wn-mo{font:800 11px Inter,system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
 .wn-it{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin-bottom:8px;position:relative}
@@ -1003,7 +1000,6 @@ a.card:hover{border-color:var(--gold-dim)}
 <div class="wn-scrim" id="wn-scrim" hidden></div>
 <aside class="wn-panel" id="wn-panel" role="dialog" aria-modal="true" aria-labelledby="wn-title" hidden>
   <div class="wn-head"><h2 id="wn-title">What’s new</h2><button class="wn-x" id="wn-x" type="button" aria-label="Close">&times;</button></div>
-  <div class="wn-filt" id="wn-filt"></div>
   <div class="wn-list" id="wn-list"></div>
 </aside>
 
@@ -1213,27 +1209,6 @@ a.card:hover{border-color:var(--gold-dim)}
 <script id="changelog-data" type="application/json">{
 "items": [
 {
-"d": "2026-12-08",
-"t": "data",
-"h": "Week 13 is in",
-"b": "Results, standings, payouts, the shotgun and the Analytics tab now run through week 13.",
-"href": "#/home"
-},
-{
-"d": "2026-12-07",
-"t": "fix",
-"h": "Close games, tightened up",
-"b": "The slider now tops out at under 10 points, and every number on the view follows it.",
-"href": "#/analytics/close"
-},
-{
-"d": "2026-12-07",
-"t": "fix",
-"h": "Tap again to close",
-"b": "Anything you open in Analytics now closes with a second tap. Draft fingerprint moved up the page.",
-"href": "#/analytics/draft"
-},
-{
 "d": "2026-12-07",
 "t": "new",
 "h": "Analytics tab",
@@ -1255,32 +1230,11 @@ a.card:hover{border-color:var(--gold-dim)}
 "href": ""
 },
 {
-"d": "2026-12-02",
-"t": "data",
-"h": "Week 12 and the last trade",
-"b": "Week 12 results, plus Luke–Conor, the final trade before the deadline.",
-"href": "#/history"
-},
-{
-"d": "2026-11-25",
-"t": "data",
-"h": "Week 11 is in",
-"b": "Owners page updated through week 11.",
-"href": "#/owners"
-},
-{
 "d": "2026-11-24",
 "t": "new",
 "h": "Trade Analyzer: Players tab",
 "b": "See how each player’s value adds up in a trade.",
 "href": ""
-},
-{
-"d": "2026-11-17",
-"t": "data",
-"h": "Week 10 is in",
-"b": "Owners page updated through week 10.",
-"href": "#/owners"
 },
 {
 "d": "2026-11-09",
@@ -1294,13 +1248,6 @@ a.card:hover{border-color:var(--gold-dim)}
 "t": "fix",
 "h": "History checked against ESPN",
 "b": "Every game since 2018 matched against ESPN’s records; 14 scores corrected.",
-"href": "#/owners"
-},
-{
-"d": "2026-11-07",
-"t": "data",
-"h": "Week 8 is in",
-"b": "Owners page updated through week 8.",
 "href": "#/owners"
 },
 {
@@ -23243,23 +23190,21 @@ const WN=JSON.parse(document.getElementById('changelog-data').textContent).items
 const WN_KEY='sloots-wn-seen';const wnId=it=>it.d+'|'+it.h;
 const wnSeen=()=>{try{return localStorage.getItem(WN_KEY)||''}catch(e){return ''}};
 const WN_TY={new:'New',data:'Update',fix:'Improved',change:'Change'};
-let wnFilter='all',wnLast=null,wnPrevSeen='';
+let wnLast=null,wnPrevSeen='';
 function wnDate(d,long){const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,long?{month:'long',year:'numeric'}:{month:'short',day:'numeric'});}
 function wnUnread(){const s=wnSeen();if(!s)return WN.length;const i=WN.findIndex(it=>wnId(it)===s);return i<0?WN.length:i;}
 function wnSync(){const n=wnUnread();$('#wn-btn .wn-dot').hidden=!n;$('#wn-btn').setAttribute('aria-label',n?`What's new (${n} new)`:`What's new`);
   const h=$('#hm-wn');if(h&&WN[0]){const it=WN[0];h.hidden=false;h.innerHTML=`<span class="k">What’s new${wnUnread()?'<i title="New since your last visit"></i>':''}</span><span class="t">${wnDate(it.d)} · ${anEsc(it.h)}${WN[1]?` <span>· ${anEsc(WN[1].h)}</span>`:''}</span><span class="a">›</span>`;}}
 function wnRender(){
-  $('#wn-filt').innerHTML=[['all','All'],['new','New features'],['data','Data updates']].map(([v,l])=>`<button data-v="${v}" class="${v===wnFilter?'on':''}">${l}</button>`).join('');
-  $('#wn-filt').querySelectorAll('button').forEach(b=>b.onclick=()=>{wnFilter=b.dataset.v;wnRender();});
   const unread=new Set(WN.slice(0,(()=>{const i=WN.findIndex(it=>wnId(it)===wnPrevSeen);return wnPrevSeen&&i>=0?i:(wnPrevSeen?WN.length:0)})()).map(wnId));
-  const L=WN.filter(it=>wnFilter==='all'||(wnFilter==='new'?it.t!=='data':it.t==='data'));let mo='',h='';
+  const L=WN;let mo='',h='';
   L.forEach(it=>{const m=it.d.slice(0,7);if(m!==mo){mo=m;h+=`<div class="wn-mo">${wnDate(it.d,true)}</div>`;}
     const tag=it.href?'a':'div';
     h+=`<${tag} class="wn-it ${it.t}"${it.href?` href="${it.href}"`:''}><div class="top2"><span class="ty ${it.t}">${WN_TY[it.t]||it.t}</span><span>${wnDate(it.d)}</span>${unread.has(wnId(it))?'<i class="unr" title="New since your last visit"></i>':''}</div><h3>${anEsc(it.h)}</h3><p>${anEsc(it.b)}</p>${it.href?'<span class="go">Take a look ›</span>':''}</${tag}>`;});
   $('#wn-list').innerHTML=h||'<p class="mut">Nothing here yet.</p>';
   $('#wn-list').querySelectorAll('a.wn-it').forEach(a=>a.addEventListener('click',()=>wnClose()));
 }
-function wnOpen(){wnFilter='all';wnPrevSeen=wnSeen();wnLast=document.activeElement;wnRender();const p=$('#wn-panel'),s=$('#wn-scrim');p.hidden=s.hidden=false;requestAnimationFrame(()=>{p.classList.add('on');s.classList.add('on');});
+function wnOpen(){wnPrevSeen=wnSeen();wnLast=document.activeElement;wnRender();const p=$('#wn-panel'),s=$('#wn-scrim');p.hidden=s.hidden=false;requestAnimationFrame(()=>{p.classList.add('on');s.classList.add('on');});
   document.documentElement.style.overflow='hidden';$('#wn-x').focus();try{localStorage.setItem(WN_KEY,wnId(WN[0]))}catch(e){}wnSync();}
 function wnClose(){const p=$('#wn-panel'),s=$('#wn-scrim');if(p.hidden)return;p.classList.remove('on');s.classList.remove('on');document.documentElement.style.overflow='';
   setTimeout(()=>{p.hidden=s.hidden=true;},260);if(wnLast&&wnLast.focus)wnLast.focus();}

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Add an entry to the site's "What's new" panel (changelog-data block in index.html), newest first.
 
-Usage: python3 tools/changelog.py index.html --type data --title "Week 14 is in" \
-         --text "Results, standings, payouts, the shotgun and the Analytics tab now run through week 14." \
-         [--date 2026-12-15] [--href "#/home"]
-Types: new (feature), fix (improvement), change, data (weekly update). Replaces an existing entry
+Only new features and notable changes go in (no data refreshes or small fixes).
+Usage: python3 tools/changelog.py index.html --type new --title "Owner pages: trade log" \
+         --text "Every trade an owner has made, with who won it." [--date 2026-12-15] [--href "#/analytics/trades"]
+Types: new (feature), change (notable change), fix (big correction only). Replaces an existing entry
 with the same date and title instead of adding a duplicate.
 """
 import argparse, datetime, json, re, sys
 ap = argparse.ArgumentParser()
-ap.add_argument('html'); ap.add_argument('--type', required=True, choices=['new', 'fix', 'change', 'data'])
+ap.add_argument('html'); ap.add_argument('--type', required=True, choices=['new', 'fix', 'change'])
 ap.add_argument('--title', required=True); ap.add_argument('--text', required=True)
 ap.add_argument('--date', default=datetime.date.today().isoformat()); ap.add_argument('--href', default='')
 a = ap.parse_args()
