@@ -1,0 +1,49 @@
+name: ESPN history pull
+
+# Pulls player-level weekly rosters, drafts, transactions and the schedule with the repository's ESPN
+# cookies and saves them to the data/espn-history branch (one espn_<year>.json per season).
+# Started by Claude for the weekly site refresh; can also be run by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Seasons to pull: "2026", "2025,2026" or "all"'
+        default: '2026'
+      season:
+        description: 'Current season'
+        default: '2026'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: espn-history
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Pull from ESPN
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+          YEARS: ${{ inputs.years }}
+          SEASON: ${{ inputs.season }}
+        run: |
+          if [ -z "$ESPN_S2" ] || [ -z "$ESPN_SWID" ]; then echo "ESPN secrets missing"; exit 1; fi
+          node tools/espn-history/pull.js
+      - name: Save to the data branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git fetch -q --depth=1 origin data/espn-history:refs/remotes/origin/data/espn-history
+          git worktree add -q ../data origin/data/espn-history
+          cp out/espn_*.json ../data/ && cp out/SUMMARY.txt ../data/LAST-PULL.txt
+          cd ../data && git add -A
+          git commit -qm "ESPN history ${{ inputs.years }} (pulled $(date -u +%FT%TZ))" || echo "nothing changed"
+          git push -q origin HEAD:data/espn-history
