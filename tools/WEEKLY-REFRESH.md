@@ -25,6 +25,11 @@ Push with `git -c push.negotiate=true push`.
 - Look over new injury-log entries for the new weeks: absences that aren't injuries (suspension, exempt list, personal leave, COVID list) must be added to `EXCL` in `tools/analytics/injdraft.py` (commit that change in the same PR) and the build rerun.
 - Check a few headline numbers didn't move in a way that makes no sense (all-time leaders usually shift by a little each week).
 
+## 3b. What's new entry
+- Add one line to the site's "What's new" panel for the weeks added, e.g.
+  `python3 tools/changelog.py index.html --type data --title "Week 14 is in" --text "Results, standings, payouts, the shotgun and the Analytics tab now run through week 14." --href "#/home"`
+  (several weeks at once: "Weeks 13–14 are in"; playoff weeks: "Playoff week 15 is in" with "The shotgun and the Analytics tab now run through week 15." adjusted to what actually changed). Keep it to one plain sentence.
+
 ## 4. Check
 - `node tools/analytics/check.js index.html` (Playwright). Expected output: only "Failed to load resource" lines for Google Fonts and `count 4`. Anything else: fix or stop and report.
 - Screenshot the Home page (standings, recap, payouts) and the Owners page at 1280 and 390 px with real fonts (`npm install @fontsource/archivo @fontsource/inter` in /tmp; answer fonts.googleapis.com with @font-face rules from those files).
