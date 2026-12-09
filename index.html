@@ -891,6 +891,12 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .an-tabs.few button{flex:0 0 auto;padding-left:22px;padding-right:22px}
 .an-tabs.few{display:inline-flex;max-width:100%}
 @media(max-width:620px){.an-groups{gap:5px}.an-groups button{font-size:10px;padding:6px 9px;letter-spacing:.04em;white-space:nowrap}}
+.lo-dr .row{display:grid;grid-template-columns:minmax(110px,150px) minmax(150px,210px) 1fr 54px 64px 96px;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line);font-size:12.5px}
+.lo-dr .row.h{border-top:0;background:var(--panel2);font:800 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lo-dr .who{display:flex;align-items:center;gap:9px}.lo-dr .who .av{width:22px;height:22px}.lo-dr .who .av.fallback{font-size:11px}.lo-dr .who b{font-family:Archivo;font-size:13.5px}
+.lo-dr .bar{height:10px;background:var(--panel2);border-radius:4px;overflow:hidden}.lo-dr .bar b{display:block;height:100%;background:var(--win);border-radius:4px}
+.lo-dr .v{text-align:right;font-family:Archivo;font-weight:900;font-size:14px}.lo-dr .row.h .v{font:800 10px Inter}.lo-dr small{font:700 10px Inter;color:var(--gold-ink)}
+@media(max-width:820px){.lo-dr .row{grid-template-columns:minmax(0,1fr) 44px 56px;gap:8px;padding:8px 12px}.lo-dr .row>:nth-child(2),.lo-dr .row>:nth-child(3),.lo-dr .hide-sm{display:none}.lo-dr .who .av{display:inline-block}}
 /* ---------- ANALYTICS: league lore ---------- */
 .lo-sg .row{display:grid;grid-template-columns:24px minmax(110px,170px) 1fr 54px 76px;gap:10px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line)}
 .lo-sg .row:last-child{border-bottom:0}.lo-sg .row.h{background:var(--panel2);font:800 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -23025,7 +23031,7 @@ function anShotgun(){
   const st=loStreaks(),stTop=Object.entries(st).sort((a,b)=>b[1].n-a[1].n)[0];
   const lowest=sw.slice().sort((a,b)=>a.low[0][1]-b.low[0][1])[0];
   const escapes=W.filter(r=>r.shot).map(r=>({...r,gap:r.low[1][1]-r.low[0][1]})).sort((a,b)=>a.gap-b.gap).slice(0,6);
-  const unlucky=W.filter(r=>r.shot).slice().sort((a,b)=>a.low[1][1]-b.low[1][1]).slice(0,6);
+  const lows=sw.slice().sort((a,b)=>a.low[0][1]-b.low[0][1]).slice(0,8),highs=sw.slice().sort((a,b)=>b.low[0][1]-a.low[0][1]).slice(0,8);
   const mx=Math.max(...rows.map(r=>r.n),1);
   const grid=`<div class="lo-sg"><div class="row h"><span></span><span></span>${all?`<span class="ys">${yrs.map(y=>`<i>${String(y).slice(2)}</i>`).join('')}</span>`:'<span></span>'}<span class="v">${all?'Total':'Shotguns'}</span><span class="v hide-sm">Avg score</span></div>`+
     rows.map((r,i)=>`<div class="row fo-tap${AN.gSel===r.o?' sel':''}" data-act="gsel" data-o="${anEsc(r.o)}"><span class="rk">${i+1}</span><span class="who">${avatarHTML(r.o)}<b>${anEsc(r.o)}</b></span>${all?`<span class="ys">${yrs.map(y=>{const n=(BS[r.o]||{})[y]||0;return `<i style="--a:${n?Math.min(1,0.25+n*0.19):0}">${n||''}</i>`}).join('')}</span>`:`<span class="bar"><b style="width:${r.n/mx*100}%"></b></span>`}<span class="v">${r.n}</span><span class="v mut hide-sm">${r.avg?r.avg.toFixed(1):'—'}</span></div>`).join('')+`</div>`;
@@ -23038,8 +23044,24 @@ function anShotgun(){
     <div class="an-note">Counts follow the league’s official tally. ${all?`Lowest shotgun ever: <b style="color:var(--chalk)">${anEsc(lowest.low[0][0])}</b> ${lowest.low[0][1].toFixed(2)} (${lowest.y} ${loWk(lowest)}).`:''}</div></div>
   <div class="an-card fo-det" id="lo-gdet"><h3>${AN.gSel?`${anEsc(AN.gSel)}’s shotguns`:'Shotgun log'}<span class="tag">${anSeasonLbl(AN.season)}</span></h3>${loShotDet(AN.gSel,W)}</div>
   ${log}
-  <div class="an-two"><div class="an-card"><h3>Great escapes<span class="tag">smallest margin over the shotgun</span></h3><div class="an-list">${escapes.map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.low[1][0])}<span><div class="nm">${anEsc(r.low[1][0])} <span class="mut">by ${r.gap.toFixed(2)}</span></div><div class="mut">${r.y} ${loWk(r)} · ${anEsc(r.low[0][0])} took it with ${r.low[0][1].toFixed(2)}</div></span><span class="v" style="color:var(--win)">${r.low[1][1].toFixed(2)}</span></div>`).join('')}</div></div>
-    <div class="an-card"><h3>Lucky lows<span class="tag">lowest scores that still escaped</span></h3><div class="an-list">${unlucky.map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.low[1][0])}<span><div class="nm">${anEsc(r.low[1][0])}</div><div class="mut">${r.y} ${loWk(r)} · saved by ${anEsc(r.low[0][0])} (${r.low[0][1].toFixed(2)})</div></span><span class="v" style="color:var(--gold-ink)">${r.low[1][1].toFixed(2)}</span></div>`).join('')}</div></div></div>`;
+  ${all?loDrought():''}
+  <div class="an-two"><div class="an-card"><h3>Lowest shotguns<span class="tag">${all?'2019–2026':yr} · the worst of the worst</span></h3><div class="an-list">${lows.map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.low[0][0])}<span><div class="nm">${anEsc(r.low[0][0])}</div><div class="mut">${r.y} ${loWk(r)}</div></span><span class="v" style="color:var(--loss)">${r.low[0][1].toFixed(2)}</span></div>`).join('')}</div></div>
+    <div class="an-card"><h3>Highest shotguns<span class="tag">${all?'2019–2026':yr} · good score, wrong week</span></h3><div class="an-list">${highs.map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.low[0][0])}<span><div class="nm">${anEsc(r.low[0][0])}</div><div class="mut">${r.y} ${loWk(r)}</div></span><span class="v" style="color:var(--gold-ink)">${r.low[0][1].toFixed(2)}</span></div>`).join('')}</div></div></div>`;
+}
+
+// Monday of NFL week 1 each season (weeks end on Monday night)
+const LO_WK1={2019:'2019-09-09',2020:'2020-09-14',2021:'2021-09-13',2022:'2022-09-12',2023:'2023-09-11',2024:'2024-09-09',2025:'2025-09-08',2026:'2026-09-14'};
+const loDate=r=>{const [y,m,d]=LO_WK1[r.y].split('-').map(Number);return new Date(y,m-1,d+7*(r.w-1));};
+function loDrought(){
+  const S=LO_SHOT.filter(r=>r.shot),n=S.length,today=new Date();
+  const rows=DB.owners.map(o=>{const idx=S.map((r,i)=>r.low[0][0]===o?i:-1).filter(i=>i>=0);if(!idx.length)return null;
+    const last=S[idx[idx.length-1]];let gap=0,gapEnd=null;idx.forEach((v,k)=>{const g=(k?v-idx[k-1]:v)-(k?1:0);if(g>gap){gap=g;gapEnd=S[v];}});
+    const since=n-1-idx[idx.length-1];if(since>gap){gap=since;gapEnd=null;}
+    return {o,last,since,days:Math.max(0,Math.floor((today-loDate(last))/864e5)),gap,gapEnd};}).filter(Boolean).sort((a,b)=>b.since-a.since||b.days-a.days);
+  const mx=Math.max(...rows.map(r=>r.since),1);
+  return `<div class="an-card"><h3>Time since last shotgun<span class="tag">longest current drought first</span></h3><div class="lo-dr"><div class="row h"><span>Owner</span><span>Last shotgun</span><span></span><span class="v">Weeks</span><span class="v">Days</span><span class="v hide-sm">Longest gap</span></div>
+    ${rows.map(r=>`<div class="row fo-tap${AN.gSel===r.o?' sel':''}" data-act="gsel" data-o="${anEsc(r.o)}"><span class="who">${avatarHTML(r.o)}<b>${anEsc(r.o)}</b></span><span class="mut">${r.last.y} ${loWk(r.last)} · ${r.last.low[0][1].toFixed(2)}</span><span class="bar"><b style="width:${r.since/mx*100}%"></b></span><span class="v">${r.since}</span><span class="v">${r.days.toLocaleString()}</span><span class="v mut hide-sm">${r.gap}${r.gapEnd?'':' <small>now</small>'}</span></div>`).join('')}</div>
+    <div class="an-note">Weeks = shotgun weeks since their last one (playoff weeks count, off-seasons don’t). Days = calendar days since that week’s Monday night. Longest gap = their longest run of weeks without one; "now" means the current drought is their longest.</div></div>`;
 }
 function loShotDet(o,W){
   if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see every shotgun they took and every close call.</div>';
