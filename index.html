@@ -23049,9 +23049,9 @@ function anShotgun(){
     <div class="an-card"><h3>Highest shotguns<span class="tag">${all?'2019–2026':yr} · good score, wrong week</span></h3><div class="an-list">${highs.map((r,i)=>`<div><span class="yr" style="width:22px;color:var(--muted)">${i+1}</span>${avatarHTML(r.low[0][0])}<span><div class="nm">${anEsc(r.low[0][0])}</div><div class="mut">${r.y} ${loWk(r)}</div></span><span class="v" style="color:var(--gold-ink)">${r.low[0][1].toFixed(2)}</span></div>`).join('')}</div></div></div>`;
 }
 
-// Monday of NFL week 1 each season (weeks end on Monday night)
+// Monday of NFL week 1 each season (weeks end Monday night; shotguns are settled the Tuesday after)
 const LO_WK1={2019:'2019-09-09',2020:'2020-09-14',2021:'2021-09-13',2022:'2022-09-12',2023:'2023-09-11',2024:'2024-09-09',2025:'2025-09-08',2026:'2026-09-14'};
-const loDate=r=>{const [y,m,d]=LO_WK1[r.y].split('-').map(Number);return new Date(y,m-1,d+7*(r.w-1));};
+const loDate=r=>{const [y,m,d]=LO_WK1[r.y].split('-').map(Number);return new Date(y,m-1,d+7*(r.w-1)+1);};   // the Tuesday after the week ends
 function loDrought(){
   const S=LO_SHOT.filter(r=>r.shot),n=S.length,today=new Date();
   const rows=DB.owners.map(o=>{const idx=S.map((r,i)=>r.low[0][0]===o?i:-1).filter(i=>i>=0);if(!idx.length)return null;
@@ -23061,7 +23061,7 @@ function loDrought(){
   const mx=Math.max(...rows.map(r=>r.since),1);
   return `<div class="an-card"><h3>Time since last shotgun<span class="tag">longest current drought first</span></h3><div class="lo-dr"><div class="row h"><span>Owner</span><span>Last shotgun</span><span></span><span class="v">Weeks</span><span class="v">Days</span><span class="v hide-sm">Longest gap</span></div>
     ${rows.map(r=>`<div class="row fo-tap${AN.gSel===r.o?' sel':''}" data-act="gsel" data-o="${anEsc(r.o)}"><span class="who">${avatarHTML(r.o)}<b>${anEsc(r.o)}</b></span><span class="mut">${r.last.y} ${loWk(r.last)} · ${r.last.low[0][1].toFixed(2)}</span><span class="bar"><b style="width:${r.since/mx*100}%"></b></span><span class="v">${r.since}</span><span class="v">${r.days.toLocaleString()}</span><span class="v mut hide-sm">${r.gap}${r.gapEnd?'':' <small>now</small>'}</span></div>`).join('')}</div>
-    <div class="an-note">Weeks = shotgun weeks since their last one (playoff weeks count, off-seasons don’t). Days = calendar days since that week’s Monday night. Longest gap = their longest run of weeks without one; "now" means the current drought is their longest.</div></div>`;
+    <div class="an-note">Weeks = shotgun weeks since their last one (playoff weeks count, off-seasons don’t). Days = calendar days since the Tuesday after that week. Longest gap = their longest run of weeks without one; "now" means the current drought is their longest.</div></div>`;
 }
 function loShotDet(o,W){
   if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see every shotgun they took and every close call.</div>';
