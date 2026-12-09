@@ -112,6 +112,25 @@ BEST.sort(reverse=True)
 best = [[r2(p), y, w, o, n, pos] for p, y, w, o, n, pos in BEST[:15]]
 bestpos = {P_: [[r2(p), y, w, o, n, pos] for p, y, w, o, n, pos in [b for b in BEST if b[5] == P_][:10]] for P_ in ('QB', 'RB', 'WR', 'TE')}
 
+
+# ---- shotgun history: every week since 2019, lowest three scores (the tally on the owners page is the authority) ----
+NOSHOT = {(2022, 17)}   # no shotgun awarded that week
+ipc = DB.get('inProgress') or {}
+shot = []
+for y in [y for y in YEARS if y >= 2019]:
+    thru_y = (ipc.get('shotgunThru') or ipc.get('thruWeek')) if y == ipc.get('season') else 99
+    for w in sorted(int(k) for k in E[y]['weeks']):
+        if w > thru_y: continue
+        off = {}
+        if not (y == 2019 and w > 13):   # 2019 playoffs were two-week matchups: score each NFL week from lineups
+            for m in E[y]['schedule']:
+                if m['w'] == w and m.get('win') not in (None, 'UNDECIDED'):
+                    off[m['h']] = m['hs']
+                    if m.get('a'): off[m['a']] = m['as']
+        sc = sorted((off.get(int(t), round(sum((r[2] or 0) for r in rows if r[1] not in (20, 21)), 2)), owner(y, t)) for t, rows in E[y]['weeks'][str(w)].items())
+        if len(sc) < 12: continue
+        shot.append([y, w, 1 if w <= E[y]['settings']['regWeeks'] else 0, 0 if (y, w) in NOSHOT else 1, [[o, r2(v)] for v, o in sc[:3]]])
+
 # ---- draft detail: every pick, value vs slot when healthy ----
 picks = defaultdict(list)
 for p in sorted(PICKS, key=lambda p: p['ov']):
@@ -134,7 +153,7 @@ for (y, o), D in rp.items():
         src = max(by, key=by.get)
         L.append([NAME.get(pid), POS.get(pid) or '?', 'dwt'['draft waiver trade'.split().index(src)], r1(tot), rw[(y, o)][pid]])
     L.sort(key=lambda r: -r[3]); rdet[f'{y}|{o}'] = L
-OUT = dict(calls=calls, bestpos=bestpos, injlog=injlog, picks=picks, rdet=rdet, thru=[CUR, REG[CUR]], startsit=startsit, night=night, sources=sources, waiver=waiver, inj=inj, costly=costly,
+OUT = dict(shot=shot, calls=calls, bestpos=bestpos, injlog=injlog, picks=picks, rdet=rdet, thru=[CUR, REG[CUR]], startsit=startsit, night=night, sources=sources, waiver=waiver, inj=inj, costly=costly,
            dteam=dteam, dhealthy=HS, tend=tend, ek=list(ek), ed=list(ed), trades=trades, fr=fr, best=best)
 s = json.dumps(OUT, separators=(',', ':'), ensure_ascii=True)
 open(os.path.join(os.environ['FO_WORK'], 'fo_data.json'), 'w').write(s)
