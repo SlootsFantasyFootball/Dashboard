@@ -782,6 +782,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .wn-scrim.on{opacity:1}
 .wn-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:91;background:var(--ink);color:var(--chalk);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:-12px 0 40px rgba(0,0,0,.35)}
 .wn-panel.on{transform:none}
+.wn-panel[hidden],.wn-scrim[hidden]{display:none}
 .wn-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
 .wn-head h2{font:900 24px Archivo;margin:0}
 .wn-x{border:1px solid var(--line2);background:var(--panel);color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}
@@ -816,17 +817,20 @@ a.wn-it:hover{border-color:var(--gold-dim)}
   .top .nav,.top #theme-toggle,.top #wn-btn{display:none!important}
   .top .brand{display:flex!important}.top .brand-full{display:inline!important}.top .brand-min{display:none!important}
   .top .wrap{height:54px}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:48;background:var(--top-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;border:0;background:none;color:var(--muted);text-decoration:none;font:700 10.5px Inter,system-ui;letter-spacing:.01em;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .tabbar svg{width:22px;height:22px}
+  .tabbar svg{width:22px;height:22px;flex:0 0 auto}
+  .tabbar a,.tabbar button{justify-content:flex-start;padding-top:5px}
+  .tabbar span{line-height:1.15;text-align:center;min-height:24px}
+  .tabbar .tb2 span{font-size:10px;letter-spacing:-.01em}
   .tabbar .on{color:var(--gold-ink)}
   .tabbar .on svg{filter:drop-shadow(0 0 6px var(--glow))}
   .tabbar .on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
   .tabbar .wn-dot{top:6px;right:calc(50% - 16px);box-shadow:0 0 0 2px var(--ink)}
   .mo-scrim{display:block;position:fixed;inset:0;z-index:46;background:var(--overlay);opacity:0;transition:opacity .2s}
   .mo-scrim.on{opacity:1}
-  .mo-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:47;background:var(--panel);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:8px 14px calc(76px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -12px 40px var(--shadow)}
+  .mo-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:47;background:var(--panel);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:8px 14px calc(82px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -12px 40px var(--shadow)}
   .mo-sheet.on{transform:none}
   .mo-sheet[hidden],.mo-scrim[hidden]{display:none}
   .mo-grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:2px auto 10px}
@@ -842,7 +846,7 @@ a.wn-it:hover{border-color:var(--gold-dim)}
   .mo-sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
   :root[data-theme="light"] .mo-sw{background:var(--gold)}
   :root[data-theme="light"] .mo-sw i{transform:translateX(16px)}
-  body.trades-on #ll-frame{height:calc(100% - var(--hdrH,54px) - 64px - env(safe-area-inset-bottom))}
+  body.trades-on #ll-frame{height:calc(100% - var(--hdrH,54px) - 68px - env(safe-area-inset-bottom))}
 }
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.mo-sheet,.mo-scrim{transition:none}}
 /* ---------- HOME: alive ---------- */
@@ -1033,7 +1037,7 @@ a.card:hover{border-color:var(--gold-dim)}
     <svg class="t-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>
   </button>
 </div></header>
-<nav class="tabbar" id="tabbar" aria-label="Pages"><a href="#/home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a><a href="#/owners" data-tab="owners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 4.8a3 3 0 0 1 0 6"/><path d="M18 14.8c1.7.8 2.8 2.6 3 5.2"/></svg><span>Owners</span></a><a href="#/analytics" data-tab="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg><span>Analytics</span></a><a href="#/power" data-tab="power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h4V9H4zM10 18h4V5h-4zM16 18h4v-6h-4z"/></svg><span>Rankings</span></a><button type="button" data-tab="more" id="tab-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span><i class="wn-dot" hidden></i></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Pages"><a href="#/home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a><a href="#/owners" data-tab="owners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 4.8a3 3 0 0 1 0 6"/><path d="M18 14.8c1.7.8 2.8 2.6 3 5.2"/></svg><span>Owners</span></a><a href="#/analytics" data-tab="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg><span>Analytics</span></a><a href="#/power" data-tab="power" class="tb2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h4V9H4zM10 18h4V5h-4zM16 18h4v-6h-4z"/></svg><span>Power<br>Rankings</span></a><button type="button" data-tab="more" id="tab-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span><i class="wn-dot" hidden></i></button></nav>
 <div class="mo-scrim" id="mo-scrim" hidden></div>
 <div class="mo-sheet" id="mo-sheet" role="dialog" aria-modal="true" aria-label="More pages" hidden>
   <div class="mo-grab"></div>
