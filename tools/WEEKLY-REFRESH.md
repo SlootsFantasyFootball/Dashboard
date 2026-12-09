@@ -35,6 +35,7 @@ Push with `git -c push.negotiate=true push`.
 - Send the owner the summary, the screenshots and `index.html`. **Do not merge.** The owner says "push live" in the conversation; only then merge (`gh api -X PUT repos/.../pulls/N/merge -f merge_method=squash`) and confirm the "pages build and deployment" run succeeded.
 
 ## Not in this run
+- No "What's new" entry: the panel lists new features and notable changes only, not data refreshes or small fixes (owner's call, Dec 8).
 - The season wrap (playoff results, champion, payouts, ending `inProgress`) is done with the owner in a chat once the championship is final: when the run sees the final week is done, say so in the summary instead.
 - The Trade Analyzer (hidden after the trade deadline) is not refreshed.
 - Trades never need adding after the deadline (Dec 2, 2026).
