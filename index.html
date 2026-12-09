@@ -809,6 +809,42 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 @media(max-width:620px){.wn-btn{display:none!important}.hm-wn{font-size:12.5px}}
 .hm-wn .k i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){.wn-panel,.wn-scrim{transition:none}}
+
+/* ---------- PHONES: bottom tab bar + More sheet ---------- */
+.tabbar,.mo-sheet,.mo-scrim{display:none}
+@media(max-width:640px){
+  .top .nav,.top #theme-toggle,.top #wn-btn{display:none!important}
+  .top .brand{display:flex!important}.top .brand-full{display:inline!important}.top .brand-min{display:none!important}
+  .top .wrap{height:54px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:48;background:var(--top-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;border:0;background:none;color:var(--muted);text-decoration:none;font:700 10.5px Inter,system-ui;letter-spacing:.01em;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar .on{color:var(--gold-ink)}
+  .tabbar .on svg{filter:drop-shadow(0 0 6px var(--glow))}
+  .tabbar .on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+  .tabbar .wn-dot{top:6px;right:calc(50% - 16px);box-shadow:0 0 0 2px var(--ink)}
+  .mo-scrim{display:block;position:fixed;inset:0;z-index:46;background:var(--overlay);opacity:0;transition:opacity .2s}
+  .mo-scrim.on{opacity:1}
+  .mo-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:47;background:var(--panel);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:8px 14px calc(76px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -12px 40px var(--shadow)}
+  .mo-sheet.on{transform:none}
+  .mo-sheet[hidden],.mo-scrim[hidden]{display:none}
+  .mo-grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:2px auto 10px}
+  .mo-list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+  .mo-sub{margin-top:10px}
+  .mo-list a,.mo-list button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--chalk);text-decoration:none;font:600 15px Inter,system-ui;text-align:left;cursor:pointer;position:relative}
+  .mo-list>:first-child{border-top:0}
+  .mo-list svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+  .mo-list b{margin-left:auto;color:var(--muted2);font-weight:700}
+  .mo-list a.on{color:var(--gold-ink)}.mo-list a.on svg{color:var(--gold-ink)}
+  .mo-list .wn-dot{position:static;margin-left:2px}
+  .mo-sw{width:40px;height:24px;border-radius:999px;background:var(--line2);position:relative;transition:background .2s}
+  .mo-sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+  :root[data-theme="light"] .mo-sw{background:var(--gold)}
+  :root[data-theme="light"] .mo-sw i{transform:translateX(16px)}
+  body.trades-on #ll-frame{height:calc(100% - var(--hdrH,54px) - 64px - env(safe-area-inset-bottom))}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){.mo-sheet,.mo-scrim{transition:none}}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -997,6 +1033,16 @@ a.card:hover{border-color:var(--gold-dim)}
     <svg class="t-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>
   </button>
 </div></header>
+<nav class="tabbar" id="tabbar" aria-label="Pages"><a href="#/home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a><a href="#/owners" data-tab="owners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 4.8a3 3 0 0 1 0 6"/><path d="M18 14.8c1.7.8 2.8 2.6 3 5.2"/></svg><span>Owners</span></a><a href="#/analytics" data-tab="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg><span>Analytics</span></a><a href="#/history" data-tab="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg><span>Trades</span></a><button type="button" data-tab="more" id="tab-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span><i class="wn-dot" hidden></i></button></nav>
+<div class="mo-scrim" id="mo-scrim" hidden></div>
+<div class="mo-sheet" id="mo-sheet" role="dialog" aria-modal="true" aria-label="More pages" hidden>
+  <div class="mo-grab"></div>
+  <div class="mo-list"><a href="#/power" data-tab="power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h4V9H4zM10 18h4V5h-4zM16 18h4v-6h-4z"/></svg><span>Power Rankings</span><b>›</b></a><a href="#/playoffs" data-tab="playoffs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v4H3zM3 15h5v4H3z"/><path d="M8 7h3v10H8"/><path d="M11 12h4"/><path d="M15 10h6v4h-6z"/></svg><span>Playoffs</span><b>›</b></a><a href="#/draft" data-tab="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4v16M15 4v16"/></svg><span>Draft Board</span><b>›</b></a><a href="#/records" data-tab="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>Record Book</span><b>›</b></a></div>
+  <div class="mo-list mo-sub">
+    <button type="button" id="mo-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg><span>What’s new</span><i class="wn-dot" hidden></i><b>›</b></button>
+    <button type="button" id="mo-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><span>Light mode</span><b class="mo-sw"><i></i></b></button>
+  </div>
+</div>
 <div class="wn-scrim" id="wn-scrim" hidden></div>
 <aside class="wn-panel" id="wn-panel" role="dialog" aria-modal="true" aria-labelledby="wn-title" hidden>
   <div class="wn-head"><h2 id="wn-title">What’s new</h2><button class="wn-x" id="wn-x" type="button" aria-label="Close">&times;</button></div>
@@ -23193,7 +23239,7 @@ const WN_TY={new:'New',data:'Update',fix:'Improved',change:'Change'};
 let wnLast=null,wnPrevSeen='';
 function wnDate(d,long){const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,long?{month:'long',year:'numeric'}:{month:'short',day:'numeric'});}
 function wnUnread(){const s=wnSeen();if(!s)return WN.length;const i=WN.findIndex(it=>wnId(it)===s);return i<0?WN.length:i;}
-function wnSync(){const n=wnUnread();$('#wn-btn .wn-dot').hidden=!n;$('#wn-btn').setAttribute('aria-label',n?`What's new (${n} new)`:`What's new`);
+function wnSync(){const n=wnUnread();if(typeof tabSync==='function')setTimeout(tabSync);$('#wn-btn .wn-dot').hidden=!n;$('#wn-btn').setAttribute('aria-label',n?`What's new (${n} new)`:`What's new`);
   const h=$('#hm-wn');if(h&&WN[0]){const it=WN[0];h.hidden=false;h.innerHTML=`<span class="k">What’s new${wnUnread()?'<i title="New since your last visit"></i>':''}</span><span class="t">${wnDate(it.d)} · ${anEsc(it.h)}${WN[1]?` <span>· ${anEsc(WN[1].h)}</span>`:''}</span><span class="a">›</span>`;}}
 function wnRender(){
   const unread=new Set(WN.slice(0,(()=>{const i=WN.findIndex(it=>wnId(it)===wnPrevSeen);return wnPrevSeen&&i>=0?i:(wnPrevSeen?WN.length:0)})()).map(wnId));
@@ -23212,6 +23258,26 @@ $('#wn-btn').onclick=wnOpen;$('#wn-x').onclick=wnClose;$('#wn-scrim').onclick=wn
 document.addEventListener('keydown',e=>{if(e.key==='Escape')wnClose();});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hm-wn'))wnOpen();});
 wnSync();
+
+/* ---------- PHONES: bottom tab bar ---------- */
+function tabSync(){const h=location.hash||'#/home',p=(h.split('/')[1]||'home');
+  const map={home:'home','':'home',owners:'owners',owner:'owners',analytics:'analytics',history:'trades',trades:'trades',power:'power',playoffs:'playoffs',draft:'draft',records:'records'};
+  const k=map[p]||'owners',inMore=['power','playoffs','draft','records'].includes(k);
+  document.querySelectorAll('#tabbar [data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===k||(inMore&&a.dataset.tab==='more')));
+  document.querySelectorAll('#mo-sheet a[data-tab]').forEach(a=>a.classList.toggle('on',a.dataset.tab===k));
+  const n=typeof wnUnread==='function'?wnUnread():0;document.querySelectorAll('#tab-more .wn-dot,#mo-new .wn-dot').forEach(d=>d.hidden=!n);
+}
+function moOpen(){const s=$('#mo-sheet'),c=$('#mo-scrim');tabSync();s.hidden=c.hidden=false;requestAnimationFrame(()=>{s.classList.add('on');c.classList.add('on');});}
+function moClose(){const s=$('#mo-sheet'),c=$('#mo-scrim');if(s.hidden)return;s.classList.remove('on');c.classList.remove('on');setTimeout(()=>{s.hidden=c.hidden=true;},260);}
+$('#tab-more').onclick=()=>$('#mo-sheet').hidden?moOpen():moClose();
+$('#mo-scrim').onclick=moClose;
+document.querySelectorAll('#mo-sheet a').forEach(a=>a.addEventListener('click',moClose));
+document.querySelectorAll('#tabbar a').forEach(a=>a.addEventListener('click',moClose));
+$('#mo-new').onclick=()=>{moClose();setTimeout(wnOpen,180);};
+$('#mo-theme').onclick=()=>{$('#theme-toggle').click();tabSync();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')moClose();});
+window.addEventListener('hashchange',tabSync);
+tabSync();
 $('#theme-toggle').onclick=()=>{
   const next=document.documentElement.dataset.theme==='light'?'dark':'light';
   document.documentElement.dataset.theme=next;
