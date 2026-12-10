@@ -132,12 +132,6 @@ for y in [y for y in YEARS if y >= 2019]:
         shot.append([y, w, 1 if w <= E[y]['settings']['regWeeks'] else 0, 0 if (y, w) in NOSHOT else 1, [[o, r2(v)] for v, o in sc[:3]]])
 
 
-# ---- team names each season (ESPN) ----
-tnames = defaultdict(list)
-for y in YEARS:
-    for t in E[y]['teams']:
-        tnames[owner(y, t['id'])].append([y, t['name'].strip(), t.get('abbrev', '')])
-
 # ---- draft detail: every pick, value vs slot when healthy ----
 picks = defaultdict(list)
 for p in sorted(PICKS, key=lambda p: p['ov']):
@@ -160,7 +154,7 @@ for (y, o), D in rp.items():
         src = max(by, key=by.get)
         L.append([NAME.get(pid), POS.get(pid) or '?', 'dwt'['draft waiver trade'.split().index(src)], r1(tot), rw[(y, o)][pid]])
     L.sort(key=lambda r: -r[3]); rdet[f'{y}|{o}'] = L
-OUT = dict(tnames=tnames, shot=shot, calls=calls, bestpos=bestpos, injlog=injlog, picks=picks, rdet=rdet, thru=[CUR, REG[CUR]], startsit=startsit, night=night, sources=sources, waiver=waiver, inj=inj, costly=costly,
+OUT = dict(shot=shot, calls=calls, bestpos=bestpos, injlog=injlog, picks=picks, rdet=rdet, thru=[CUR, REG[CUR]], startsit=startsit, night=night, sources=sources, waiver=waiver, inj=inj, costly=costly,
            dteam=dteam, dhealthy=HS, tend=tend, ek=list(ek), ed=list(ed), trades=trades, fr=fr, best=best)
 s = json.dumps(OUT, separators=(',', ':'), ensure_ascii=True)
 open(os.path.join(os.environ['FO_WORK'], 'fo_data.json'), 'w').write(s)
