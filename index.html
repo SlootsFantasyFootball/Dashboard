@@ -1362,7 +1362,7 @@ a.card:hover{border-color:var(--gold-dim)}
 {
 "d": "2026-12-09",
 "t": "new",
-"h": "League lore",
+"h": "Analytics: History",
 "b": "A new Analytics section: every shotgun since 2019, streaks and droughts, and draft order against finish.",
 "href": "#/analytics/shotgun"
 },
@@ -22596,7 +22596,7 @@ let HM_DONE=false;
 const AN={gSel:null,slSel:null,tSel:null,fSel:null,bPos:'all',iSel:null,iCost:null,dSel:null,dYear:null,fp:null,rSel:null,wPos:'all',injMode:'per',draftMode:'team',tradeMode:'per',luckMode:'ap',sel:{},panel:'luck',season:'all',close:5,oddsN:6,era:'6',arcs:['Chris M','Harrison'],h2h:null,sort:{}};
 const AN_GROUPS=[['Scores & luck',[['luck','Luck'],['h2h','Head-to-head'],['consistency','Consistency'],['close','Close games'],['odds','Playoff odds'],['arcs','Career arcs']]],
   ['Front office',[['draft','Draft'],['roster','Roster building'],['injuries','Injuries'],['trades','Trades'],['startsit','Start/sit'],['franchise','Franchise players']]],
-  ['League lore',[['shotgun','Shotgun'],['streaks','Streaks & droughts'],['slots','Draft slots']]]];
+  ['History',[['shotgun','Shotgun'],['streaks','Streaks & droughts'],['slots','Draft slots']]]];
 const AN_PANELS=AN_GROUPS.flatMap(g=>g[1]);
 const FO=JSON.parse(document.getElementById('fo-data').textContent);
 const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -23043,7 +23043,6 @@ function anShotgun(){
   let bestSeason=null;Object.entries(BS).forEach(([o,d])=>Object.entries(d).forEach(([y,n])=>{if(!bestSeason||n>bestSeason.n||(n===bestSeason.n&&+y<bestSeason.y))bestSeason={o,y:+y,n}}));
   const st=loStreaks(),stTop=Object.entries(st).sort((a,b)=>b[1].n-a[1].n)[0];
   const lowest=sw.slice().sort((a,b)=>a.low[0][1]-b.low[0][1])[0];
-  const escapes=W.filter(r=>r.shot).map(r=>({...r,gap:r.low[1][1]-r.low[0][1]})).sort((a,b)=>a.gap-b.gap).slice(0,6);
   const lows=sw.slice().sort((a,b)=>a.low[0][1]-b.low[0][1]).slice(0,8),highs=sw.slice().sort((a,b)=>b.low[0][1]-a.low[0][1]).slice(0,8);
   const mx=Math.max(...rows.map(r=>r.n),1);
   const grid=`<div class="lo-sg"><div class="row h"><span></span><span></span>${all?`<span class="ys">${yrs.map(y=>`<i>${String(y).slice(2)}</i>`).join('')}</span>`:'<span></span>'}<span class="v">${all?'Total':'Shotguns'}</span><span class="v hide-sm">Avg score</span></div>`+
@@ -23052,7 +23051,7 @@ function anShotgun(){
   const log=!all?`<div class="an-card"><h3>${yr} shotgun log<span class="tag">lowest score each week · who escaped next</span></h3><div class="lo-log">${W.map(r=>`<div class="${r.shot?'':'ns'}"><span class="wk">${r.reg?'Wk':'PO'} ${r.w}</span><span class="g">${avatarHTML(r.low[0][0])}<b>${anEsc(r.low[0][0])}</b> ${r.low[0][1].toFixed(2)}${r.shot?'':' <small>no shotgun that week</small>'}</span><span class="e mut">${anEsc(r.low[1][0])} ${r.low[1][1].toFixed(2)} <small>(+${(r.low[1][1]-r.low[0][1]).toFixed(2)})</small></span></div>`).join('')}</div></div>`:'';
   return `<div class="an-head"><div><h2>Shotgun</h2><p>Every week since 2019, the lowest score in the league takes the shotgun, playoff weeks included.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
   <div class="an-tiles">${all?tile('Most shotguns',rows[0].o,rows[0].n,`average score ${rows[0].avg.toFixed(1)}`)+tile('Most in a season',bestSeason.o,bestSeason.n,`in ${bestSeason.y}`)+tile('Longest streak',stTop[0],stTop[1].n,`straight shotguns, through ${stTop[1].y} wk ${stTop[1].w}`)
-      :tile('Most this season',rows[0].n?rows[0].o:null,rows[0].n,`average score ${rows[0].avg.toFixed(1)}`)+tile('Lowest this season',lowest?lowest.low[0][0]:null,lowest?lowest.low[0][1].toFixed(2):'',lowest?loWk(lowest):'')+tile('Closest escape',escapes[0]?escapes[0].low[1][0]:null,escapes[0]?'+'+escapes[0].gap.toFixed(2):'',escapes[0]?`over ${anEsc(escapes[0].low[0][0])}, ${loWk(escapes[0])}`:'')}</div>
+      :tile('Most this season',rows[0].n?rows[0].o:null,rows[0].n,`average score ${rows[0].avg.toFixed(1)}`)+tile('Lowest this season',lowest?lowest.low[0][0]:null,lowest?lowest.low[0][1].toFixed(2):'',lowest?loWk(lowest):'')+tile('Highest this season',highs[0]?highs[0].low[0][0]:null,highs[0]?highs[0].low[0][1].toFixed(2):'',highs[0]?`still the week’s low, ${loWk(highs[0])}`:'')}</div>
   <div class="an-card"><h3>${all?'Shotgun count':'Shotguns'}<span class="tag">${all?'2019–2026 · by season':yr} · tap an owner for their log</span></h3>${grid}
     <div class="an-note">Counts follow the league’s official tally. ${all?`Lowest shotgun ever: <b style="color:var(--chalk)">${anEsc(lowest.low[0][0])}</b> ${lowest.low[0][1].toFixed(2)} (${lowest.y} ${loWk(lowest)}).`:''}</div></div>
   <div class="an-card fo-det" id="lo-gdet"><h3>${AN.gSel?`${anEsc(AN.gSel)}’s shotguns`:'Shotgun log'}<span class="tag">${anSeasonLbl(AN.season)}</span></h3>${loShotDet(AN.gSel,W)}</div>
@@ -23077,12 +23076,11 @@ function loDrought(){
     <div class="an-note">Weeks = shotgun weeks since their last one (playoff weeks count, off-seasons don’t). Days = calendar days since the Tuesday after that week. Longest gap = their longest run of weeks without one; "now" means the current drought is their longest.</div></div>`;
 }
 function loShotDet(o,W){
-  if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see every shotgun they took and every close call.</div>';
+  if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see every shotgun they took.</div>';
   const mine=W.filter(r=>r.shot&&r.low[0][0]===o).sort((a,b)=>b.y-a.y||b.w-a.w);
-  const close=W.filter(r=>r.shot&&r.low[1][0]===o).sort((a,b)=>(a.low[1][1]-a.low[0][1])-(b.low[1][1]-b.low[0][1])).slice(0,5);
   return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span>${anShare()}<a class="hm-more" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a></div>
     <div class="fo-fpl" style="margin:10px 0 4px">${mine.map(r=>`<span><i style="background:var(--loss)"></i>’${String(r.y).slice(2)} ${r.reg?'wk':'PO'} ${r.w} <b>${r.low[0][1].toFixed(2)}</b></span>`).join('')||'<span>No shotguns in this range</span>'}</div>
-    ${close.length?`<div class="mut" style="font-size:12px;margin-top:10px">Closest escapes</div><div class="fo-fpl" style="margin-top:6px">${close.map(r=>`<span><i style="background:var(--win)"></i>’${String(r.y).slice(2)} ${r.reg?'wk':'PO'} ${r.w} <b>+${(r.low[1][1]-r.low[0][1]).toFixed(2)}</b> over ${anEsc(r.low[0][0])}</span>`).join('')}</div>`:''}</div>`;
+</div>`;
 }
 
 /* ---- streaks & droughts ---- */
