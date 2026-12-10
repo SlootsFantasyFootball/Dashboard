@@ -910,6 +910,43 @@ a.wn-it:hover{border-color:var(--gold-dim)}
   .lo-drt .row{grid-template-columns:minmax(0,1fr) 70px 56px 70px}.lo-stk .hide-sm{display:none}
   .lo-stk small{font-size:10px}
   }
+
+.lo-cum{display:grid;grid-template-columns:1fr 128px;gap:6px;padding:12px 14px 4px 6px;position:relative}
+.lo-cum .plot{position:relative}
+.lo-cum svg{width:100%;height:auto;aspect-ratio:1000/400;display:block;overflow:visible;touch-action:pan-y}
+.lo-cum.nar svg{aspect-ratio:520/600}
+.lo-cum .band{fill:transparent}.lo-cum .band.alt{fill:color-mix(in srgb,var(--chalk) 3%,transparent)}
+.lo-cum .gl{stroke:var(--line);stroke-width:1}
+.lo-cum .ax{fill:var(--muted);font:700 11px Inter,system-ui}
+.lo-cum .area{pointer-events:none}
+.lo-cum .ln{cursor:pointer}
+.lo-cum .hit{fill:none;stroke:transparent;stroke-width:14}
+.lo-cum .ln-p{fill:none;stroke:var(--muted2);stroke-width:1.5;stroke-linejoin:round;opacity:.45;transition:opacity .15s,stroke-width .15s}
+.lo-cum .ln.hl .ln-p{stroke:var(--c);stroke-width:2.6;opacity:1}
+.lo-cum .ln.sel .ln-p{stroke-width:3.4;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c,var(--chalk)) 55%,transparent))}
+.lo-cum .dot{fill:var(--c);stroke:var(--panel);stroke-width:1.5;cursor:pointer}
+.lo-cum .ln:not(.hl):hover .ln-p{stroke:var(--chalk);opacity:.9;stroke-width:2.2}
+.lo-cum .call line{stroke:var(--loss);stroke-width:1}.lo-cum .call circle{fill:none;stroke:var(--loss);stroke-width:2}
+.lo-cum .call text{fill:var(--loss);font:800 11px Inter,system-ui}
+.lo-cum .brk{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 3}
+.lo-cum .brk-t{fill:var(--muted);font:700 10.5px Inter,system-ui}
+.lo-cum .scrub{stroke:var(--chalk);stroke-width:1;stroke-dasharray:3 3;opacity:0;pointer-events:none}.lo-cum .scrub.on{opacity:.6}
+.lo-cum .bubble{position:absolute;top:6px;min-width:150px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;pointer-events:none;box-shadow:0 8px 24px var(--shadow);z-index:2}
+.lo-cum .bubble .wk{font:800 10.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lo-cum .bubble .who{display:flex;align-items:center;gap:6px;margin:4px 0 6px}.lo-cum .bubble .who .av{width:18px;height:18px}.lo-cum .bubble .who .av.fallback{font-size:9px}.lo-cum .bubble .who b{font-family:Archivo;color:var(--loss)}
+.lo-cum .bubble .st{display:flex;flex-direction:column;gap:1px;color:var(--muted)}.lo-cum .bubble .st b{color:var(--chalk);font-family:Archivo}
+.lo-cum .labels{position:relative}
+.lo-cum .lb{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;gap:6px;border:0;background:none;padding:1px 4px 1px 0;color:var(--muted);font:700 12px Inter,system-ui;cursor:pointer;white-space:nowrap}
+.lo-cum .lb .av{width:18px;height:18px;flex:0 0 auto;opacity:.7}.lo-cum .lb .av.fallback{font-size:9px}
+.lo-cum .lb i{font-style:normal;font-family:Archivo;font-weight:900;color:var(--muted)}
+.lo-cum .lb.hl{color:var(--c)}.lo-cum .lb.hl i{color:var(--c)}.lo-cum .lb.hl .av{opacity:1;box-shadow:0 0 0 2px var(--c)}
+.lo-cum .lb.sel b{text-decoration:underline;text-underline-offset:3px}
+.lo-cum .lb:hover{color:var(--chalk)}
+.lo-cum.draw .ln-p{stroke-dasharray:1;stroke-dashoffset:1}.lo-cum.draw .dot,.lo-cum.draw .area,.lo-cum.draw .call,.lo-cum.draw .brk,.lo-cum.draw .brk-t{opacity:0}
+.lo-cum.go .ln-p{transition:stroke-dashoffset 1.6s cubic-bezier(.3,.7,.3,1);stroke-dashoffset:0}
+.lo-cum.go .dot,.lo-cum.go .area,.lo-cum.go .call,.lo-cum.go .brk,.lo-cum.go .brk-t{opacity:1;transition:opacity .5s ease 1.2s}
+@media(max-width:620px){.lo-cum{grid-template-columns:1fr 100px;padding:10px 8px 4px 2px}.lo-cum .ax{font-size:17px}.lo-cum .lb{font-size:11px;gap:4px}.lo-cum .lb .av{width:16px;height:16px}
+  .lo-cum .call text,.lo-cum .brk-t{font-size:15px}.lo-cum .ln-p{stroke-width:2}.lo-cum .ln.hl .ln-p{stroke-width:3.6}}
 /* ---------- ANALYTICS: league lore ---------- */
 .lo-sg .row{display:grid;grid-template-columns:24px minmax(110px,170px) 1fr 54px 76px;gap:10px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line)}
 .lo-sg .row:last-child{border-bottom:0}.lo-sg .row.h{background:var(--panel2);font:800 10px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -23052,7 +23089,7 @@ function anShotgun(){
   return `<div class="an-head"><div><h2>Shotgun</h2><p>Every week since 2019, the lowest score in the league takes the shotgun, playoff weeks included.</p></div><div class="an-ctl">${anSeasonSel()}</div></div>
   <div class="an-tiles">${all?tile('Most shotguns',rows[0].o,rows[0].n,`average score ${rows[0].avg.toFixed(1)}`)+tile('Most in a season',bestSeason.o,bestSeason.n,`in ${bestSeason.y}`)+tile('Longest streak',stTop[0],stTop[1].n,`straight shotguns, through ${stTop[1].y} wk ${stTop[1].w}`)
       :tile('Most this season',rows[0].n?rows[0].o:null,rows[0].n,`average score ${rows[0].avg.toFixed(1)}`)+tile('Lowest this season',lowest?lowest.low[0][0]:null,lowest?lowest.low[0][1].toFixed(2):'',lowest?loWk(lowest):'')+tile('Highest this season',highs[0]?highs[0].low[0][0]:null,highs[0]?highs[0].low[0][1].toFixed(2):'',highs[0]?`still the week’s low, ${loWk(highs[0])}`:'')}</div>
-  <div class="an-card"><h3>${all?'Shotgun count':'Shotguns'}<span class="tag">${all?'2019–2026 · by season':yr} · tap an owner for their log</span></h3>${grid}
+  <div class="an-card"><h3>${all?'The shotgun race':'Shotguns'}<span class="tag">${all?'every shotgun since 2019 · drag across to scrub, tap a name to follow':yr+' · tap an owner for their log'}</span></h3>${all?loCum(rows):grid}
     <div class="an-note">Counts follow the league’s official tally. ${all?`Lowest shotgun ever: <b style="color:var(--chalk)">${anEsc(lowest.low[0][0])}</b> ${lowest.low[0][1].toFixed(2)} (${lowest.y} ${loWk(lowest)}).`:''}</div></div>
   <div class="an-card fo-det" id="lo-gdet"><h3>${AN.gSel?`${anEsc(AN.gSel)}’s shotguns`:'Shotgun log'}<span class="tag">${anSeasonLbl(AN.season)}</span></h3>${loShotDet(AN.gSel,W)}</div>
   ${log}
@@ -23074,6 +23111,52 @@ function loDrought(){
   return `<div class="an-card"><h3>Time since last shotgun<span class="tag">longest current drought first</span></h3><div class="lo-dr"><div class="row h"><span>Owner</span><span>Last shotgun</span><span></span><span class="v">Weeks</span><span class="v">Days</span><span class="v hide-sm">Longest gap</span></div>
     ${rows.map(r=>`<div class="row fo-tap${AN.gSel===r.o?' sel':''}" data-act="gsel" data-o="${anEsc(r.o)}"><span class="who">${avatarHTML(r.o)}<b>${anEsc(r.o)}</b></span><span class="mut">${r.last.y} ${loWk(r.last)} · ${r.last.low[0][1].toFixed(2)}</span><span class="bar"><b style="width:${r.since/mx*100}%"></b></span><span class="v">${r.since}</span><span class="v">${r.days.toLocaleString()}</span><span class="v mut hide-sm">${r.gap}${r.gapEnd?'':' <small>now</small>'}</span></div>`).join('')}</div>
     <div class="an-note">Weeks = shotgun weeks since their last one (playoff weeks count, off-seasons don’t). Days = calendar days since the Tuesday after that week. Longest gap = their longest run of weeks without one; "now" means the current drought is their longest.</div></div>`;
+}
+
+const LO_PAL=['#E8B04A','#E5645B','#6AA0E0'];
+function loCum(rows){
+  const S=LO_SHOT.filter(r=>r.shot),n=S.length,nar=innerWidth<620,W=nar?520:1000,H=nar?600:400,L=30,R=nar?20:16,T=22,B=nar?40:34,pw=W-L-R,ph=H-T-B;
+  const tot={},pts={};rows.forEach(r=>{tot[r.o]=0;pts[r.o]=[];});
+  S.forEach((r,i)=>{const o=r.low[0][0];if(tot[o]==null)return;tot[o]++;pts[o].push({i:i+1,v:tot[o],r});});
+  const ymax=Math.ceil((Math.max(...Object.values(tot))+1)/5)*5,xs=i=>L+i/n*pw,ys=v=>T+ph-v/ymax*ph;
+  const path=o=>{let d=`M${xs(0)},${ys(0)}`;pts[o].forEach(p=>{d+=`H${xs(p.i-1).toFixed(1)}V${ys(p.v).toFixed(1)}`;});return d+`H${xs(n).toFixed(1)}`;};
+  const rank=rows.map(r=>r.o).sort((a,b)=>tot[b]-tot[a]||(DB.shotgun[a]?DB.shotgun[a].avg:0)-(DB.shotgun[b]?DB.shotgun[b].avg:0));
+  const sel=AN.gSel,col={};rank.slice(0,3).forEach((o,i)=>col[o]=LO_PAL[i]);if(sel&&!col[sel])col[sel]='var(--chalk)';
+  const bounds=[];S.forEach((r,i)=>{if(!i||S[i-1].y!==r.y)bounds.push([i,r.y]);});
+  // end labels (HTML overlay, nudged apart)
+  const gap=nar?27:19;const order=rank.map(o=>({o,y:ys(tot[o])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<order.length;i++)if(order[i].y-order[i-1].y<gap)order[i].y=order[i-1].y+gap;
+  const over=order[order.length-1].y-(T+ph);if(over>0)order.forEach(z=>z.y-=over);
+  const grid=Array.from({length:ymax/5+1},(_,k)=>k*5).map(v=>`<line x1="${L}" x2="${L+pw}" y1="${ys(v)}" y2="${ys(v)}" class="gl"/><text x="${L-8}" y="${ys(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('');
+  const yrs=bounds.map(([i,y],k)=>{const nx=k+1<bounds.length?bounds[k+1][0]:n;return `<rect x="${xs(i)}" y="${T}" width="${xs(nx)-xs(i)}" height="${ph}" class="band${k%2?' alt':''}"/><text x="${(xs(i)+xs(nx))/2}" y="${H-12}" class="ax" text-anchor="middle">${nar?'’'+String(y).slice(2):y}</text>`}).join('');
+  const lead=rank[0],areaD=path(lead)+`V${ys(0)}H${xs(0)}Z`;
+  const drawOrder=rows.map(r=>r.o).sort((a,b)=>(col[a]?1:0)-(col[b]?1:0)||(a===sel?1:0)-(b===sel?1:0));
+  const lines=drawOrder.map(o=>{const c=col[o];return `<g class="ln${c?' hl':''}${sel===o?' sel':''}" data-act="gsel" data-o="${anEsc(o)}" style="${c?`--c:${c}`:''}"><path d="${path(o)}" class="hit"/><path d="${path(o)}" class="ln-p" pathLength="1"/>${c?pts[o].map(p=>`<circle cx="${xs(p.i-1)}" cy="${ys(p.v)}" r="${nar?4.2:3.2}" class="dot" data-tip="<b>${anEsc(o)}</b> · shotgun #${p.v}<br>${p.r.y} ${loWk(p.r)} · ${p.r.low[0][1].toFixed(2)}"/>`).join(''):''}</g>`}).join('');
+  const low=S.slice().sort((a,b)=>a.low[0][1]-b.low[0][1])[0],li=S.indexOf(low)+1,lo=low.low[0][0],lv=pts[lo]&&pts[lo].find(p=>p.i===li);
+  let best=null;Object.entries(DB.shotgunBySeason).forEach(([o,d])=>Object.entries(d).forEach(([y,k])=>{if(!best||k>best.k)best={o,y:+y,k}}));
+  const bp=best&&pts[best.o]?pts[best.o].filter(p=>p.r.y===best.y):[];
+  const call=(cx,cy,txt,dx,dy,cls)=>`<g class="call ${cls||''}"><line x1="${cx}" y1="${cy}" x2="${cx+dx}" y2="${cy+dy}"/><circle cx="${cx}" cy="${cy}" r="4.5"/><text x="${cx+dx+(dx<0?-4:4)}" y="${cy+dy+4}" text-anchor="${dx<0?'end':'start'}">${txt}</text></g>`;
+  const calls=(lv?call(xs(li-1),ys(lv.v),`Lowest ever: ${anEsc(lo)} ${low.low[0][1].toFixed(2)}`,nar?26:36,nar?64:-34,'red'):'')+
+    (bp.length>1&&!nar?`<path d="M${xs(bp[0].i-1)},${ys(bp[bp.length-1].v)-10}H${xs(bp[bp.length-1].i-1)}" class="brk"/><text x="${(xs(bp[0].i-1)+xs(bp[bp.length-1].i-1))/2}" y="${ys(bp[bp.length-1].v)-16}" text-anchor="middle" class="brk-t">${anEsc(best.o)}: ${best.k} in ${best.y}</text>`:'');
+  const labels=order.map(z=>{const c=col[z.o];return `<button class="lb${c?' hl':''}${sel===z.o?' sel':''}" data-act="gsel" data-o="${anEsc(z.o)}" style="top:${(z.y/H*100).toFixed(2)}%;${c?`--c:${c}`:''}">${avatarHTML(z.o)}<b>${anEsc(z.o)}</b><i>${tot[z.o]}</i></button>`}).join('');
+  return `<div class="lo-cum${nar?' nar':''}" data-n="${n}"><div class="plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cumulative shotguns by owner since 2019">
+      <defs><linearGradient id="lo-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[lead]}" stop-opacity=".28"/><stop offset="1" stop-color="${col[lead]}" stop-opacity="0"/></linearGradient></defs>
+      ${yrs}${grid}<path d="${areaD}" class="area" fill="url(#lo-ar)"/>${lines}${calls}<line class="scrub" x1="0" x2="0" y1="${T}" y2="${T+ph}"/></svg>
+      <div class="bubble" hidden></div></div><div class="labels">${labels}</div></div>
+    <div class="an-note">Gold, red and blue are the top three; drag or hover across the chart to see the standings at any week, and tap a name to follow someone.</div>`;
+}
+function loCumBind(){
+  const box=document.querySelector('.lo-cum');if(!box)return;const svg=box.querySelector('svg'),bub=box.querySelector('.bubble'),sc=box.querySelector('.scrub');
+  const S=LO_SHOT.filter(r=>r.shot),n=S.length,vb=svg.viewBox.baseVal,nar=box.classList.contains('nar'),L=30,R=nar?20:16,pw=vb.width-L-R;
+  const move=e=>{const p=e.touches?e.touches[0]:e,rc=svg.getBoundingClientRect();const fx=(p.clientX-rc.left)/rc.width*vb.width;let i=Math.round((fx-L)/pw*n);i=Math.max(1,Math.min(n,i));
+    const X=L+(i-0.5)/n*pw;sc.setAttribute('x1',X);sc.setAttribute('x2',X);sc.classList.add('on');
+    const r=S[i-1],tot={};S.slice(0,i).forEach(s=>{const o=s.low[0][0];tot[o]=(tot[o]||0)+1;});const top=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    bub.innerHTML=`<div class="wk">${r.y} ${loWk(r)}</div><div class="who">${avatarHTML(r.low[0][0])}<b>${anEsc(r.low[0][0])}</b> ${r.low[0][1].toFixed(2)}</div><div class="st">${top.map(([o,k],j)=>`<span>${j+1}. ${anEsc(o)} <b>${k}</b></span>`).join('')}</div>`;
+    bub.hidden=false;const bx=(X/vb.width)*rc.width;bub.style.left=Math.max(4,Math.min(rc.width-bub.offsetWidth-4,bx+(bx>rc.width/2?-bub.offsetWidth-12:12)))+'px';};
+  const out=()=>{sc.classList.remove('on');bub.hidden=true;};
+  svg.addEventListener('mousemove',move);svg.addEventListener('mouseleave',out);
+  svg.addEventListener('touchstart',move,{passive:true});svg.addEventListener('touchmove',move,{passive:true});svg.addEventListener('touchend',()=>setTimeout(out,1600));
+  if(!window.loDrawn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.loDrawn=1;box.classList.add('draw');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('go')));}
 }
 function loShotDet(o,W){
   if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see every shotgun they took.</div>';
@@ -23183,6 +23266,7 @@ function anRender(){
   document.querySelectorAll('.an-mx td[data-a]').forEach(td=>td.onclick=()=>{const same=AN.h2h&&AN.h2h[0]===td.dataset.a&&AN.h2h[1]===td.dataset.b;AN.h2h=same?null:[td.dataset.a,td.dataset.b];const y0=scrollY;anRender();if(same){scrollTo(0,y0);return;}const d=$('#an-h2h-det');if(d&&innerWidth<820)d.scrollIntoView({behavior:'smooth',block:'start'});});
   document.querySelectorAll('.an-tbl[data-id="close"] tbody tr[data-o]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{const same=AN.sel.close===tr.dataset.o;AN.sel.close=same?null:tr.dataset.o;const y0=scrollY;anRender();if(same){scrollTo(0,y0);return;}const d=$('#an-close-det');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});};});
   document.querySelectorAll('.an-chip[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=AN.arcs.indexOf(o);if(i>=0)AN.arcs.splice(i,1);else{AN.arcs.push(o);if(AN.arcs.length>3)AN.arcs.shift();}anRender();});
+  if(typeof loCumBind==='function')loCumBind();
   document.querySelectorAll('#an-panel [data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>anTipShow(e,el.dataset.tip));el.addEventListener('mouseleave',anTipHide);el.addEventListener('click',e=>{anTipShow(e,el.dataset.tip);clearTimeout(anTipHide.t);anTipHide.t=setTimeout(anTipHide,2200);});});
 }
 let AN_SM=innerWidth<620;addEventListener('resize',()=>{const s=innerWidth<620;if(s!==AN_SM){AN_SM=s;if($('#v-analytics').classList.contains('on'))anRender();}});
