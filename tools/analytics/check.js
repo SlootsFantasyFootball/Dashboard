@@ -12,7 +12,7 @@ const CHECK=()=>{const out=[];const P=document.querySelector('#an-panel');const 
   if(document.documentElement.scrollWidth>innerWidth+1)out.push('page scrolls sideways by '+(document.documentElement.scrollWidth-innerWidth)+'px');
   // overflow: elements sticking out of their card (ignoring scroll wrappers)
   document.querySelectorAll('#an-panel .an-card, #an-panel .an-head, #an-panel .an-tiles').forEach(c=>{const cr=c.getBoundingClientRect();
-    c.querySelectorAll('*').forEach(e=>{if(e.closest('.an-mx-wrap,.fo-fp-wrap,[style*="overflow-x"],.an-odds-wrap'))return;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||s.position==='absolute'||s.position==='fixed')return;
+    c.querySelectorAll('*').forEach(e=>{if(e.closest('.an-mx-wrap,.fo-fp-wrap,.lo-dg-wrap,[style*="overflow-x"],.an-odds-wrap'))return;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||s.position==='absolute'||s.position==='fixed')return;
       const r=e.getBoundingClientRect();if(!r.width)return;if(r.right>cr.right+1.5||r.left<cr.left-1.5)out.push('overflow '+(e.className||e.tagName)+' "'+(e.innerText||'').slice(0,30).replace(/\s+/g,' ')+'" by '+Math.round(Math.max(r.right-cr.right,cr.left-r.left))+'px');});});
   // clipped text (ellipsis/overflow hidden truncation)
   document.querySelectorAll('#an-panel *').forEach(e=>{const s=getComputedStyle(e);if(s.display==='none')return;if((s.textOverflow==='ellipsis'||s.overflow==='hidden')&&e.scrollWidth>e.clientWidth+1&&e.children.length===0&&e.innerText.trim())out.push('truncated "'+e.innerText.slice(0,40)+'"');});
