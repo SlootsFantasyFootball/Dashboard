@@ -855,6 +855,35 @@ a.wn-it:hover{border-color:var(--gold-dim)}
   body.trades-on #ll-frame{height:calc(100% - var(--hdrH,54px) - 68px - env(safe-area-inset-bottom))}
 }
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.mo-sheet,.mo-scrim{transition:none}}
+
+/* ---------- owner quick look ---------- */
+.pk-scrim{position:fixed;inset:0;z-index:80;background:transparent}
+.pk-card{position:fixed;z-index:81;width:340px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px 16px 14px;box-shadow:0 18px 50px var(--shadow);opacity:0;transform:translateY(6px) scale(.98);transition:opacity .16s,transform .16s}
+.pk-card.on{opacity:1;transform:none}
+.pk-card[hidden],.pk-scrim[hidden]{display:none}
+.pk-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px}
+.pk-x:hover{color:var(--chalk);background:var(--panel2)}
+.pk-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-right:24px}
+.pk-hd .av{width:44px;height:44px}.pk-hd .av.fallback{font-size:18px}
+.pk-hd h3{margin:0;font:900 20px Archivo}.pk-hd .mut{font-size:12.5px}
+.pk-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.pk-row .k{width:56px;flex:0 0 auto;font:800 10.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pk-row b{font-family:Archivo}.pk-row>span{white-space:nowrap}.pk-row .mut{margin-left:auto;font-size:12px}
+.pk-row .pos{color:var(--win);font-weight:800}.pk-row .neg{color:var(--loss);font-weight:800}
+.pk-l5{display:flex;gap:4px}.pk-l5 i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:800 10px Inter;font-style:normal;color:#fff}
+.pk-l5 i.w{background:var(--win)}.pk-l5 i.l{background:var(--loss)}
+.pk-go{display:flex;gap:8px;margin-top:12px}
+.pk-btn{flex:1 1 0;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:700 13px Inter,system-ui;color:var(--chalk)}
+.pk-btn.pri{background:var(--gold);border-color:var(--gold);color:#111}
+.pk-btn:hover{filter:brightness(1.06)}
+#hm-table tr[data-o]{cursor:pointer}
+@media(max-width:640px){
+  .pk-scrim{background:var(--overlay);opacity:0;transition:opacity .2s}.pk-scrim.on{opacity:1}
+  .pk-card{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease}
+  .pk-card.on{transform:none}
+  .pk-btn{padding:12px 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.pk-card,.pk-scrim{transition:none}}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -1053,6 +1082,7 @@ a.card:hover{border-color:var(--gold-dim)}
     <div class="mo-theme" id="mo-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><span>Theme</span><span class="seg" id="mo-theme-seg" role="group" aria-label="Theme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
   </div>
 </div>
+<div class="pk-scrim" id="pk-scrim" hidden></div><div class="pk-card" id="pk-card" role="dialog" aria-modal="true" aria-labelledby="pk-name" hidden></div>
 <div class="wn-scrim" id="wn-scrim" hidden></div>
 <aside class="wn-panel" id="wn-panel" role="dialog" aria-modal="true" aria-labelledby="wn-title" hidden>
   <div class="wn-head"><h2 id="wn-title">What’s new</h2><button class="wn-x" id="wn-x" type="button" aria-label="Close">&times;</button></div>
@@ -22999,7 +23029,7 @@ function renderHome(){
       <td class="hm-spk-td">${hmSpark(t.gm,spkLo,spkHi)}${hmSpark(t.gm,spkLo,spkHi,74,26,'spk-m')}</td></tr>`).join('')+
     `</tbody></table></div>`;
   requestAnimationFrame(hmCutLine);
-  $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>tr.onclick=()=>go(hmOwn(tr.dataset.o)+'/'+cur));
+  $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>{tr.tabIndex=0;tr.onclick=()=>peekOpen(tr.dataset.o,tr);tr.onkeydown=e=>{if(e.key==='Enter')peekOpen(tr.dataset.o,tr);};});
   // last week recap
   const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
   $('#hm-recap-h').innerHTML=`Week ${thru} recap`;
@@ -23090,7 +23120,8 @@ function renderHome(){
     return `<a href="#/playoffs/${y}" class="${k===0?'latest':''}"><span class="yr">${y}</span>${avatarHTML(d.champion)}<span class="nm">${hmEsc(d.champion)}</span><span class="ru">over ${hmEsc(d.runnerUp)}</span></a>`}).join('');
   // owners (rendered below)
   $('#hm-owners').innerHTML=DB.leaderboard.map((o,k)=>{const a=DB.alltime[o];
-    return `<a href="${hmOwn(o)}">${avatarHTML(o)}<span><div class="nm">${hmEsc(o)}</div><div class="sub">#${k+1} · ${a.wins}–${a.losses}${a.champs?' · '+'🏆'.repeat(a.champs):''}</div></span></a>`}).join('');
+    return `<a href="${hmOwn(o)}" data-peek="${hmEsc(o)}">${avatarHTML(o)}<span><div class="nm">${hmEsc(o)}</div><div class="sub">#${k+1} · ${a.wins}–${a.losses}${a.champs?' · '+'🏆'.repeat(a.champs):''}</div></span></a>`}).join('');
+  $('#hm-owners').querySelectorAll('a[data-peek]').forEach(a=>a.onclick=e=>{e.preventDefault();peekOpen(a.dataset.peek,a);});
   // league wire
   const HL=hmHeadlines(cur,thru,rows,IP);
   if(HL.length){
@@ -23193,6 +23224,7 @@ function homePR(){
 }
 /* Trade Analyzer tab: hidden after the trade deadline. To bring it back, remove `hidden` from #nav-trades in the header. The page still works at #/trades. */
 function route(){
+  peekClose(true);
   const h=location.hash.replace(/^#\/?/,'');
   const parts=h.split('/').filter(Boolean).map(decodeURIComponent);
   const v=parts[0];
@@ -23220,10 +23252,13 @@ function route(){
   if(isRec){setView('v-records');window.scrollTo(0,0);closeSeason();renderRecords();return;}
   if(isTrades){setView('v-trades');window.scrollTo(0,0);closeSeason();loadTrades();return;}
   // owners
+  const wasOwners=$('#v-owners').classList.contains('on');
   setView('v-owners');
   let owner=parts[1]&&DB.alltime[parts[1]]?parts[1]:(sel.value||DEFAULT_OWNER);
   if(!DB.alltime[owner])owner=DB.owners[0];
-  if($('#h-name').textContent!==owner)renderOwner(owner);
+  const newOwner=$('#h-name').textContent!==owner;
+  if(newOwner)renderOwner(owner);
+  if(!wasOwners||newOwner)window.scrollTo({top:0,left:0,behavior:'instant'});
   const seg2=parts[2];
   if(seg2==='vs'&&parts[3]){
     if((DB.ownerGames[owner]||[]).some(g=>g.opp===parts[3])){openH2H(owner,parts[3]);}
@@ -23237,6 +23272,7 @@ function route(){
 sel.onchange=()=>go('#/owners/'+encodeURIComponent(sel.value));
 selM.onchange=()=>go('#/owners/'+encodeURIComponent(selM.value));
 $('#brand').onclick=()=>go('#/home');
+try{history.scrollRestoration='manual';}catch(e){}
 window.addEventListener('hashchange',route);
 
 /* theme toggle */
@@ -23264,6 +23300,41 @@ function wnOpen(){wnPrevSeen=wnSeen();wnLast=document.activeElement;wnRender();c
   document.documentElement.style.overflow='hidden';$('#wn-x').focus();try{localStorage.setItem(WN_KEY,wnId(WN[0]))}catch(e){}wnSync();}
 function wnClose(){const p=$('#wn-panel'),s=$('#wn-scrim');if(p.hidden)return;p.classList.remove('on');s.classList.remove('on');document.documentElement.style.overflow='';
   setTimeout(()=>{p.hidden=s.hidden=true;},260);if(wnLast&&wnLast.focus)wnLast.focus();}
+
+/* ---------- owner quick look (Home) ---------- */
+let pkLast=null;
+function peekOpen(o,anchor){
+  const a=DB.alltime[o];if(!a)return;pkLast=anchor||null;
+  const ip=DB.inProgress||{},cur=ip.season,srow=(DB.seasons[o]||[]).find(s=>s.season===cur);
+  const G=(DB.ownerGames[o]||[]).filter(g=>g.s===cur).sort((p,q)=>p.w-q.w);
+  let st='';if(G.length){const r=G[G.length-1].res;let n=0;for(let i=G.length-1;i>=0&&G[i].res===r;i--)n++;st=r+n;}
+  const rk=DB.leaderboard.indexOf(o)+1,sg=DB.shotgun[o];
+  const last5=G.slice(-5).map(g=>`<i class="${g.res==='W'?'w':'l'}" title="Week ${g.w}: ${g.res} ${g.pf.toFixed(2)}–${g.pa.toFixed(2)} vs ${hmEsc(g.opp)}">${g.res}</i>`).join('');
+  const c=$('#pk-card');
+  c.innerHTML=`<button class="pk-x" type="button" aria-label="Close">&times;</button>
+    <div class="pk-hd">${avatarHTML(o)}<div><h3 id="pk-name">${hmEsc(o)}</h3><div class="mut">#${rk} all-time · ${a.wins}–${a.losses}${a.champs?` · ${'🏆'.repeat(a.champs)}`:''}</div></div></div>
+    ${srow?`<div class="pk-row"><span class="k">${cur}</span><span><b>${srow.wins}–${srow.losses}</b>${st?` · <span class="${st[0]==='W'?'pos':'neg'}">${st}</span>`:''}</span><span class="mut">${srow.pfg.toFixed(1)} PF/G</span></div>`:''}
+    ${last5?`<div class="pk-row"><span class="k">Last 5</span><span class="pk-l5">${last5}</span></div>`:''}
+    <div class="pk-row"><span class="k">All-time</span><span>${a.pfg.toFixed(1)} PF/G</span><span class="mut">${a.playoffs||0} playoff trip${a.playoffs===1?'':'s'}${sg?` · ${sg.total} shotguns`:''}</span></div>
+    <div class="pk-go">
+      <a class="pk-btn pri" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a>
+      ${srow?`<a class="pk-btn" href="#/owners/${encodeURIComponent(o)}/${cur}">${cur} season ›</a>`:''}
+    </div>`;
+  const s=$('#pk-scrim');c.hidden=s.hidden=false;
+  // desktop: float beside what was tapped; phones: bottom sheet
+  if(innerWidth>640&&anchor){const r=anchor.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
+    let left=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2)),top=r.bottom+8;if(top+h>innerHeight-12)top=Math.max(12,r.top-h-8);
+    c.style.left=left+'px';c.style.top=top+'px';c.classList.add('float');}else{c.style.left=c.style.top='';c.classList.remove('float');}
+  requestAnimationFrame(()=>{c.classList.add('on');s.classList.add('on');});
+  c.querySelector('.pk-x').onclick=()=>peekClose();
+  c.querySelectorAll('.pk-btn').forEach(b=>b.addEventListener('click',()=>peekClose(true)));
+  c.querySelector('.pk-btn.pri').focus({preventScroll:true});
+}
+function peekClose(now){const c=$('#pk-card'),s=$('#pk-scrim');if(!c||c.hidden)return;c.classList.remove('on');s.classList.remove('on');
+  const done=()=>{c.hidden=s.hidden=true;};if(now)done();else setTimeout(done,180);if(!now&&pkLast&&pkLast.focus)pkLast.focus({preventScroll:true});}
+$('#pk-scrim').onclick=()=>peekClose();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')peekClose();});
+window.addEventListener('scroll',()=>{const c=$('#pk-card');if(c&&!c.hidden&&c.classList.contains('float'))peekClose(true);},{passive:true});
 $('#wn-btn').onclick=wnOpen;$('#wn-x').onclick=wnClose;$('#wn-scrim').onclick=wnClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')wnClose();});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hm-wn'))wnOpen();});
