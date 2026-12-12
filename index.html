@@ -377,6 +377,12 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .modal .mhead .rc{font-family:Archivo;font-weight:900;font-size:26px;margin-left:auto}
 .modal .close{position:absolute;top:16px;right:20px}
 .mclose{background:var(--panel);border:1px solid var(--line2);color:var(--muted);width:34px;height:34px;border-radius:9px;font-size:18px;cursor:pointer;line-height:1}
+.mgo{display:flex;align-items:center;gap:10px;margin:14px 24px 4px;padding:10px 14px;border:1px solid var(--gold-dim);border-radius:11px;background:var(--panel2);color:var(--chalk);text-decoration:none;font:700 13.5px Inter,system-ui}
+.mgo .av{width:26px;height:26px}.mgo .av.fallback{font-size:12px}
+.mgo b{margin-left:auto;color:var(--gold-ink);font-weight:800;white-space:nowrap}
+.mgo:hover{border-color:var(--gold)}
+.mgo[hidden]{display:none}
+@media(max-width:640px){.mgo{margin:12px 16px 4px;padding:11px 12px}}
 .mclose:hover{color:var(--chalk);border-color:var(--gold-dim)}
 .msum{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
 .msum>div{background:var(--panel);padding:13px 16px}
@@ -856,34 +862,6 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 }
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.mo-sheet,.mo-scrim{transition:none}}
 
-/* ---------- owner quick look ---------- */
-.pk-scrim{position:fixed;inset:0;z-index:80;background:transparent}
-.pk-card{position:fixed;z-index:81;width:340px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px 16px 14px;box-shadow:0 18px 50px var(--shadow);opacity:0;transform:translateY(6px) scale(.98);transition:opacity .16s,transform .16s}
-.pk-card.on{opacity:1;transform:none}
-.pk-card[hidden],.pk-scrim[hidden]{display:none}
-.pk-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px}
-.pk-x:hover{color:var(--chalk);background:var(--panel2)}
-.pk-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-right:24px}
-.pk-hd .av{width:44px;height:44px}.pk-hd .av.fallback{font-size:18px}
-.pk-hd h3{margin:0;font:900 20px Archivo}.pk-hd .mut{font-size:12.5px}
-.pk-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
-.pk-row .k{width:56px;flex:0 0 auto;font:800 10.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.pk-row b{font-family:Archivo}.pk-row>span{white-space:nowrap}.pk-row .mut{margin-left:auto;font-size:12px}
-.pk-row .pos{color:var(--win);font-weight:800}.pk-row .neg{color:var(--loss);font-weight:800}
-.pk-l5{display:flex;gap:4px}.pk-l5 i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:800 10px Inter;font-style:normal;color:#fff}
-.pk-l5 i.w{background:var(--win)}.pk-l5 i.l{background:var(--loss)}
-.pk-go{display:flex;gap:8px;margin-top:12px}
-.pk-btn{flex:1 1 0;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:700 13px Inter,system-ui;color:var(--chalk)}
-.pk-btn.pri{background:var(--gold);border-color:var(--gold);color:#111}
-.pk-btn:hover{filter:brightness(1.06)}
-#hm-table tr[data-o]{cursor:pointer}
-@media(max-width:640px){
-  .pk-scrim{background:var(--overlay);opacity:0;transition:opacity .2s}.pk-scrim.on{opacity:1}
-  .pk-card{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease}
-  .pk-card.on{transform:none}
-  .pk-btn{padding:12px 10px;font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){.pk-card,.pk-scrim{transition:none}}
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
 .hm-wire .lbl{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--gold);color:var(--on-gold);font-family:Archivo;font-weight:900;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px 0 0 999px}
@@ -1082,7 +1060,7 @@ a.card:hover{border-color:var(--gold-dim)}
     <div class="mo-theme" id="mo-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><span>Theme</span><span class="seg" id="mo-theme-seg" role="group" aria-label="Theme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
   </div>
 </div>
-<div class="pk-scrim" id="pk-scrim" hidden></div><div class="pk-card" id="pk-card" role="dialog" aria-modal="true" aria-labelledby="pk-name" hidden></div>
+
 <div class="wn-scrim" id="wn-scrim" hidden></div>
 <aside class="wn-panel" id="wn-panel" role="dialog" aria-modal="true" aria-labelledby="wn-title" hidden>
   <div class="wn-head"><h2 id="wn-title">What’s new</h2><button class="wn-x" id="wn-x" type="button" aria-label="Close">&times;</button></div>
@@ -1267,6 +1245,7 @@ a.card:hover{border-color:var(--gold-dim)}
       <div><div class="who" id="m-who"></div><div class="mut" id="m-sub" style="font-size:12.5px;font-weight:600"></div></div>
       <div class="rc" id="m-rc"></div>
     </div>
+    <a class="mgo" id="m-go" hidden></a>
     <div class="msum" id="m-sum"></div>
     <div class="mgames"><table>
       <thead><tr id="m-thead"><th>Wk</th><th>Opponent</th><th style="text-align:center">Result</th><th style="text-align:right">Score</th><th style="text-align:right">Margin</th></tr></thead>
@@ -22005,7 +21984,7 @@ function poGamesForOwner(o,y){
   }));
   return out.sort((a,b)=>a.wn-b.wn);
 }
-function openSeason(o,y){
+function openSeason(o,y,home){
   const gm=ownerSeasonGames(o,y);
   const srow=(DB.seasons[o]||[]).find(s=>s.season===y)||{};
   const W=gm.filter(g=>g.res==='W').length,L=gm.length-W;
@@ -22048,9 +22027,13 @@ function openSeason(o,y){
   if(bigWin)chips.push(`<span class="chip">Best win vs ${bigWin.opp} <b>+${fmt(bigWin.pf-bigWin.pa,1)}</b></span>`);
   if(badLoss)chips.push(`<span class="chip">Worst loss vs ${badLoss.opp} <b>–${fmt(badLoss.pa-badLoss.pf,1)}</b></span>`);
   $('#m-hi').innerHTML=chips.join('');
-  $('#m-games').querySelectorAll('.opp').forEach(el=>el.onclick=()=>{closeSeason();go('#/owners/'+encodeURIComponent(el.dataset.o));});
+  $('#m-games').querySelectorAll('.opp').forEach(el=>el.onclick=home
+    ?()=>{openSeason(el.dataset.o,y,true);$('#backdrop .modal').scrollTop=0;$('#backdrop').scrollTop=0;}
+    :()=>{closeSeason();go('#/owners/'+encodeURIComponent(el.dataset.o));});
+  const mg=$('#m-go');mg.hidden=!home;
+  if(home){mg.href='#/owners/'+encodeURIComponent(o);mg.innerHTML=`${avatarHTML(o)}<span>${hmEsc(o)}'s owner page</span><b>Go ›</b>`;mg.onclick=()=>closeSeason();}
   $('#backdrop').classList.add('on');document.body.style.overflow='hidden';
-  history.replaceState(null,'','#/owners/'+encodeURIComponent(o)+'/'+y);
+  if(!home)history.replaceState(null,'','#/owners/'+encodeURIComponent(o)+'/'+y);
 }
 function closeSeason(){
   $('#backdrop').classList.remove('on');document.body.style.overflow='';
@@ -22083,6 +22066,7 @@ function poH2H(a,bb){
   return out.sort((x,y)=>(x.year-y.year)||(x.wk-y.wk));
 }
 function openH2H(o,opp){
+  $('#m-go').hidden=true;
   const gm=h2hGames(o,opp);
   if(!gm.length)return;
   const n=gm.length,W=gm.filter(g=>g.res==='W').length,L=n-W;
@@ -23029,7 +23013,7 @@ function renderHome(){
       <td class="hm-spk-td">${hmSpark(t.gm,spkLo,spkHi)}${hmSpark(t.gm,spkLo,spkHi,74,26,'spk-m')}</td></tr>`).join('')+
     `</tbody></table></div>`;
   requestAnimationFrame(hmCutLine);
-  $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>{tr.tabIndex=0;tr.onclick=()=>peekOpen(tr.dataset.o,tr);tr.onkeydown=e=>{if(e.key==='Enter')peekOpen(tr.dataset.o,tr);};});
+  $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>{tr.tabIndex=0;tr.onclick=()=>openSeason(tr.dataset.o,cur,true);tr.onkeydown=e=>{if(e.key==='Enter')openSeason(tr.dataset.o,cur,true);};});
   // last week recap
   const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
   $('#hm-recap-h').innerHTML=`Week ${thru} recap`;
@@ -23121,7 +23105,7 @@ function renderHome(){
   // owners (rendered below)
   $('#hm-owners').innerHTML=DB.leaderboard.map((o,k)=>{const a=DB.alltime[o];
     return `<a href="${hmOwn(o)}" data-peek="${hmEsc(o)}">${avatarHTML(o)}<span><div class="nm">${hmEsc(o)}</div><div class="sub">#${k+1} · ${a.wins}–${a.losses}${a.champs?' · '+'🏆'.repeat(a.champs):''}</div></span></a>`}).join('');
-  $('#hm-owners').querySelectorAll('a[data-peek]').forEach(a=>a.onclick=e=>{e.preventDefault();peekOpen(a.dataset.peek,a);});
+  $('#hm-owners').querySelectorAll('a[data-peek]').forEach(a=>a.onclick=e=>{e.preventDefault();openSeason(a.dataset.peek,cur,true);});
   // league wire
   const HL=hmHeadlines(cur,thru,rows,IP);
   if(HL.length){
@@ -23224,7 +23208,6 @@ function homePR(){
 }
 /* Trade Analyzer tab: hidden after the trade deadline. To bring it back, remove `hidden` from #nav-trades in the header. The page still works at #/trades. */
 function route(){
-  peekClose(true);
   const h=location.hash.replace(/^#\/?/,'');
   const parts=h.split('/').filter(Boolean).map(decodeURIComponent);
   const v=parts[0];
@@ -23301,40 +23284,6 @@ function wnOpen(){wnPrevSeen=wnSeen();wnLast=document.activeElement;wnRender();c
 function wnClose(){const p=$('#wn-panel'),s=$('#wn-scrim');if(p.hidden)return;p.classList.remove('on');s.classList.remove('on');document.documentElement.style.overflow='';
   setTimeout(()=>{p.hidden=s.hidden=true;},260);if(wnLast&&wnLast.focus)wnLast.focus();}
 
-/* ---------- owner quick look (Home) ---------- */
-let pkLast=null;
-function peekOpen(o,anchor){
-  const a=DB.alltime[o];if(!a)return;pkLast=anchor||null;
-  const ip=DB.inProgress||{},cur=ip.season,srow=(DB.seasons[o]||[]).find(s=>s.season===cur);
-  const G=(DB.ownerGames[o]||[]).filter(g=>g.s===cur).sort((p,q)=>p.w-q.w);
-  let st='';if(G.length){const r=G[G.length-1].res;let n=0;for(let i=G.length-1;i>=0&&G[i].res===r;i--)n++;st=r+n;}
-  const rk=DB.leaderboard.indexOf(o)+1,sg=DB.shotgun[o];
-  const last5=G.slice(-5).map(g=>`<i class="${g.res==='W'?'w':'l'}" title="Week ${g.w}: ${g.res} ${g.pf.toFixed(2)}–${g.pa.toFixed(2)} vs ${hmEsc(g.opp)}">${g.res}</i>`).join('');
-  const c=$('#pk-card');
-  c.innerHTML=`<button class="pk-x" type="button" aria-label="Close">&times;</button>
-    <div class="pk-hd">${avatarHTML(o)}<div><h3 id="pk-name">${hmEsc(o)}</h3><div class="mut">#${rk} all-time · ${a.wins}–${a.losses}${a.champs?` · ${'🏆'.repeat(a.champs)}`:''}</div></div></div>
-    ${srow?`<div class="pk-row"><span class="k">${cur}</span><span><b>${srow.wins}–${srow.losses}</b>${st?` · <span class="${st[0]==='W'?'pos':'neg'}">${st}</span>`:''}</span><span class="mut">${srow.pfg.toFixed(1)} PF/G</span></div>`:''}
-    ${last5?`<div class="pk-row"><span class="k">Last 5</span><span class="pk-l5">${last5}</span></div>`:''}
-    <div class="pk-row"><span class="k">All-time</span><span>${a.pfg.toFixed(1)} PF/G</span><span class="mut">${a.playoffs||0} playoff trip${a.playoffs===1?'':'s'}${sg?` · ${sg.total} shotguns`:''}</span></div>
-    <div class="pk-go">
-      <a class="pk-btn pri" href="#/owners/${encodeURIComponent(o)}">Owner page ›</a>
-      ${srow?`<a class="pk-btn" href="#/owners/${encodeURIComponent(o)}/${cur}">${cur} season ›</a>`:''}
-    </div>`;
-  const s=$('#pk-scrim');c.hidden=s.hidden=false;
-  // desktop: float beside what was tapped; phones: bottom sheet
-  if(innerWidth>640&&anchor){const r=anchor.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
-    let left=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2)),top=r.bottom+8;if(top+h>innerHeight-12)top=Math.max(12,r.top-h-8);
-    c.style.left=left+'px';c.style.top=top+'px';c.classList.add('float');}else{c.style.left=c.style.top='';c.classList.remove('float');}
-  requestAnimationFrame(()=>{c.classList.add('on');s.classList.add('on');});
-  c.querySelector('.pk-x').onclick=()=>peekClose();
-  c.querySelectorAll('.pk-btn').forEach(b=>b.addEventListener('click',()=>peekClose(true)));
-  c.querySelector('.pk-btn.pri').focus({preventScroll:true});
-}
-function peekClose(now){const c=$('#pk-card'),s=$('#pk-scrim');if(!c||c.hidden)return;c.classList.remove('on');s.classList.remove('on');
-  const done=()=>{c.hidden=s.hidden=true;};if(now)done();else setTimeout(done,180);if(!now&&pkLast&&pkLast.focus)pkLast.focus({preventScroll:true});}
-$('#pk-scrim').onclick=()=>peekClose();
-document.addEventListener('keydown',e=>{if(e.key==='Escape')peekClose();});
-window.addEventListener('scroll',()=>{const c=$('#pk-card');if(c&&!c.hidden&&c.classList.contains('float'))peekClose(true);},{passive:true});
 $('#wn-btn').onclick=wnOpen;$('#wn-x').onclick=wnClose;$('#wn-scrim').onclick=wnClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')wnClose();});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hm-wn'))wnOpen();});
