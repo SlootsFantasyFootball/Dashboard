@@ -16,7 +16,9 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 - `embed.py` — copies engine/ui/css into index.html between `WHATIF-*-START/END` markers (re-runnable).
   `--inline data/whatif.json out.html` writes a self-contained preview copy (data inside the page).
 - `top.js` — replays every injury, lineup call and trade in completed seasons, scores how much each changes
-  (titles, last place, playoff spots, final places; `WIE.drama`) and stores the top 60 in whatif.json as `top`
+  (`WIE.drama`: new champion 100 (+15 first title, +15 takes someone's only title); new last place 100 (+15 first
+  last place, +15 escapes someone's only last place); +20 per team newly in the playoffs; +1 per place moved in the
+  final 1–12, x2 for the owners involved) and stores the top 60 in whatif.json as `top`
   for the **Biggest** tab (questions only; no outcomes shown before you open one).
 - `test.js` — a replay with no changes must reproduce every real season (scores, every playoff game,
   places 1–12, shotguns); also prints the three reference scenarios.

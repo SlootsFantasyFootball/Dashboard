@@ -22,7 +22,7 @@ function wiHead(k){
     'wi-trade':['What if… that trade never happened?','Undo any trade (or let the vetoed one go through) and replay the season. Both teams start their best lineup each week by season average going into that week.']}[k];
   return `<div class="an-head"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="an-ctl"><label>Season <select id="wi-season">${wiYears().map(y=>`<option value="${y}"${y===WI.season?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label></div></div>`;
 }
-function wiImpact(sc){return sc>=200?5:sc>=150?4:sc>=110?3:sc>=70?2:1;}
+function wiImpact(sc){const T=(WI.data&&WI.data.top)||[];if(!T.length)return 3;const r=T.filter(x=>x[0]>sc).length;return 5-Math.min(4,Math.floor(5*r/T.length));}   // fifths of the current list
 function wiTopPanel(){
   const T=(WI.data.top||[]),f=WI.topF||'all',L=T.filter(r=>f==='all'||r[1]===f),n=WI.showAll?L.length:Math.min(L.length,15);
   const KN={inj:'Injury',line:'Lineup call',trade:'Trade'};

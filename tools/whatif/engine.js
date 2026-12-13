@@ -133,9 +133,9 @@ var WIE=(function(){
     const pl=n=>n===1?'wins the title':n===2?'finishes runner-up':`finishes ${ord(n)}`;
     if(R.rank&&R0.rank){
       if(R.rank[1]!==R0.rank[1])return [100,`${R.rank[1]} wins the title instead of ${R0.rank[1]}`];
+      if(R.rank[12]!==R0.rank[12])return [100,`${R0.rank[12]} avoids last place (${R.rank[12]} finishes last)`];
       const P0=new Set(R0.st.order.slice(0,R0.pt)),P1=new Set(R.st.order.slice(0,R.pt));
       const inn=[...P1].find(t=>!P0.has(t));if(inn)return [60,`${inn} makes the playoffs instead of ${[...P0].find(t=>!P1.has(t))}`];
-      if(R.rank[12]!==R0.rank[12])return [50,`${R0.rank[12]} avoids last place (${R.rank[12]} finishes last)`];
       const f0=finish(R0,o),f1=finish(R,o);if(f0!==f1)return [30,`${o} ${pl(f1)} instead of ${ord(f0)}`];
       const ch=Object.keys(R.rank).filter(k=>R.rank[k]!==R0.rank[k]);if(ch.length)return [25,`${R.rank[ch[0]]} finishes ${ord(+ch[0])} instead of ${R0.rank[ch[0]]}`];
       const s0=R0.st.order.slice(0,R0.pt).join(),s1=R.st.order.slice(0,R.pt).join();
@@ -146,7 +146,7 @@ var WIE=(function(){
   function drama(R0,R,focus){ // how big a change is, for ranking scenarios
     if(!R.rank||!R0.rank)return 0;let s=0;const AT=DB.alltime||{};
     if(R.rank[1]!==R0.rank[1]){s+=100;if(!(AT[R.rank[1]]||{}).champs)s+=15;if(((AT[R0.rank[1]]||{}).champs||0)<=1)s+=15;}
-    if(R.rank[12]!==R0.rank[12]){s+=40;if(((AT[R0.rank[12]]||{}).loser||0)<=1)s+=10;}
+    if(R.rank[12]!==R0.rank[12]){s+=100;if(!(AT[R.rank[12]]||{}).loser)s+=15;if(((AT[R0.rank[12]]||{}).loser||0)<=1)s+=15;}   // last place counts as much as the title
     const P0=new Set(R0.st.order.slice(0,R0.pt));s+=20*R.st.order.slice(0,R.pt).filter(t=>!P0.has(t)).length;
     for(const k in R.rank){const o=R.rank[k],f0=finish(R0,o);s+=Math.abs(f0-k)*(focus.includes(o)?2:1);}
     return s;
