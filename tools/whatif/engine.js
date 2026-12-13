@@ -1,0 +1,129 @@
+/* What-if replay engine. Pure functions, no DOM. Embedded in index.html between the WHATIF-ENGINE markers
+   (tools/whatif/embed.py) and tested with node (tools/whatif/test.js). */
+var WIE=(function(){
+  let D,DB,PO,SHOT;            // whatif.json, league-data, playoff-data, shotgun weeks [[y,w,reg,shot?,...]]
+  const C={};                  // per-season cache
+  function init(data,db,po,shot){D=data;DB=db;PO=po;SHOT=shot||[];for(const k in C)delete C[k];}
+  const r2=v=>Math.round(v*100)/100;
+  function S(y){
+    if(C[y])return C[y];
+    const s=D.seasons[y];if(!s)return null;
+    const weeks=Object.keys(s.wk).map(Number).sort((a,b)=>a-b);
+    const score={},pts={},ply={},where={};
+    for(const w of weeks){score[w]={};
+      for(const o in s.wk[w]){let t=0;for(const [p,sl,v,pl] of s.wk[w][o]){if(sl!==20&&sl!==21)t+=v||0;(pts[p]=pts[p]||{})[w]=v;(ply[p]=ply[p]||{})[w]=pl;((where[w]=where[w]||{})[p]=o);}score[w][o]=r2(t);}}
+    const games=DB.games.filter(g=>g.s===+y);
+    return C[y]={s,weeks,score,pts,ply,where,games,owners:Object.keys(s.wk[weeks[0]]),avgB:{}};
+  }
+  // season average going into week w (weeks he played, any roster)
+  function avgBefore(c,p,w){const k=p+'|'+w;if(k in c.avgB)return c.avgB[k];let t=0,n=0;const P=c.pts[p]||{},L=c.ply[p]||{};for(const x in P){if(+x<w&&L[x]){t+=P[x]||0;n++;}}return c.avgB[k]=n?t/n:0;}
+  const elig=(p,sl)=>(D.players[p][3]>>>sl)&1;
+  // best lineup by "choice" value; returns {tot: actual points of the chosen, ch: chosen players}
+  function lineup(c,list){ // list: [{p, choose, score}]
+    const SL=c.s.slots,n=SL.length,F=1<<n;let best=new Map([[0,{c:0,a:0,ch:[]}]]);
+    for(const it of list){const nb=new Map(best);
+      for(const [m,v] of best){for(let j=0;j<n;j++){if(m&(1<<j)||!elig(it.p,SL[j]))continue;
+        // fill slots of one type left to right so equal states don't multiply
+        let dup=false;for(let k=0;k<j;k++)if(SL[k]===SL[j]&&!(m&(1<<k))){dup=true;break;}if(dup)continue;
+        const nm=m|(1<<j),cv=v.c+it.choose+1000,o=nb.get(nm);if(!o||cv>o.c)nb.set(nm,{c:cv,a:v.a+it.score,ch:v.ch.concat(it.p)});}}
+      best=nb;}
+    let top=null;for(const v of best.values())if(!top||v.c>top.c)top=v;return {tot:top.a,ch:top.ch};
+  }
+  // rule-based lineup for an owner's roster in week w. overrides: {p:{choose,score,play}}; roster: array of players
+  function ruleScore(c,w,roster,ov){
+    ov=ov||{};const list=[];
+    for(const p of roster){const o=ov[p];const plays=o?o.play:(c.ply[p]&&c.ply[p][w]);if(!plays)continue;
+      list.push({p,choose:o&&o.choose!=null?o.choose:avgBefore(c,p,w),score:o&&o.score!=null?o.score:((c.pts[p]||{})[w]||0)});}
+    return lineup(c,list);
+  }
+  const roster=(c,w,o)=>(c.s.wk[w][o]||[]).map(e=>e[0]);
+
+  /* ---------- scenarios: each returns {delta:{w:{owner:d}}, notes:[...]} ---------- */
+  function injury(y,o,p,sample){ // sample: function(week)->score, or null for healthy average
+    const c=S(y),s=c.s,cs=s.inj.find(r=>r[0]===o&&r[1]===p);if(!cs)return null;
+    const h=s.havg[p]||0,delta={},weeks=[];
+    for(const w of cs[2]){if(!s.wk[w]||!s.wk[w][o])continue;
+      const R=roster(c,w,o),R2=R.includes(p)?R:R.concat(p);
+      const base=ruleScore(c,w,R),sc=sample?sample(w):h;
+      const alt=ruleScore(c,w,R2,{[p]:{play:1,choose:Math.max(avgBefore(c,p,w),h),score:sc}});
+      const d=alt.tot-base.tot;(delta[w]=delta[w]||{})[o]=d;weeks.push({w,d,start:alt.ch.includes(p),sc});}
+    return {delta,weeks,havg:h};
+  }
+  // precomputed pieces for fast odds runs: per week, whether he starts and the rest of the lineup
+  function injuryFast(y,o,p){
+    const c=S(y),s=c.s,cs=s.inj.find(r=>r[0]===o&&r[1]===p);if(!cs)return null;const h=s.havg[p]||0,out=[];
+    for(const w of cs[2]){if(!s.wk[w]||!s.wk[w][o])continue;const R=roster(c,w,o),R2=R.includes(p)?R:R.concat(p);
+      const base=ruleScore(c,w,R).tot,alt=ruleScore(c,w,R2,{[p]:{play:1,choose:Math.max(avgBefore(c,p,w),h),score:0}});
+      out.push({w,start:alt.ch.includes(p),rest:alt.tot,base});}
+    return out;
+  }
+  function lineupCall(y,w,o,outP,inP){
+    const c=S(y),row=c.s.wk[w]&&c.s.wk[w][o];if(!row)return null;
+    const a=row.find(e=>e[0]===outP),b=inP==null?null:row.find(e=>e[0]===inP);if(!a)return null;
+    const d=(b?(b[2]||0):0)-(a[2]||0);return {delta:{[w]:{[o]:d}},d};
+  }
+  function trade(t){ // t = D.trades row
+    const [y,w0,A,pa,B,pb,veto]=t,c=S(y),delta={},weeks=[];
+    for(const w of c.weeks){if(w<w0)continue;
+      const RA=roster(c,w,A),RB=roster(c,w,B);
+      let nA=RA.slice(),nB=RB.slice();
+      if(veto){ // let it go through: A gets pa, B gets pb (if still on either team)
+        const pool=new Set(RA.concat(RB));
+        nA=RA.filter(p=>!pb.includes(p)).concat(pa.filter(p=>pool.has(p)&&!RA.includes(p)));
+        nB=RB.filter(p=>!pa.includes(p)).concat(pb.filter(p=>pool.has(p)&&!RB.includes(p)));
+      }else{ // undo: players A got go back to B, and vice versa (only while they're still on the receiving team)
+        const backToB=pa.filter(p=>RA.includes(p)),backToA=pb.filter(p=>RB.includes(p));
+        nA=RA.filter(p=>!backToB.includes(p)).concat(backToA);nB=RB.filter(p=>!backToA.includes(p)).concat(backToB);
+      }
+      const dA=ruleScore(c,w,nA).tot-ruleScore(c,w,RA).tot,dB=ruleScore(c,w,nB).tot-ruleScore(c,w,RB).tot;
+      if(Math.abs(dA)>1e-9||Math.abs(dB)>1e-9){delta[w]={[A]:dA,[B]:dB};}weeks.push({w,dA,dB});}
+    return {delta,weeks};
+  }
+
+  /* ---------- replay a season with score changes ---------- */
+  function bracketPlan(y){
+    const c=S(y);if(c.plan!==undefined)return c.plan;
+    const P=PO[y];if(!P)return c.plan=null;
+    const real=standings(y,{}),seed={};real.order.forEach((o,i)=>seed[o]=i+1);
+    const games=[];
+    P.tracks.forEach((t,ti)=>t.rounds.forEach((r,ri)=>{const wk=(r.meta.match(/\d+/g)||[]).map(Number);const ws=wk.length>1?range(wk[0],wk[1]):wk;
+      r.games.forEach(g=>{if(g.bye)return;games.push({t:ti,track:t.title,round:r.name,ri,ws,a:g.a,b:g.b,win:g.win,as:g.as,bs:g.bs});});}));
+    games.forEach((g,i)=>g.i=i);games.sort((x,z)=>x.ws[0]-z.ws[0]||x.t-z.t||x.i-z.i);
+    const last={};
+    for(const g of games){g.src=[g.a,g.b].map(tm=>last[tm]?{g:last[tm].g,won:last[tm].g.win===tm}:{seed:seed[tm]});last[g.a]={g};last[g.b]={g};}
+    const rank={};(P.standings||[]).forEach(s=>{const L=last[s.team];rank[s.rk]=L?{g:L.g,won:L.g.win===s.team}:{seed:seed[s.team]};});
+    return c.plan={games,rank,seed};
+  }
+  function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
+  function weekScore(c,delta,w,o){return r2((c.score[w]&&c.score[w][o]||0)+((delta[w]&&delta[w][o])||0));}
+  function standings(y,delta){
+    const c=S(y),rec={};c.owners.forEach(o=>rec[o]={w:0,l:0,pf:0,pa:0});const res=[];
+    for(const g of c.games){const a=g.win,b=g.lose,sa=r2(g.ws+((delta[g.w]&&delta[g.w][a])||0)),sb=r2(g.ls+((delta[g.w]&&delta[g.w][b])||0));
+      const aw=sa>sb||(sa===sb);const W=aw?a:b,L=aw?b:a;rec[W].w++;rec[L].l++;rec[a].pf+=sa;rec[a].pa+=sb;rec[b].pf+=sb;rec[b].pa+=sa;
+      res.push({w:g.w,a,b,sa,sb,win:W,flip:W!==a,ra:g.ws,rb:g.ls});}
+    const order=Object.keys(rec).sort((x,z)=>rec[z].w-rec[x].w||rec[z].pf-rec[x].pf);
+    return {rec,order,res};
+  }
+  function replay(y,delta,opt){
+    delta=delta||{};const c=S(y),st=standings(y,delta),plan=bracketPlan(y),out={y,st,games:[],rank:null,shot:{}};
+    // standings after each week (for the animation)
+    const by={},hist=[];c.owners.forEach(o=>by[o]={w:0,l:0,pf:0});
+    const wks=opt&&opt.fast?[]:[...new Set(st.res.map(r=>r.w))].sort((a,b)=>a-b);
+    for(const w of wks){for(const r of st.res.filter(r=>r.w===w)){const L=r.win===r.a?r.b:r.a;by[r.win].w++;by[L].l++;by[r.a].pf+=r.sa;by[r.b].pf+=r.sb;}
+      hist.push({w,order:Object.keys(by).sort((x,z)=>by[z].w-by[x].w||by[z].pf-by[x].pf),rec:JSON.parse(JSON.stringify(by))});}
+    out.hist=hist;
+    if(plan&&c.s.thru>=Math.max(...plan.games.map(g=>g.ws[g.ws.length-1]))){
+      const team=src=>src.seed?st.order[src.seed-1]:(src.won?src.g._w:src.g._l);
+      for(const g of plan.games){const A=team(g.src[0]),B=team(g.src[1]);
+        const sa=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,A),0)),sb=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,B),0));
+        const aw=sa>sb||(sa===sb&&st.order.indexOf(A)<st.order.indexOf(B));g._w=aw?A:B;g._l=aw?B:A;
+        out.games.push({track:g.track,round:g.round,ws:g.ws,a:A,b:B,sa,sb,win:g._w,real:{a:g.a,b:g.b,as:g.as,bs:g.bs,win:g.win}});}
+      out.rank={};for(const k in plan.rank){const r=plan.rank[k];out.rank[k]=r.seed?st.order[r.seed-1]:(r.won?r.g._w:r.g._l);}
+    }
+    if(!(opt&&opt.fast))for(const s of SHOT){if(s[0]!==+y||!s[3]||!c.score[s[1]])continue;let lo=null,lv=1e9;for(const o of c.owners){const v=weekScore(c,delta,s[1],o);if(v<lv){lv=v;lo=o;}}out.shot[s[1]]=[lo,lv,s[4][0][0]];}
+    out.pt=c.s.pt;out.done=!!out.rank;
+    return out;
+  }
+  return {init,S,replay,injury,injuryFast,lineupCall,trade,standings,bracketPlan,avgBefore,lineup,ruleScore};
+})();
+if(typeof module!=='undefined')module.exports=WIE;
