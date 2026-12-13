@@ -1057,7 +1057,7 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .wi-ev.flip .w{color:var(--gold-ink)}
 .wi-ev0{padding:12px 16px;font-size:12.5px}
 @keyframes wiIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.wi-brk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 16px}
+.wi-brk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;padding:14px 16px;max-width:calc(var(--n)*290px)}
 .wi-rd .h{font:800 10.5px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .wi-g{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;animation:wiIn .35s ease}
 .wi-g.chg{border-color:var(--gold-dim);background:var(--gold-tint)}
@@ -1079,7 +1079,7 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .wi-ob.g .b i{background:var(--gold)}
 .wi-ob .p{width:38px;text-align:right;font:800 12px Archivo}
 .wi-share{display:flex;justify-content:flex-end;margin:-4px 0 14px}
-@media(max-width:820px){.wi-brk{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.wi-brk{grid-template-columns:1fr 1fr;max-width:none}}
 @media(max-width:700px){.wi-stage{grid-template-columns:1fr}.wi-tbl{border-right:0;border-bottom:1px solid var(--line)}.wi-feed{max-height:300px}}
 @media(max-width:620px){
   .wi-q{font-size:19px}
@@ -1094,6 +1094,19 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 @media(max-width:620px){.wi-own-sm{display:flex}.wi-own{display:none}.wi-on{display:block;margin:8px 0 0}}
 @media(max-width:620px){.wi-tiles .an-tile:last-child:nth-child(odd){grid-column:1/-1}}
 .wi-big .v{font-size:15px!important;line-height:1.3!important}
+.wi-btabs{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+.wi-btabs button{position:relative;border:1px solid var(--line2);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;font:700 12.5px Inter,system-ui;cursor:pointer}
+.wi-btabs button.on{color:var(--gold-ink);border-color:var(--gold-dim);background:var(--gold-tint)}
+.wi-btabs button i{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--panel)}
+.wi-fin{padding:10px 16px 14px;max-width:560px}
+.wi-fin>div{display:grid;grid-template-columns:52px 1fr 1fr;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px}
+.wi-fin .hd{font:800 10.5px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wi-fin .k{font:800 12px Archivo;color:var(--muted)}
+.wi-fin .o{display:flex;align-items:center;gap:7px;font-family:Archivo;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wi-fin .o .av{width:20px;height:20px;flex:0 0 auto}.wi-fin .o .av.fallback{font-size:10px}
+.wi-fin .o.r{color:var(--muted);font-weight:600}
+.wi-fin .chg{background:var(--gold-tint)}.wi-fin .chg .o:not(.r){color:var(--gold-ink)}
+@media(max-width:620px){.wi-btabs button{padding:6px 10px;font-size:12px}.wi-fin>div{grid-template-columns:40px 1fr 1fr}}
 /* WHATIF-CSS-END */
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
@@ -23555,8 +23568,9 @@ var WIE=(function(){
       for(const g of plan.games){const A=team(g.src[0]),B=team(g.src[1]);
         const sa=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,A),0)),sb=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,B),0));
         const aw=sa>sb||(sa===sb&&st.order.indexOf(A)<st.order.indexOf(B));g._w=aw?A:B;g._l=aw?B:A;
-        out.games.push({track:g.track,round:g.round,ws:g.ws,a:A,b:B,sa,sb,win:g._w,real:{a:g.a,b:g.b,as:g.as,bs:g.bs,win:g.win}});}
-      out.rank={};for(const k in plan.rank){const r=plan.rank[k];out.rank[k]=r.seed?st.order[r.seed-1]:(r.won?r.g._w:r.g._l);}
+        out.games.push({gi:plan.games.indexOf(g),track:g.track,round:g.round,ws:g.ws,a:A,b:B,sa,sb,win:g._w,real:{a:g.a,b:g.b,as:g.as,bs:g.bs,win:g.win}});}
+      out.rank={};out.decides={};for(const k in plan.rank){const r=plan.rank[k];out.rank[k]=r.seed?st.order[r.seed-1]:(r.won?r.g._w:r.g._l);
+        if(r.g){const gi=plan.games.indexOf(r.g);(out.decides[gi]=out.decides[gi]||{})[r.won?'w':'l']=+k;}}
     }
     if(!(opt&&opt.fast))for(const s of SHOT){if(s[0]!==+y||!s[3]||!c.score[s[1]])continue;let lo=null,lv=1e9;for(const o of c.owners){const v=weekScore(c,delta,s[1],o);if(v<lv){lv=v;lo=o;}}out.shot[s[1]]=[lo,lv,s[4][0][0]];}
     out.pt=c.s.pt;out.done=!!out.rank;
@@ -23669,7 +23683,7 @@ function wiRun(){
 function wiOutShell(){return `<div class="an-card wi-res-card"><div class="wi-title" id="wi-title"></div><div class="an-tiles wi-tiles" id="wi-tiles"></div></div>
   <div class="an-card"><h3>Season replay<span class="tag" id="wi-wk"></span></h3><div class="wi-ctl"><button class="wi-pp" id="wi-pp" aria-label="Pause">❚❚</button><input type="range" id="wi-scrub" min="0" value="0" aria-label="Week"><button class="wi-skip" id="wi-skip">Skip to end</button></div>
     <div class="wi-stage"><div class="wi-tbl" id="wi-tbl"></div><div class="wi-feed" id="wi-feed"></div></div></div>
-  <div class="an-card" id="wi-brk-card" hidden><h3>Playoffs<span class="tag">gold = different from real life</span></h3><div class="wi-brk" id="wi-brk"></div></div>
+  <div class="an-card" id="wi-brk-card" hidden><h3>Playoffs &amp; final places<span class="tag">gold = different from real life</span></h3><div class="wi-brk" id="wi-brk"></div></div>
   <div class="an-card" id="wi-rip-card"><h3>Ripple effects</h3><div class="an-list" id="wi-rip"></div><div class="an-note" id="wi-note"></div></div>
   <div class="an-card" id="wi-odds-card" hidden><h3>Odds<span class="tag">2,000 replays, his score drawn from his healthy games</span></h3><div id="wi-odds"></div></div>
   <div class="wi-share">${anShare()}</div>`;}
@@ -23744,15 +23758,22 @@ function wiAnim(X){
   if(reduce){i=steps-1;draw(i);stop();}else{draw(0);start();}
 }
 function wiBracket(X){
-  const {R}=X,G=R.games.filter(g=>g.track==='Championship bracket'),last=R.games.find(g=>g.track==='Consolation ladder'&&R.rank[12]&&(g.a===R.rank[12]||g.b===R.rank[12])&&g.ws[0]===Math.max(...R.games.filter(x=>x.track==='Consolation ladder').map(x=>x.ws[0])));
-  const third=R.games.find(g=>g.track==="Winners' consolation"&&g.ws[0]===Math.max(...G.map(x=>x.ws[0]))&&[g.a,g.b].every(t=>G.some(s=>s.round==='Semifinals'&&(s.a===t||s.b===t))));
-  const rounds=[...new Set(G.map(g=>g.round))];
-  const gm=(g,lbl)=>{const same=g.win===g.real.win&&((g.a===g.real.a&&g.b===g.real.b)||(g.a===g.real.b&&g.b===g.real.a));
-    const rw=g.real.win,rl=g.real.win===g.real.a?g.real.b:g.real.a,rs=g.real.win===g.real.a?[g.real.as,g.real.bs]:[g.real.bs,g.real.as];
-    const t=(o,s)=>`<div class="t${o===g.win?' w':''}">${avatarHTML(o)}<span class="n">${anEsc(o)}</span><b>${s.toFixed(1)}</b></div>`;
-    return `<div class="wi-g${same?'':' chg'}">${lbl?`<div class="lb">${lbl}</div>`:''}${t(g.a,g.sa)}${t(g.b,g.sb)}<div class="rl">${same?'Same as real life':`Real life: ${anEsc(rw)} ${rs[0].toFixed(1)}, ${anEsc(rl)} ${rs[1].toFixed(1)}`}</div></div>`;};
-  $('#wi-brk').innerHTML=rounds.map(r=>`<div class="wi-rd"><div class="h">${anEsc(r)}</div>${G.filter(g=>g.round===r).map(g=>gm(g)).join('')}</div>`).join('')+
-    `<div class="wi-rd"><div class="h">Other places</div>${third?gm(third,'Third place'):''}${last?gm(last,'Last-place game'):''}</div>`;
+  const {R,R0}=X,TR=[['Championship bracket','Championship'],["Winners' consolation",'Places 3–6'],['Consolation ladder','Consolation'],['_final','Final standings']];
+  const same=g=>g.win===g.real.win&&((g.a===g.real.a&&g.b===g.real.b)||(g.a===g.real.b&&g.b===g.real.a));
+  const chg={};for(const [t] of TR)chg[t]=t==='_final'?Object.keys(R.rank).some(k=>R.rank[k]!==R0.rank[k]):R.games.some(g=>g.track===t&&!same(g));
+  if(!WI.btab||!TR.some(t=>t[0]===WI.btab))WI.btab='Championship bracket';
+  const ord=n=>n===12?'last place':anOrd(n);
+  const gm=g=>{const d=R.decides[g.gi]||{},lb=d.w?(d.w===1?'For the title':d.l?`For ${anOrd(d.w)}${d.l===12?' (loser finishes last)':''}`:`Winner finishes ${ord(d.w)}`):(d.l===12?'Loser finishes last':'');
+    const rw=g.real.win,rl=g.real.win===g.real.a?g.real.b:g.real.a,rs=g.real.win===g.real.a?[g.real.as,g.real.bs]:[g.real.bs,g.real.as],sm=same(g);
+    const t=(o,v)=>`<div class="t${o===g.win?' w':''}">${avatarHTML(o)}<span class="n">${anEsc(o)}</span><b>${v.toFixed(1)}</b></div>`;
+    return `<div class="wi-g${sm?'':' chg'}">${lb?`<div class="lb">${lb}</div>`:''}${t(g.a,g.sa)}${t(g.b,g.sb)}<div class="rl">${sm?'Same as real life':`Real life: ${anEsc(rw)} ${rs[0].toFixed(1)}, ${anEsc(rl)} ${rs[1].toFixed(1)}`}</div></div>`;};
+  let body;
+  if(WI.btab==='_final'){body=`<div class="wi-fin"><div class="hd"><span></span><span>What if</span><span>Real life</span></div>${Object.keys(R.rank).map(Number).sort((a,b)=>a-b).map(k=>{const a=R.rank[k],b=R0.rank[k],c=a!==b;
+      return `<div class="${c?'chg':''}"><span class="k">${k===1?'🏆':k===12?'🚽':anOrd(k)}</span><span class="o">${avatarHTML(a)}${anEsc(a)}</span><span class="o r">${avatarHTML(b)}${anEsc(b)}</span></div>`;}).join('')}</div>`;}
+  else{const G=R.games.filter(g=>g.track===WI.btab),rounds=[...new Set(G.map(g=>g.round))];
+    body=`<div class="wi-brk" style="--n:${Math.max(rounds.length,1)}">${rounds.map(r=>`<div class="wi-rd"><div class="h">${anEsc(r)}${G.find(g=>g.round===r).ws.length>1?' · 2 weeks':` · wk ${G.find(g=>g.round===r).ws[0]}`}</div>${G.filter(g=>g.round===r).map(gm).join('')}</div>`).join('')}</div>`;}
+  $('#wi-brk').innerHTML=`<div class="wi-btabs" role="tablist">${TR.map(([t,l])=>`<button role="tab" class="${WI.btab===t?'on':''}" data-bt="${anEsc(t)}">${l}${chg[t]?'<i title="Different from real life"></i>':''}</button>`).join('')}</div>${body}`;
+  $('#wi-brk').querySelectorAll('[data-bt]').forEach(b=>b.onclick=e=>{e.stopPropagation();WI.btab=b.dataset.bt;wiBracket(X);});
 }
 function wiRipple(X){
   const {R,R0}=X,done=R.done,rows=[],y=X.y;

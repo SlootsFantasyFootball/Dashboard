@@ -117,8 +117,9 @@ var WIE=(function(){
       for(const g of plan.games){const A=team(g.src[0]),B=team(g.src[1]);
         const sa=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,A),0)),sb=r2(g.ws.reduce((t,w)=>t+weekScore(c,delta,w,B),0));
         const aw=sa>sb||(sa===sb&&st.order.indexOf(A)<st.order.indexOf(B));g._w=aw?A:B;g._l=aw?B:A;
-        out.games.push({track:g.track,round:g.round,ws:g.ws,a:A,b:B,sa,sb,win:g._w,real:{a:g.a,b:g.b,as:g.as,bs:g.bs,win:g.win}});}
-      out.rank={};for(const k in plan.rank){const r=plan.rank[k];out.rank[k]=r.seed?st.order[r.seed-1]:(r.won?r.g._w:r.g._l);}
+        out.games.push({gi:plan.games.indexOf(g),track:g.track,round:g.round,ws:g.ws,a:A,b:B,sa,sb,win:g._w,real:{a:g.a,b:g.b,as:g.as,bs:g.bs,win:g.win}});}
+      out.rank={};out.decides={};for(const k in plan.rank){const r=plan.rank[k];out.rank[k]=r.seed?st.order[r.seed-1]:(r.won?r.g._w:r.g._l);
+        if(r.g){const gi=plan.games.indexOf(r.g);(out.decides[gi]=out.decides[gi]||{})[r.won?'w':'l']=+k;}}
     }
     if(!(opt&&opt.fast))for(const s of SHOT){if(s[0]!==+y||!s[3]||!c.score[s[1]])continue;let lo=null,lv=1e9;for(const o of c.owners){const v=weekScore(c,delta,s[1],o);if(v<lv){lv=v;lo=o;}}out.shot[s[1]]=[lo,lv,s[4][0][0]];}
     out.pt=c.s.pt;out.done=!!out.rank;

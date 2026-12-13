@@ -101,7 +101,7 @@ function wiRun(){
 function wiOutShell(){return `<div class="an-card wi-res-card"><div class="wi-title" id="wi-title"></div><div class="an-tiles wi-tiles" id="wi-tiles"></div></div>
   <div class="an-card"><h3>Season replay<span class="tag" id="wi-wk"></span></h3><div class="wi-ctl"><button class="wi-pp" id="wi-pp" aria-label="Pause">❚❚</button><input type="range" id="wi-scrub" min="0" value="0" aria-label="Week"><button class="wi-skip" id="wi-skip">Skip to end</button></div>
     <div class="wi-stage"><div class="wi-tbl" id="wi-tbl"></div><div class="wi-feed" id="wi-feed"></div></div></div>
-  <div class="an-card" id="wi-brk-card" hidden><h3>Playoffs<span class="tag">gold = different from real life</span></h3><div class="wi-brk" id="wi-brk"></div></div>
+  <div class="an-card" id="wi-brk-card" hidden><h3>Playoffs &amp; final places<span class="tag">gold = different from real life</span></h3><div class="wi-brk" id="wi-brk"></div></div>
   <div class="an-card" id="wi-rip-card"><h3>Ripple effects</h3><div class="an-list" id="wi-rip"></div><div class="an-note" id="wi-note"></div></div>
   <div class="an-card" id="wi-odds-card" hidden><h3>Odds<span class="tag">2,000 replays, his score drawn from his healthy games</span></h3><div id="wi-odds"></div></div>
   <div class="wi-share">${anShare()}</div>`;}
@@ -176,15 +176,22 @@ function wiAnim(X){
   if(reduce){i=steps-1;draw(i);stop();}else{draw(0);start();}
 }
 function wiBracket(X){
-  const {R}=X,G=R.games.filter(g=>g.track==='Championship bracket'),last=R.games.find(g=>g.track==='Consolation ladder'&&R.rank[12]&&(g.a===R.rank[12]||g.b===R.rank[12])&&g.ws[0]===Math.max(...R.games.filter(x=>x.track==='Consolation ladder').map(x=>x.ws[0])));
-  const third=R.games.find(g=>g.track==="Winners' consolation"&&g.ws[0]===Math.max(...G.map(x=>x.ws[0]))&&[g.a,g.b].every(t=>G.some(s=>s.round==='Semifinals'&&(s.a===t||s.b===t))));
-  const rounds=[...new Set(G.map(g=>g.round))];
-  const gm=(g,lbl)=>{const same=g.win===g.real.win&&((g.a===g.real.a&&g.b===g.real.b)||(g.a===g.real.b&&g.b===g.real.a));
-    const rw=g.real.win,rl=g.real.win===g.real.a?g.real.b:g.real.a,rs=g.real.win===g.real.a?[g.real.as,g.real.bs]:[g.real.bs,g.real.as];
-    const t=(o,s)=>`<div class="t${o===g.win?' w':''}">${avatarHTML(o)}<span class="n">${anEsc(o)}</span><b>${s.toFixed(1)}</b></div>`;
-    return `<div class="wi-g${same?'':' chg'}">${lbl?`<div class="lb">${lbl}</div>`:''}${t(g.a,g.sa)}${t(g.b,g.sb)}<div class="rl">${same?'Same as real life':`Real life: ${anEsc(rw)} ${rs[0].toFixed(1)}, ${anEsc(rl)} ${rs[1].toFixed(1)}`}</div></div>`;};
-  $('#wi-brk').innerHTML=rounds.map(r=>`<div class="wi-rd"><div class="h">${anEsc(r)}</div>${G.filter(g=>g.round===r).map(g=>gm(g)).join('')}</div>`).join('')+
-    `<div class="wi-rd"><div class="h">Other places</div>${third?gm(third,'Third place'):''}${last?gm(last,'Last-place game'):''}</div>`;
+  const {R,R0}=X,TR=[['Championship bracket','Championship'],["Winners' consolation",'Places 3–6'],['Consolation ladder','Consolation'],['_final','Final standings']];
+  const same=g=>g.win===g.real.win&&((g.a===g.real.a&&g.b===g.real.b)||(g.a===g.real.b&&g.b===g.real.a));
+  const chg={};for(const [t] of TR)chg[t]=t==='_final'?Object.keys(R.rank).some(k=>R.rank[k]!==R0.rank[k]):R.games.some(g=>g.track===t&&!same(g));
+  if(!WI.btab||!TR.some(t=>t[0]===WI.btab))WI.btab='Championship bracket';
+  const ord=n=>n===12?'last place':anOrd(n);
+  const gm=g=>{const d=R.decides[g.gi]||{},lb=d.w?(d.w===1?'For the title':d.l?`For ${anOrd(d.w)}${d.l===12?' (loser finishes last)':''}`:`Winner finishes ${ord(d.w)}`):(d.l===12?'Loser finishes last':'');
+    const rw=g.real.win,rl=g.real.win===g.real.a?g.real.b:g.real.a,rs=g.real.win===g.real.a?[g.real.as,g.real.bs]:[g.real.bs,g.real.as],sm=same(g);
+    const t=(o,v)=>`<div class="t${o===g.win?' w':''}">${avatarHTML(o)}<span class="n">${anEsc(o)}</span><b>${v.toFixed(1)}</b></div>`;
+    return `<div class="wi-g${sm?'':' chg'}">${lb?`<div class="lb">${lb}</div>`:''}${t(g.a,g.sa)}${t(g.b,g.sb)}<div class="rl">${sm?'Same as real life':`Real life: ${anEsc(rw)} ${rs[0].toFixed(1)}, ${anEsc(rl)} ${rs[1].toFixed(1)}`}</div></div>`;};
+  let body;
+  if(WI.btab==='_final'){body=`<div class="wi-fin"><div class="hd"><span></span><span>What if</span><span>Real life</span></div>${Object.keys(R.rank).map(Number).sort((a,b)=>a-b).map(k=>{const a=R.rank[k],b=R0.rank[k],c=a!==b;
+      return `<div class="${c?'chg':''}"><span class="k">${k===1?'🏆':k===12?'🚽':anOrd(k)}</span><span class="o">${avatarHTML(a)}${anEsc(a)}</span><span class="o r">${avatarHTML(b)}${anEsc(b)}</span></div>`;}).join('')}</div>`;}
+  else{const G=R.games.filter(g=>g.track===WI.btab),rounds=[...new Set(G.map(g=>g.round))];
+    body=`<div class="wi-brk" style="--n:${Math.max(rounds.length,1)}">${rounds.map(r=>`<div class="wi-rd"><div class="h">${anEsc(r)}${G.find(g=>g.round===r).ws.length>1?' · 2 weeks':` · wk ${G.find(g=>g.round===r).ws[0]}`}</div>${G.filter(g=>g.round===r).map(gm).join('')}</div>`).join('')}</div>`;}
+  $('#wi-brk').innerHTML=`<div class="wi-btabs" role="tablist">${TR.map(([t,l])=>`<button role="tab" class="${WI.btab===t?'on':''}" data-bt="${anEsc(t)}">${l}${chg[t]?'<i title="Different from real life"></i>':''}</button>`).join('')}</div>${body}`;
+  $('#wi-brk').querySelectorAll('[data-bt]').forEach(b=>b.onclick=e=>{e.stopPropagation();WI.btab=b.dataset.bt;wiBracket(X);});
 }
 function wiRipple(X){
   const {R,R0}=X,done=R.done,rows=[],y=X.y;
