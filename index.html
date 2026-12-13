@@ -1020,18 +1020,6 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .wi-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wi-row label{display:flex;align-items:center;gap:8px;font:600 12.5px Inter,system-ui;color:var(--muted)}
 .wi-row select,.an-ctl #wi-season{background:var(--panel);color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font:600 13px Inter,system-ui}
-.wi-res{font-size:12.5px}
-.wi-lu{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 16px 16px}
-.wi-luh{font:800 10.5px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.wi-luh .mut{text-transform:none;letter-spacing:0;font-weight:600;margin-left:4px}
-.wi-pl{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--chalk);border-radius:9px;padding:7px 10px;margin-bottom:5px;font:600 13px Inter,system-ui;cursor:pointer}
-.wi-pl .sl{width:38px;flex:0 0 auto;font:800 10.5px Inter,system-ui;color:var(--muted)}
-.wi-pl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wi-pl b{font-family:Archivo}
-.wi-pl:hover{border-color:var(--line2)}
-.wi-pl.on{border-color:var(--loss);box-shadow:inset 0 0 0 1px var(--loss)}
-.wi-pl.ok{border-color:var(--gold-dim)}
-.wi-pl:disabled{opacity:.4;cursor:default}
 #wi-out:empty{display:none}
 .wi-res-card{padding:16px 16px 4px;background:linear-gradient(135deg,var(--gold-tint2),transparent 60%),var(--panel)}
 .wi-q{font:900 22px/1.15 Archivo;letter-spacing:-.01em;margin-bottom:4px}
@@ -1095,7 +1083,6 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 @media(max-width:700px){.wi-stage{grid-template-columns:1fr}.wi-tbl{border-right:0;border-bottom:1px solid var(--line)}.wi-feed{max-height:300px}}
 @media(max-width:620px){
   .wi-q{font-size:19px}
-  .wi-lu{grid-template-columns:1fr;gap:10px}
   .wi-r{height:32px;padding:0 10px;gap:7px}.wi-r .pf{display:none}
   .wi-tiles{grid-template-columns:1fr 1fr;gap:8px}.wi-tiles .an-tile{padding:10px;gap:8px}.wi-tiles .an-tile .v{font-size:16px}.wi-tiles .an-tile .av{width:28px;height:28px}
   .wi-odds{grid-template-columns:1fr}
@@ -1106,7 +1093,7 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .wi-on{color:var(--muted);font-size:12.5px;margin-left:8px}
 @media(max-width:620px){.wi-own-sm{display:flex}.wi-own{display:none}.wi-on{display:block;margin:8px 0 0}}
 @media(max-width:620px){.wi-tiles .an-tile:last-child:nth-child(odd){grid-column:1/-1}}
-.wi-rip1{font:700 12.5px Inter,system-ui;color:var(--gold-ink);margin:1px 0}
+.wi-big .v{font-size:15px!important;line-height:1.3!important}
 /* WHATIF-CSS-END */
 /* ---------- HOME: alive ---------- */
 .hm-wire{display:flex;align-items:stretch;margin-top:18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);overflow:hidden;height:40px}
@@ -23580,7 +23567,7 @@ var WIE=(function(){
 if(typeof module!=='undefined')module.exports=WIE;
 
 /* ---------- ANALYTICS: What if (injuries, lineup calls, trades) ---------- */
-const WI={data:null,loading:false,err:null,season:null,own:'all',sel:null,showAll:false,lw:null,lo:null,lsel:null,odds:null,play:null};
+const WI={data:null,loading:false,err:null,season:null,own:'all',sel:null,showAll:false,odds:null,play:null};
 const WI_SLOT={0:'QB',2:'RB',4:'WR',6:'TE',16:'D/ST',17:'K',23:'FLEX',20:'Bench',21:'IR'};
 function wiLoad(){
   if(WI.data||WI.loading)return;WI.loading=true;
@@ -23599,7 +23586,7 @@ function wiFinish(r,o){if(!r.rank)return null;const k=Object.keys(r.rank).find(k
 function wiPlace(n,done){if(!n)return '—';if(!done)return anOrd(n);return n===1?'Champion':n===2?'Runner-up':anOrd(n);}
 function wiHead(k){
   const t={'wi-inj':['What if… he stayed healthy?','Pick an injury and replay the season as if he never got hurt. He counts at his healthy average for that season, and he goes into the lineup only where his average beats a starter’s, so no hindsight.'],
-    'wi-line':['What if… you started someone else?','Swap a starter for someone on the bench in any game and replay the rest of the season. The shortlist only shows calls that would have changed more than one game: a title, a playoff spot, seeding, final places or last place.'],
+    'wi-line':['What if… you started someone else?','Every bench decision that would have changed more than that one game. Pick one to see what happens.'],
     'wi-trade':['What if… that trade never happened?','Undo any trade (or let the vetoed one go through) and replay the season. Both teams start their best lineup each week by season average going into that week.']}[k];
   return `<div class="an-head"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="an-ctl"><label>Season <select id="wi-season">${wiYears().map(y=>`<option value="${y}"${y===WI.season?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label></div></div>`;
 }
@@ -23650,27 +23637,16 @@ function wiCalls(y){ // single swaps that flip a lost game AND change something 
   for(const g of c.games){tryGame(g.w,g.lose,g.ws-g.ls,`Wk ${g.w} vs ${g.win}`,0);}
   if(plan&&c.s.thru>=Math.max(...plan.games.map(g=>g.ws[g.ws.length-1])))for(const g of plan.games){if(g.ws.length>1)continue;const L=g.win===g.a?g.b:g.a,m=Math.abs(g.as-g.bs);
     const st=g.track==='Championship bracket'?(g.round==='Championship'?3:g.round==='Semifinals'?2:1):0.5;tryGame(g.ws[0],L,m,`${g.track==='Championship bracket'?g.round:g.track==='Consolation ladder'?'Consolation':g.track} vs ${g.win}`,st);}
-  return WI.callCache[y]=out.sort((a,b)=>b.imp-a.imp||b.stake-a.stake||a.margin-b.margin);
+  return WI.callCache[y]=out.sort((a,b)=>a.w-b.w||a.margin-b.margin);
 }
 function wiLinePick(){
   const y=WI.season,c=WIE.S(y),calls=wiCalls(y),sel=WI.sel&&WI.sel.k==='wi-line'?WI.sel:null;
   const n=WI.showAll?calls.length:Math.min(calls.length,8);
-  const wks=c.weeks;if(WI.lw==null||!wks.includes(WI.lw))WI.lw=wks[0];if(!WI.lo||!c.s.wk[WI.lw][WI.lo])WI.lo=c.owners[0];
-  const row=c.s.wk[WI.lw][WI.lo]||[],nm=p=>anEsc(wiP(p)[1]);
-  const opp=(()=>{const g=c.games.find(g=>g.w===WI.lw&&(g.win===WI.lo||g.lose===WI.lo));if(g)return g.win===WI.lo?`beat ${g.lose} ${g.ws.toFixed(2)}–${g.ls.toFixed(2)}`:`lost to ${g.win} ${g.ls.toFixed(2)}–${g.ws.toFixed(2)}`;const pl=WIE.bracketPlan(y),pg=pl&&pl.games.find(g=>g.ws.includes(WI.lw)&&(g.a===WI.lo||g.b===WI.lo));if(pg){const me=pg.a===WI.lo,ms=me?pg.as:pg.bs,os=me?pg.bs:pg.as,op=me?pg.b:pg.a,lb=pg.track==='Championship bracket'?pg.round:pg.track;return `${pg.win===WI.lo?'beat':'lost to'} ${op} ${ms.toFixed(2)}–${os.toFixed(2)} · ${lb}${pg.ws.length>1?' (2-week total)':''}`;}return 'no game this week';})();
-  const st=row.filter(e=>e[1]!==20&&e[1]!==21).sort((a,b)=>c.s.slots.indexOf(a[1])-c.s.slots.indexOf(b[1])),bn=row.filter(e=>e[1]===20);
-  const ls=WI.lsel;
-  const pr=e=>`<b>${e[2]==null?'—':e[2].toFixed(1)}</b>`;
-  return `<div class="an-card"><h3>Calls that would have changed the season<span class="tag">one bench swap · ${y}</span></h3>
+  const nm=p=>anEsc(wiP(p)[1]);
+  return `<div class="an-card"><h3>Lineup calls in ${y}<span class="tag">one bench swap · in week order</span></h3>
   <div class="an-list wi-pick">${calls.slice(0,n).map((k,i)=>{const on=sel&&sel.w===k.w&&sel.o===k.o&&sel.out===k.out&&sel.in===k.in;
-    return `<div class="fo-tap${on?' sel':''}" data-wi="call" data-i="${i}">${avatarHTML(k.o)}<span><div class="nm">${anEsc(k.o)} <span class="mut">${anEsc(k.label)}${k.stake>=1?' <span class="wi-tagp">playoffs</span>':''}</span></div><div class="wi-rip1">→ ${anEsc(k.rip)}</div><div class="mut">${k.in!=null?`${nm(k.in)} (${(k.pb||0).toFixed(1)}) on the bench over ${nm(k.out)} (${(k.ps||0).toFixed(1)})`:`benching ${nm(k.out)} (${(k.ps||0).toFixed(1)}) for nobody`} · lost by ${k.margin.toFixed(2)}</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No single swap would have flipped a game this season.</div>'}</div>
-  ${calls.length>8?`<button class="wi-more" data-wi="more">${WI.showAll?'Show fewer':`Show all ${calls.length}`}</button>`:''}</div>
-  <div class="an-card"><h3>Make your own call</h3>
-    <div class="wi-row"><label>Week <select id="wi-lw">${wks.map(w=>`<option value="${w}"${w===WI.lw?' selected':''}>Week ${w}${w>c.s.reg?' (playoffs)':''}</option>`).join('')}</select></label>
-    <label>Team <select id="wi-lo">${c.owners.slice().sort((a,b)=>a.localeCompare(b)).map(o=>`<option${o===WI.lo?' selected':''}>${anEsc(o)}</option>`).join('')}</select></label><span class="mut wi-res">${anEsc(WI.lo)} ${anEsc(opp)}</span></div>
-    <div class="wi-lu"><div><div class="wi-luh">Starters <span class="mut">${ls==null?'tap one to bench':''}</span></div>${st.map(e=>`<button class="wi-pl${ls===e[0]?' on':''}" data-wi="lst" data-p="${e[0]}"><span class="sl">${WI_SLOT[e[1]]||''}</span><span class="n">${nm(e[0])}</span>${pr(e)}</button>`).join('')}</div>
-    <div><div class="wi-luh">Bench <span class="mut">${ls!=null?'tap who goes in':''}</span></div>${bn.map(e=>{const ok=ls!=null&&((wiP(e[0])[3]>>>(row.find(r=>r[0]===ls)||[0,99])[1])&1);return `<button class="wi-pl${ok?' ok':''}" data-wi="lbn" data-p="${e[0]}"${ls!=null&&!ok?' disabled':''}><span class="sl">${wiP(e[0])[2]}</span><span class="n">${nm(e[0])}</span>${pr(e)}</button>`;}).join('')}
-    ${ls!=null?`<button class="wi-pl ok" data-wi="lbn" data-p="-1"><span class="sl">—</span><span class="n">Leave the spot empty</span><b>0.0</b></button>`:''}</div></div></div>`;
+    return `<div class="fo-tap${on?' sel':''}" data-wi="call" data-i="${i}">${avatarHTML(k.o)}<span><div class="nm">${anEsc(k.o)} <span class="mut">${anEsc(k.label)}${k.stake>=1?' <span class="wi-tagp">playoffs</span>':''}</span></div><div class="mut">${k.in!=null?`${nm(k.in)} (${(k.pb||0).toFixed(1)}) on the bench over ${nm(k.out)} (${(k.ps||0).toFixed(1)})`:`benching ${nm(k.out)} (${(k.ps||0).toFixed(1)}) for nobody`} · lost by ${k.margin.toFixed(2)}</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No single swap would have flipped a game this season.</div>'}</div>
+  ${calls.length>8?`<button class="wi-more" data-wi="more">${WI.showAll?'Show fewer':`Show all ${calls.length}`}</button>`:''}</div>`;
 }
 function wiTradeList(y){return WI.data.trades.map((t,i)=>({t,i})).filter(r=>r.t[0]===y).sort((a,b)=>a.t[1]-b.t[1]||a.t[7]-b.t[7]);}
 function wiTradePick(){
@@ -23700,17 +23676,13 @@ function wiOutShell(){return `<div class="an-card wi-res-card"><div class="wi-ti
 function wiBind(){
   if(!/^wi-/.test(AN.panel)||!WI.data)return;
   const P=$('#an-panel');
-  const ss=$('#wi-season');if(ss)ss.onchange=()=>{WI.season=+ss.value;WI.sel=null;WI.own='all';WI.showAll=false;WI.lsel=null;WI.lw=null;anRender();};
+  const ss=$('#wi-season');if(ss)ss.onchange=()=>{WI.season=+ss.value;WI.sel=null;WI.own='all';WI.showAll=false;anRender();};
   const wo=$('#wi-own');if(wo)wo.onchange=()=>{WI.own=wo.value;WI.showAll=false;anRender();};
-  const lw=$('#wi-lw');if(lw)lw.onchange=()=>{WI.lw=+lw.value;WI.lsel=null;anRender();};
-  const lo=$('#wi-lo');if(lo)lo.onchange=()=>{WI.lo=lo.value;WI.lsel=null;anRender();};
   P.querySelectorAll('[data-wi]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const d=el.dataset,a=d.wi;let run=false;
     if(a==='own'){WI.own=WI.own===d.v?'all':d.v;WI.showAll=false;}
     else if(a==='more')WI.showAll=!WI.showAll;
     else if(a==='inj'){const p=+d.p;if(WI.sel&&WI.sel.k==='wi-inj'&&WI.sel.p===p&&WI.sel.o===d.o)WI.sel=null;else{WI.sel={k:'wi-inj',y:WI.season,o:d.o,p};run=true;}}
-    else if(a==='call'){const k=wiCalls(WI.season)[+d.i];const same=WI.sel&&WI.sel.k==='wi-line'&&WI.sel.w===k.w&&WI.sel.o===k.o&&WI.sel.out===k.out&&WI.sel.in===k.in;WI.sel=same?null:{k:'wi-line',y:WI.season,w:k.w,o:k.o,out:k.out,in:k.in};WI.lw=k.w;WI.lo=k.o;WI.lsel=null;run=!same;}
-    else if(a==='lst'){const p=+d.p;WI.lsel=WI.lsel===p?null:p;}
-    else if(a==='lbn'){if(WI.lsel==null)return;const p=+d.p;WI.sel={k:'wi-line',y:WI.season,w:WI.lw,o:WI.lo,out:WI.lsel,in:p<0?null:p};WI.lsel=null;run=true;}
+    else if(a==='call'){const k=wiCalls(WI.season)[+d.i];const same=WI.sel&&WI.sel.k==='wi-line'&&WI.sel.w===k.w&&WI.sel.o===k.o&&WI.sel.out===k.out&&WI.sel.in===k.in;WI.sel=same?null:{k:'wi-line',y:WI.season,w:k.w,o:k.o,out:k.out,in:k.in};run=!same;}
     else if(a==='trade'){const i=+d.i;if(WI.sel&&WI.sel.k==='wi-trade'&&WI.sel.i===i)WI.sel=null;else{WI.sel={k:'wi-trade',y:WI.season,i};run=true;}}
     else if(a==='odds'){wiOdds();return;}
     const y0=scrollY;anRender();scrollTo(0,y0);
@@ -23728,7 +23700,9 @@ function wiShow(){
     focus.forEach(o=>{const f0=wiFinish(R0,o),f1=wiFinish(R,o);tiles.push(wiTile(o,wiPlace(f1,1),f0===f1?'same finish as real life':`real: ${wiPlace(f0,1)}`,f0!==f1,o));});
     const l0=R0.rank[12],l1=R.rank[12];if(l0!==l1)tiles.push(wiTile('Last place',l1,`real: ${l0}`,true));}
   else focus.forEach(o=>{const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;tiles.push(wiTile(o,`${sh(b)} place`,a===b?'same spot as real life':`real: ${sh(a)}`,a!==b,o));});
+  const bigChg=tiles.some(t=>t.includes('wi-chg'));
   focus.forEach(o=>{const a=R0.st.rec[o],b=R.st.rec[o];tiles.push(wiTile(`${o}’s record`,`${b.w}–${b.l}`,(a.w===b.w?'same as real life':`real: ${a.w}–${a.l}`)+` · ${anSign(b.pf-a.pf)} pts`,a.w!==b.w));});
+  if(!bigChg){const rp=wiRipple1(R0,R,focus[0]);if(rp)tiles.splice(1,0,`<div class="an-tile wi-chg wi-big"><div style="min-width:0"><div class="k">Biggest change</div><div class="v">${anEsc(rp[1])}</div></div></div>`);}
   $('#wi-tiles').innerHTML=tiles.slice(0,4).join('');
   wiRipple(X);$('#wi-note').textContent=X.note+(done?'':' The playoffs haven’t been played yet.');
   if(WI.sel.k==='wi-inj'){$('#wi-odds-card').hidden=false;$('#wi-odds').innerHTML=WI.odds&&WI.odds.key===wiKey()?WI.odds.html:`<div class="an-det"><button class="wi-more" data-wi="odds" style="margin:0">Run 2,000 seasons</button> <span class="wi-on">His score each week is drawn from his real ${y} healthy games instead of his average.</span></div>`;
@@ -23824,7 +23798,7 @@ function wiRoute(k,rest){ // rest from the URL, applied once the data is in
   WI.pending=null;if(!rest||!rest.length)return;
   const apply=()=>{const y=+rest[0];if(!WI.data.seasons[y])return;WI.season=y;WI.own='all';WI.showAll=false;
     if(k==='wi-inj'&&rest[1]&&rest[2]){const p=wiPid(rest[2]);if(p>=0&&WI.data.seasons[y].inj.some(r=>r[0]===rest[1]&&r[1]===p))WI.sel={k,y,o:rest[1],p};}
-    else if(k==='wi-line'&&rest[3]){const w=+rest[1],o=rest[2],out=wiPid(rest[3]),inn=rest[4]&&rest[4]!=='0'?wiPid(rest[4]):null;if(out>=0)WI.sel={k,y,w,o,out,in:inn};WI.lw=w;WI.lo=o;}
+    else if(k==='wi-line'&&rest[3]){const w=+rest[1],o=rest[2],out=wiPid(rest[3]),inn=rest[4]&&rest[4]!=='0'?wiPid(rest[4]):null;if(out>=0)WI.sel={k,y,w,o,out,in:inn};}
     else if(k==='wi-trade'&&rest[1]){const L=wiTradeList(y);const r=rest[1]==='vetoed'?L.find(r=>r.t[6]):L[+rest[1]-1];if(r)WI.sel={k,y,i:r.i};}};
   if(WI.data)apply();else WI.pending=apply;
 }
