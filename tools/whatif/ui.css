@@ -128,3 +128,4 @@
 .wi-st .s{color:var(--muted);font-size:12px;margin-top:2px}
 .wi-chmore{margin:0 0 12px 70px}
 @media(max-width:620px){.wi-st{grid-template-columns:16px 40px 1fr}.wi-chmore{margin-left:0}.wi-imp i{width:5px;height:13px}.wi-rank{width:20px;font-size:13px}}
+.wi-toph .an-chip,.wi-own .an-chip[data-v="all"]{padding:5px 12px;justify-content:center}
