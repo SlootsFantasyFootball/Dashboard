@@ -34,7 +34,7 @@ PLAYED = {y: {} for y in YEARS}   # PLAYED[y][(w,pid)] = had any game stats that
 for y in YEARS:
     for w, T in E[y]['weeks'].items():
         for t, L in T.items():
-            for e in L: PLAYED[y][(int(w), e[0])] = bool(e[7]) if len(e) > 7 and e[7] is not None else (e[2] not in (None, 0))
+            for e in L: PLAYED[y][(int(w), e[0])] = (e[7] or 0) > 1 if len(e) > 7 and e[7] is not None else (e[2] not in (None, 0))   # stat-entry count: 0 (2019+) or 1 (2018) = no game
 SLOTS = {y: {int(k): v for k, v in E[y]['settings']['slots'].items() if v and int(k) not in (20, 21)} for y in YEARS}
 # real game scores and schedule (regular season) from the site
 SCORE = {}; SCHED = defaultdict(list)
