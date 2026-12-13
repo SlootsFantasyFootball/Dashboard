@@ -35,5 +35,4 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 ## Results page
 Headline tiles, season replay (animated standings + changed games), **How it happened** (`WIE.chain`: the change,
 flipped games, seed changes, playoff/consolation games with a different winner, final places), Playoffs & final places
-(Championship · Places 3–6 · Consolation · Final standings), ripple effects, odds (injuries), share link and
-**Share image** (1080-wide PNG drawn on a canvas; phone share sheet, download on desktop).
+(Championship · Places 3–6 · Consolation · Final standings), ripple effects, odds (injuries). The address bar follows the scenario, so a copied URL reopens it.

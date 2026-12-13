@@ -87,8 +87,7 @@ function wiOutShell(){return `<div class="an-card wi-res-card"><div class="wi-ti
   <div class="an-card" id="wi-brk-card" hidden><h3>Playoffs &amp; final places<span class="tag">gold = different from real life</span></h3><div class="wi-brk" id="wi-brk"></div></div>
   <div class="an-card" id="wi-chain-card" hidden><h3>How it happened<span class="tag">one change, step by step</span></h3><div class="wi-chain" id="wi-chain"></div></div>
   <div class="an-card" id="wi-rip-card"><h3>Ripple effects</h3><div class="an-list" id="wi-rip"></div><div class="an-note" id="wi-note"></div></div>
-  <div class="an-card" id="wi-odds-card" hidden><h3>Odds<span class="tag">2,000 replays, his score drawn from his healthy games</span></h3><div id="wi-odds"></div></div>
-  <div class="wi-share"><button class="an-share" id="wi-img" type="button"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="7" r="1.3" fill="currentColor"/><path d="M3 12l3.5-3.5 2.5 2.5 2-2L14 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Share image</span></button>${anShare()}</div>`;}
+  <div class="an-card" id="wi-odds-card" hidden><h3>Odds<span class="tag">2,000 replays, his score drawn from his healthy games</span></h3><div id="wi-odds"></div></div>`;}
 function wiBind(){
   if(!/^wi-/.test(AN.panel)||!WI.data)return;
   const P=$('#an-panel');
@@ -122,7 +121,7 @@ function wiShow(){
   focus.forEach(o=>{const a=R0.st.rec[o],b=R.st.rec[o];tiles.push(wiTile(`${o}’s record`,`${b.w}–${b.l}`,(a.w===b.w?'same as real life':`real: ${a.w}–${a.l}`)+` · ${anSign(b.pf-a.pf)} pts`,a.w!==b.w));});
   if(!bigChg){const rp=wiRipple1(R0,R,focus[0]);if(rp)tiles.splice(1,0,`<div class="an-tile wi-chg wi-big"><div style="min-width:0"><div class="k">Biggest change</div><div class="v">${anEsc(rp[1])}</div></div></div>`);}
   $('#wi-tiles').innerHTML=tiles.slice(0,4).join('');
-  WI.last=X;wiChain(X);const ib=$('#wi-img');if(ib)ib.onclick=e=>{e.stopPropagation();wiImage(X,ib);};
+  WI.last=X;wiChain(X);
   if(WI.jump){WI.jump=false;setTimeout(()=>{const o=$('#wi-out');if(o)o.scrollIntoView({behavior:'smooth',block:'start'});},60);}
   wiRipple(X);$('#wi-note').textContent=X.note+(done?'':' The playoffs haven’t been played yet.');
   if(WI.sel.k==='wi-inj'){$('#wi-odds-card').hidden=false;$('#wi-odds').innerHTML=WI.odds&&WI.odds.key===wiKey()?WI.odds.html:`<div class="an-det"><button class="wi-more" data-wi="odds" style="margin:0">Run 2,000 seasons</button> <span class="wi-on">His score each week is drawn from his real ${y} healthy games instead of his average.</span></div>`;
@@ -139,48 +138,6 @@ function wiChain(X){
   const full=WI.chainAll,cut=8,show=full||st.length<=cut?st:st.slice(0,cut-1).concat(st.slice(-1));
   $('#wi-chain').innerHTML=show.map((x,i)=>`${!full&&st.length>cut&&i===cut-1?`<button class="wi-more wi-chmore" data-ch="1">Show all ${st.length} steps</button>`:''}<div class="wi-st k-${x.k}"><span class="dot"></span><span class="wk">${x.w?'Wk '+x.w:x.k==='final'?'End':''}</span><div><div class="t">${anEsc(x.t)}</div>${x.s?`<div class="s">${anEsc(x.s)}</div>`:''}</div></div>`).join('')+(full&&st.length>cut?`<button class="wi-more wi-chmore" data-ch="0">Show fewer</button>`:'');
   $('#wi-chain').querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>{e.stopPropagation();WI.chainAll=b.dataset.ch==='1';wiChain(X);});
-}
-/* ----- shareable image ----- */
-async function wiImage(X,btn){
-  const lbl=btn.querySelector('span'),old=lbl.textContent;lbl.textContent='Making image…';
-  try{
-    const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-    try{await Promise.all(['900 64px Archivo','700 30px Archivo','600 28px Inter','800 22px Inter'].map(f=>document.fonts.load(f)));}catch(e){}
-    const img=o=>new Promise(r=>{if(!AVATARS[o])return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=AVATARS[o];});
-    const GOLD='#e3b341',INK='#f4f1ea',MUT='#9a9aa3',BG='#0f1115';
-    g.fillStyle=BG;g.fillRect(0,0,W,H);
-    const rg=g.createRadialGradient(W-120,80,40,W-120,80,760);rg.addColorStop(0,'rgba(227,179,65,.28)');rg.addColorStop(1,'rgba(227,179,65,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
-    const av=async(o,x,y,r)=>{const im=await img(o);g.save();g.beginPath();g.arc(x+r,y+r,r,0,7);g.closePath();g.fillStyle='#2a2c33';g.fill();if(im){g.clip();g.drawImage(im,x,y,r*2,r*2);}else{g.fillStyle=INK;g.font=`800 ${r}px Archivo, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText((o||'?')[0],x+r,y+r+2);g.textAlign='left';g.textBaseline='alphabetic';}g.restore();};
-    const wrap=(t,x,y,mw,lh,max)=>{const w=t.split(' ');let line='',n=0;for(let i=0;i<w.length;i++){const tt=line?line+' '+w[i]:w[i];if(g.measureText(tt).width>mw&&line){g.fillText(line,x,y);y+=lh;line=w[i];if(++n>=max-1){const rest=w.slice(i).join(' ');let s=rest;while(g.measureText(s+'…').width>mw&&s.length)s=s.slice(0,-1);g.fillText(s+(s!==rest?'…':''),x,y);return y+lh;}}else line=tt;}g.fillText(line,x,y);return y+lh;};
-    let y=96;g.fillStyle=GOLD;g.font='800 24px Inter, sans-serif';g.fillText('SLOOTS FANTASY FOOTBALL  ·  WHAT IF',72,y);
-    y+=56;g.fillStyle=MUT;g.font='600 28px Inter, sans-serif';const kind={'wi-inj':'Injury','wi-line':'Lineup call','wi-trade':'Trade'}[WI.sel.k];g.fillText(`${kind} · ${X.y}${WI.sel.k==='wi-line'?' · week '+WI.sel.w:''}`,72,y);
-    y+=86;g.fillStyle=INK;g.font='900 66px Archivo, sans-serif';y=wrap(X.title,72,y,W-144,76,4);
-    y+=18;g.fillStyle='rgba(255,255,255,.12)';g.fillRect(72,y,W-144,2);y+=56;
-    const {R,R0}=X,rows=[];
-    if(R.done){if(R.rank[1]!==R0.rank[1])rows.push(['Champion',R.rank[1],R0.rank[1]]);
-      X.focus.forEach(o=>{const a=WIE.finish(R0,o),b=WIE.finish(R,o);if(a!==b)rows.push([o,b===1?'Champion':b===12?'Last place':WIE.ord(b),a===1?'Champion':a===12?'Last place':WIE.ord(a),o]);});
-      if(R.rank[12]!==R0.rank[12])rows.push(['Last place',R.rank[12],R0.rank[12]]);
-      if(!rows.length){const h=WIE.headline(R0,R,X.focus[0]);rows.push(['Biggest change',h?h[1]:'Nothing changes','',null,1]);}}
-    else X.focus.forEach(o=>{const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;rows.push([o+' (standings)',WIE.ord(b),WIE.ord(a),o]);});
-    for(const r of rows.slice(0,3)){g.fillStyle=MUT;g.font='800 22px Inter, sans-serif';g.fillText(r[0].toUpperCase(),72,y);y+=20;
-      if(r[4]){g.fillStyle=GOLD;g.font='800 40px Archivo, sans-serif';y=wrap(r[1],72,y+40,W-144,48,2)+10;continue;}
-      const isO=!!DB.alltime[r[1]]&&!r[3];
-      if(isO){await av(r[1],72,y+8,38);}else if(r[3]){await av(r[3],72,y+8,38);}
-      g.fillStyle=GOLD;g.font='900 50px Archivo, sans-serif';g.fillText(r[1],72+92,y+64);const wv=g.measureText(r[1]).width;
-      g.fillStyle=MUT;g.font='600 28px Inter, sans-serif';g.fillText(`real life: ${r[2]}`,72+92+wv+24,y+62);y+=140;}
-    const steps=(X.steps||[]).filter(s=>s.k!=='cause'&&s.k!=='final');
-    if(steps.length&&y<H-260){g.fillStyle='rgba(255,255,255,.12)';g.fillRect(72,y,W-144,2);y+=54;g.fillStyle=MUT;g.font='800 22px Inter, sans-serif';g.fillText('HOW IT HAPPENED',72,y);y+=18;
-      const key=steps.filter(s=>s.k==='game'&&/^(Championship|Last-place game|Semifinals)/.test(s.t)),pick=[...steps.filter(s=>s.k==='flip').slice(0,1),...key.slice(-2),...steps.filter(s=>s.k==='flip').slice(1),...steps.filter(s=>s.k==='game'&&!key.includes(s))].slice(0,3);
-      for(const s of pick){if(y>H-230)break;g.fillStyle=GOLD;g.beginPath();g.arc(84,y+30,7,0,7);g.fill();g.fillStyle=INK;g.font='700 30px Archivo, sans-serif';y=wrap((s.w?'Wk '+s.w+' · ':'')+s.t,108,y+40,W-180,38,2);g.fillStyle=MUT;g.font='500 24px Inter, sans-serif';y=wrap(s.s,108,y,W-180,30,1)+14;}}
-    const H2=Math.min(H,Math.max(1080,y+190)),out=document.createElement('canvas');out.width=W;out.height=H2;const o2=out.getContext('2d');o2.drawImage(cv,0,0);
-    o2.fillStyle='rgba(255,255,255,.12)';o2.fillRect(72,H2-118,W-144,2);o2.fillStyle=MUT;o2.font='600 24px Inter, sans-serif';o2.fillText('slootsfantasyfootball.github.io/Dashboard',72,H2-66);
-    o2.fillStyle=GOLD;o2.font='800 24px Inter, sans-serif';o2.textAlign='right';o2.fillText('Replay it yourself ›',W-72,H2-66);
-    const blob=await new Promise(r=>out.toBlob(r,'image/png'));const name=`what-if-${X.y}.png`,file=new File([blob],name,{type:'image/png'});
-    const url=location.href.split('#')[0]+anHash();
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:X.title,text:url});}catch(e){}lbl.textContent=old;return;}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
-    lbl.textContent='Image saved';setTimeout(()=>lbl.textContent=old,1800);
-  }catch(e){lbl.textContent='Couldn’t make image';setTimeout(()=>lbl.textContent=old,2000);}
 }
 function wiTile(k,v,sub,chg,o){return `<div class="an-tile${chg?' wi-chg':''}">${o||DB.alltime[v]?avatarHTML(o||v):''}<div style="min-width:0"><div class="k">${anEsc(k)}</div><div class="v">${anEsc(v||'—')}</div><div class="s">${anEsc(sub)}</div></div></div>`;}
 function wiKey(){const s=WI.sel;return s?[s.k,s.y,s.o,s.p,s.w,s.out,s.in,s.i].join('|'):'';}
