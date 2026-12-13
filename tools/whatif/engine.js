@@ -125,6 +125,69 @@ var WIE=(function(){
     out.pt=c.s.pt;out.done=!!out.rank;
     return out;
   }
-  return {init,S,replay,injury,injuryFast,lineupCall,trade,standings,bracketPlan,avgBefore,lineup,ruleScore};
+
+  /* ---------- shared story helpers (used by the page and by top.js) ---------- */
+  const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+  const finish=(r,o)=>{if(!r.rank)return null;const k=Object.keys(r.rank).find(k=>r.rank[k]===o);return k?+k:null;};
+  function headline(R0,R,o){ // biggest single consequence beyond one game, or null → [weight, text]
+    const pl=n=>n===1?'wins the title':n===2?'finishes runner-up':`finishes ${ord(n)}`;
+    if(R.rank&&R0.rank){
+      if(R.rank[1]!==R0.rank[1])return [100,`${R.rank[1]} wins the title instead of ${R0.rank[1]}`];
+      const P0=new Set(R0.st.order.slice(0,R0.pt)),P1=new Set(R.st.order.slice(0,R.pt));
+      const inn=[...P1].find(t=>!P0.has(t));if(inn)return [60,`${inn} makes the playoffs instead of ${[...P0].find(t=>!P1.has(t))}`];
+      if(R.rank[12]!==R0.rank[12])return [50,`${R0.rank[12]} avoids last place (${R.rank[12]} finishes last)`];
+      const f0=finish(R0,o),f1=finish(R,o);if(f0!==f1)return [30,`${o} ${pl(f1)} instead of ${ord(f0)}`];
+      const ch=Object.keys(R.rank).filter(k=>R.rank[k]!==R0.rank[k]);if(ch.length)return [25,`${R.rank[ch[0]]} finishes ${ord(+ch[0])} instead of ${R0.rank[ch[0]]}`];
+      const s0=R0.st.order.slice(0,R0.pt).join(),s1=R.st.order.slice(0,R.pt).join();
+      if(s0!==s1){const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;return [20,a!==b&&b<=R.pt?`${o} moves to the ${b} seed (was ${a})`:'playoff seeding changes'];}
+    }else if(R.st&&R0.st){const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;if(a!==b)return [20,`${o} moves to ${ord(b)} in the standings (now ${ord(a)})`];}
+    return null;
+  }
+  function drama(R0,R,focus){ // how big a change is, for ranking scenarios
+    if(!R.rank||!R0.rank)return 0;let s=0;const AT=DB.alltime||{};
+    if(R.rank[1]!==R0.rank[1]){s+=100;if(!(AT[R.rank[1]]||{}).champs)s+=15;if(((AT[R0.rank[1]]||{}).champs||0)<=1)s+=15;}
+    if(R.rank[12]!==R0.rank[12]){s+=40;if(((AT[R0.rank[12]]||{}).loser||0)<=1)s+=10;}
+    const P0=new Set(R0.st.order.slice(0,R0.pt));s+=20*R.st.order.slice(0,R.pt).filter(t=>!P0.has(t)).length;
+    for(const k in R.rank){const o=R.rank[k],f0=finish(R0,o);s+=Math.abs(f0-k)*(focus.includes(o)?2:1);}
+    return s;
+  }
+  function calls(y){ // single bench swaps that flip a lost game and change something beyond it
+    const c=S(y);if(c.calls)return c.calls;const out=[],plan=bracketPlan(y),R0=replay(y,{},{fast:1});
+    const tryGame=(w,o,margin,label,stake)=>{const row=c.s.wk[w]&&c.s.wk[w][o];if(!row)return;let best=null;
+      const st=row.filter(e=>e[1]!==20&&e[1]!==21),bn=row.filter(e=>e[1]===20);
+      for(const s of st){for(const b of bn){if(!elig(b[0],s[1]))continue;const g=(b[2]||0)-(s[2]||0);if(g>margin&&(!best||g>best.g))best={g,s,b};}
+        if((s[2]||0)<0&&-(s[2]||0)>margin&&(!best||-(s[2]||0)>best.g))best={g:-(s[2]||0),s,b:null};}
+      if(!best)return;const R=replay(y,{[w]:{[o]:best.g}},{fast:1}),rip=headline(R0,R,o);if(!rip)return;
+      out.push({w,o,out:best.s[0],in:best.b?best.b[0]:null,g:best.g,margin,label,stake,ps:best.s[2],pb:best.b?best.b[2]:0,rip:rip[1],imp:rip[0],drama:drama(R0,R,[o])});};
+    for(const g of c.games)tryGame(g.w,g.lose,g.ws-g.ls,`Wk ${g.w} vs ${g.win}`,0);
+    if(plan&&c.s.thru>=Math.max(...plan.games.map(g=>g.ws[g.ws.length-1])))for(const g of plan.games){if(g.ws.length>1)continue;const L=g.win===g.a?g.b:g.a,m=Math.abs(g.as-g.bs);
+      const st=g.track==='Championship bracket'?(g.round==='Championship'?3:g.round==='Semifinals'?2:1):0.5;
+      tryGame(g.ws[0],L,m,`${g.track==='Championship bracket'?g.round:g.track==='Consolation ladder'?'Consolation':'Placement game'} vs ${g.win}`,st);}
+    return c.calls=out.sort((a,b)=>a.w-b.w||a.margin-b.margin);
+  }
+  function chain(R0,R){ // step-by-step story of how the change spread
+    const steps=[],f1=v=>v.toFixed(1);
+    for(const r of R.st.res.filter(r=>r.flip)){const W=r.win,L=W===r.a?r.b:r.a,sw=W===r.a?r.sa:r.sb,sl=W===r.a?r.sb:r.sa;
+      steps.push({k:'flip',w:r.w,t:`${W} beats ${L} ${f1(sw)}–${f1(sl)}`,s:`Real life: ${r.a} won ${f1(r.ra)}–${f1(r.rb)}`});}
+    if(R.done&&R0.done){
+      const pt=R.pt,o0=R0.st.order,o1=R.st.order,P0=new Set(o0.slice(0,pt)),P1=new Set(o1.slice(0,pt));
+      const inn=o1.slice(0,pt).filter(t=>!P0.has(t)),out=o0.slice(0,pt).filter(t=>!P1.has(t));
+      const mv=a=>a.map(t=>`${t} ${ord(o1.indexOf(t)+1)} (was ${ord(o0.indexOf(t)+1)})`).join(', ');
+      if(inn.length)steps.push({k:'seed',t:`${inn.join(' and ')} make${inn.length>1?'':'s'} the playoffs; ${out.join(' and ')} miss${out.length>1?'':'es'} out`,s:'Seeds: '+mv(o1.slice(0,pt).filter(t=>o1.indexOf(t)!==o0.indexOf(t)))});
+      else{const m=o1.slice(0,pt).filter(t=>o1.indexOf(t)!==o0.indexOf(t));if(m.length)steps.push({k:'seed',t:'Playoff seeds change',s:mv(m)});}
+      const mb=o1.slice(pt).filter(t=>o1.indexOf(t)!==o0.indexOf(t)&&!out.includes(t));if(mb.length)steps.push({k:'seed',t:'Consolation seeds change',s:mv(mb)});
+      const same=g=>g.win===g.real.win&&((g.a===g.real.a&&g.b===g.real.b)||(g.a===g.real.b&&g.b===g.real.a));
+      for(const g of R.games){if(same(g)||g.win===g.real.win)continue;   /* same winner in that slot = noise */
+        const d=R.decides[g.gi]||{},L=g.win===g.a?g.b:g.a,sw=g.win===g.a?g.sa:g.sb,sl=g.win===g.a?g.sb:g.sa;
+        const lbl=g.track==='Championship bracket'?(g.round==='Championship'?'Championship':g.round):d.w?(d.l===12?'Last-place game':`For ${ord(d.w)}`):g.track==='Consolation ladder'?'Consolation':'Placement game';
+        const rl=g.real.win===g.real.a?g.real.b:g.real.a;
+        steps.push({k:'game',w:g.ws[0],t:`${lbl}: ${g.win} beats ${L} ${f1(sw)}–${f1(sl)}`,s:`Real life: ${g.real.win} beat ${rl}`});}
+      const fin=[];for(const k of Object.keys(R.rank).map(Number).sort((a,b)=>a-b)){const o=R.rank[k],f0=finish(R0,o);if(f0===k)continue;
+        fin.push(k===1?`${o} wins the title`:k===12?`${o} finishes last (was ${ord(f0)})`:`${o} ${ord(k)} (was ${f0===1?'champion':ord(f0)})`);}
+      if(fin.length)steps.push({k:'final',t:'Final standings',s:fin.join(' · ')});
+    }
+    return steps;
+  }
+  return {headline,drama,calls,chain,ord,finish,init,S,replay,injury,injuryFast,lineupCall,trade,standings,bracketPlan,avgBefore,lineup,ruleScore};
 })();
 if(typeof module!=='undefined')module.exports=WIE;

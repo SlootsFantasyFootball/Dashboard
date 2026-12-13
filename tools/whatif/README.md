@@ -15,9 +15,12 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 - `ui.js`, `ui.css` — the Analytics panels (`wi-inj`, `wi-line`, `wi-trade`).
 - `embed.py` — copies engine/ui/css into index.html between `WHATIF-*-START/END` markers (re-runnable).
   `--inline data/whatif.json out.html` writes a self-contained preview copy (data inside the page).
+- `top.js` — replays every injury, lineup call and trade in completed seasons, scores how much each changes
+  (titles, last place, playoff spots, final places; `WIE.drama`) and stores the top 60 in whatif.json as `top`
+  for the **Biggest** tab (questions only; no outcomes shown before you open one).
 - `test.js` — a replay with no changes must reproduce every real season (scores, every playoff game,
   places 1–12, shotguns); also prints the three reference scenarios.
-- `run.sh` — build + embed + test. Part of the weekly refresh (tools/WEEKLY-REFRESH.md step 3b).
+- `run.sh` — build + top + embed + test. Part of the weekly refresh (tools/WEEKLY-REFRESH.md step 3b).
 
 ## Rules shown to users
 - Injury: weeks he missed while on that roster (byes and the non-injury absences in `EXCL` left out; if he was
@@ -28,3 +31,9 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
   from the same rule on their real rosters is added to the real score. Later moves stay as they happened.
 - Lineup call: that week's score changes by bench − starter; everything else is real.
 - Odds (injuries): 2,000 replays with his score drawn from his real healthy games that season.
+
+## Results page
+Headline tiles, season replay (animated standings + changed games), **How it happened** (`WIE.chain`: the change,
+flipped games, seed changes, playoff/consolation games with a different winner, final places), Playoffs & final places
+(Championship · Places 3–6 · Consolation · Final standings), ripple effects, odds (injuries), share link and
+**Share image** (1080-wide PNG drawn on a canvas; phone share sheet, download on desktop).
