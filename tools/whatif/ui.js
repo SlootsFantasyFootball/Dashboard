@@ -18,7 +18,7 @@ function wiFinish(r,o){if(!r.rank)return null;const k=Object.keys(r.rank).find(k
 function wiPlace(n,done){if(!n)return '—';if(!done)return anOrd(n);return n===1?'Champion':n===2?'Runner-up':anOrd(n);}
 function wiHead(k){
   const t={'wi-inj':['What if… he stayed healthy?','Pick an injury and replay the season as if he never got hurt. He counts at his healthy average for that season, and he goes into the lineup only where his average beats a starter’s, so no hindsight.'],
-    'wi-line':['What if… you started someone else?','Swap a starter for someone on the bench in any game and replay the rest of the season. The shortlist shows calls that would have flipped a result.'],
+    'wi-line':['What if… you started someone else?','Swap a starter for someone on the bench in any game and replay the rest of the season. The shortlist only shows calls that would have changed more than one game: a title, a playoff spot, seeding, final places or last place.'],
     'wi-trade':['What if… that trade never happened?','Undo any trade (or let the vetoed one go through) and replay the season. Both teams start their best lineup each week by season average going into that week.']}[k];
   return `<div class="an-head"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="an-ctl"><label>Season <select id="wi-season">${wiYears().map(y=>`<option value="${y}"${y===WI.season?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label></div></div>`;
 }
@@ -42,17 +42,34 @@ function wiInjPick(){
     return `<div class="fo-tap${on?' sel':''}" data-wi="inj" data-o="${anEsc(c.o)}" data-p="${c.p}">${avatarHTML(c.o)}<span><div class="nm">${anEsc(P[1])} <span class="mut">${P[2]}</span></div><div class="mut">${anEsc(c.o)} · missed ${wiWk(c.ws)} · ${c.h.toFixed(1)} pts a game healthy</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No injuries to show.</div>'}</div>
   ${L.length>10?`<button class="wi-more" data-wi="more">${WI.showAll?'Show fewer':`Show all ${L.length}`}</button>`:''}</div>`;
 }
-function wiCalls(y){ // single swaps that flip a lost game, best stories first
-  const c=WIE.S(y),out=[],plan=WIE.bracketPlan(y),SL=WI_SLOT;
+function wiRipple1(R0,R,o){ // short headline of what one change does beyond a single game, or null
+  const pl=n=>n===1?'wins the title':n===2?'finishes runner-up':`finishes ${anOrd(n)}`;
+  if(R.rank&&R0.rank){
+    if(R.rank[1]!==R0.rank[1])return [100,`${R.rank[1]} wins the title instead of ${R0.rank[1]}`];
+    const P0=new Set(R0.st.order.slice(0,R0.pt)),P1=new Set(R.st.order.slice(0,R.pt));
+    const inn=[...P1].find(t=>!P0.has(t));if(inn)return [60,`${inn} makes the playoffs instead of ${[...P0].find(t=>!P1.has(t))}`];
+    if(R.rank[12]!==R0.rank[12])return [50,`${R0.rank[12]} avoids last place (${R.rank[12]} finishes last)`];
+    const f0=wiFinish(R0,o),f1=wiFinish(R,o);if(f0!==f1)return [30,`${o} ${pl(f1)} instead of ${anOrd(f0)}`];
+    const ch=Object.keys(R.rank).filter(k=>R.rank[k]!==R0.rank[k]);if(ch.length)return [25,`${R.rank[ch[0]]} finishes ${anOrd(+ch[0])} instead of ${R0.rank[ch[0]]}`];
+    const s0=R0.st.order.slice(0,R0.pt).join(),s1=R.st.order.slice(0,R.pt).join();
+    if(s0!==s1){const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;return [20,a!==b&&b<=R.pt?`${o} moves to the ${b} seed (was ${a})`:'playoff seeding changes'];}
+  }else{const a=R0.st.order.indexOf(o)+1,b=R.st.order.indexOf(o)+1;if(a!==b)return [20,`${o} moves to ${anOrd(b)} in the standings (now ${anOrd(a)})`];}
+  return null;
+}
+function wiCalls(y){ // single swaps that flip a lost game AND change something beyond that game
+  WI.callCache=WI.callCache||{};if(WI.callCache[y])return WI.callCache[y];
+  const c=WIE.S(y),out=[],plan=WIE.bracketPlan(y),R0=WIE.replay(y,{},{fast:1});
   const tryGame=(w,o,margin,label,stake)=>{const row=c.s.wk[w]&&c.s.wk[w][o];if(!row)return;let best=null;
     const st=row.filter(e=>e[1]!==20&&e[1]!==21),bn=row.filter(e=>e[1]===20);
     for(const s of st){for(const b of bn){if(!((wiP(b[0])[3]>>>s[1])&1))continue;const g=(b[2]||0)-(s[2]||0);if(g>margin&&(!best||g>best.g))best={g,s,b};}
       if((s[2]||0)<0&&-(s[2]||0)>margin&&(!best||-(s[2]||0)>best.g))best={g:-(s[2]||0),s,b:null};}
-    if(best)out.push({w,o,out:best.s[0],in:best.b?best.b[0]:null,g:best.g,margin,label,stake,ps:best.s[2],pb:best.b?best.b[2]:0});};
+    if(!best)return;
+    const R=WIE.replay(y,{[w]:{[o]:best.g}},{fast:1}),rip=wiRipple1(R0,R,o);if(!rip)return;
+    out.push({w,o,out:best.s[0],in:best.b?best.b[0]:null,g:best.g,margin,label,stake,ps:best.s[2],pb:best.b?best.b[2]:0,rip:rip[1],imp:rip[0]});};
   for(const g of c.games){tryGame(g.w,g.lose,g.ws-g.ls,`Wk ${g.w} vs ${g.win}`,0);}
-  if(plan)for(const g of plan.games){if(g.ws.length>1)continue;const L=g.win===g.a?g.b:g.a,m=Math.abs(g.as-g.bs);
+  if(plan&&c.s.thru>=Math.max(...plan.games.map(g=>g.ws[g.ws.length-1])))for(const g of plan.games){if(g.ws.length>1)continue;const L=g.win===g.a?g.b:g.a,m=Math.abs(g.as-g.bs);
     const st=g.track==='Championship bracket'?(g.round==='Championship'?3:g.round==='Semifinals'?2:1):0.5;tryGame(g.ws[0],L,m,`${g.track==='Championship bracket'?g.round:g.track==='Consolation ladder'?'Consolation':g.track} vs ${g.win}`,st);}
-  return out.sort((a,b)=>b.stake-a.stake||a.margin-b.margin);
+  return WI.callCache[y]=out.sort((a,b)=>b.imp-a.imp||b.stake-a.stake||a.margin-b.margin);
 }
 function wiLinePick(){
   const y=WI.season,c=WIE.S(y),calls=wiCalls(y),sel=WI.sel&&WI.sel.k==='wi-line'?WI.sel:null;
@@ -63,9 +80,9 @@ function wiLinePick(){
   const st=row.filter(e=>e[1]!==20&&e[1]!==21).sort((a,b)=>c.s.slots.indexOf(a[1])-c.s.slots.indexOf(b[1])),bn=row.filter(e=>e[1]===20);
   const ls=WI.lsel;
   const pr=e=>`<b>${e[2]==null?'—':e[2].toFixed(1)}</b>`;
-  return `<div class="an-card"><h3>Calls that would have flipped a result<span class="tag">one bench swap · ${y}</span></h3>
+  return `<div class="an-card"><h3>Calls that would have changed the season<span class="tag">one bench swap · ${y}</span></h3>
   <div class="an-list wi-pick">${calls.slice(0,n).map((k,i)=>{const on=sel&&sel.w===k.w&&sel.o===k.o&&sel.out===k.out&&sel.in===k.in;
-    return `<div class="fo-tap${on?' sel':''}" data-wi="call" data-i="${i}">${avatarHTML(k.o)}<span><div class="nm">${anEsc(k.o)} <span class="mut">${anEsc(k.label)}${k.stake>=1?' <span class="wi-tagp">playoffs</span>':''}</span></div><div class="mut">${k.in!=null?`${nm(k.in)} (${(k.pb||0).toFixed(1)}) on the bench over ${nm(k.out)} (${(k.ps||0).toFixed(1)})`:`benching ${nm(k.out)} (${(k.ps||0).toFixed(1)}) for nobody`} · lost by ${k.margin.toFixed(2)}</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No single swap would have flipped a game this season.</div>'}</div>
+    return `<div class="fo-tap${on?' sel':''}" data-wi="call" data-i="${i}">${avatarHTML(k.o)}<span><div class="nm">${anEsc(k.o)} <span class="mut">${anEsc(k.label)}${k.stake>=1?' <span class="wi-tagp">playoffs</span>':''}</span></div><div class="wi-rip1">→ ${anEsc(k.rip)}</div><div class="mut">${k.in!=null?`${nm(k.in)} (${(k.pb||0).toFixed(1)}) on the bench over ${nm(k.out)} (${(k.ps||0).toFixed(1)})`:`benching ${nm(k.out)} (${(k.ps||0).toFixed(1)}) for nobody`} · lost by ${k.margin.toFixed(2)}</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No single swap would have flipped a game this season.</div>'}</div>
   ${calls.length>8?`<button class="wi-more" data-wi="more">${WI.showAll?'Show fewer':`Show all ${calls.length}`}</button>`:''}</div>
   <div class="an-card"><h3>Make your own call</h3>
     <div class="wi-row"><label>Week <select id="wi-lw">${wks.map(w=>`<option value="${w}"${w===WI.lw?' selected':''}>Week ${w}${w>c.s.reg?' (playoffs)':''}</option>`).join('')}</select></label>

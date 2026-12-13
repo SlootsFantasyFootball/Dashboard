@@ -103,3 +103,4 @@
 .wi-on{color:var(--muted);font-size:12.5px;margin-left:8px}
 @media(max-width:620px){.wi-own-sm{display:flex}.wi-own{display:none}.wi-on{display:block;margin:8px 0 0}}
 @media(max-width:620px){.wi-tiles .an-tile:last-child:nth-child(odd){grid-column:1/-1}}
+.wi-rip1{font:700 12.5px Inter,system-ui;color:var(--gold-ink);margin:1px 0}
