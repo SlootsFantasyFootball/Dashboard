@@ -506,7 +506,7 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .an-head p{color:var(--muted);font-size:13.5px;margin:6px 0 0;max-width:70ch}
 .an-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
 .an-ctl label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-.an-ctl select{background:var(--panel);color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font:600 13px Inter,system-ui}
+.an-ctl select{background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:7px 28px 7px 10px;font:600 13px Inter,system-ui;cursor:pointer}
 .an-ctl input[type=range]{accent-color:var(--gold);width:140px}
 .an-ctl .val{font-family:Archivo;font-weight:900;color:var(--chalk);font-size:14px;min-width:30px;text-transform:none;letter-spacing:0}
 .an-seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
@@ -1017,7 +1017,7 @@ a.wn-it:hover{border-color:var(--gold-dim)}
 .wi-more:hover{border-color:var(--gold-dim)}
 .wi-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wi-row label{display:flex;align-items:center;gap:8px;font:600 12.5px Inter,system-ui;color:var(--muted)}
-.wi-row select,.an-ctl #wi-season{background:var(--panel);color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font:600 13px Inter,system-ui}
+.wi-row select{background:var(--panel);color:var(--chalk);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font:600 13px Inter,system-ui}
 #wi-out:empty{display:none}
 .wi-res-card{padding:16px 16px 4px;background:linear-gradient(135deg,var(--gold-tint2),transparent 60%),var(--panel)}
 .wi-q{font:900 22px/1.15 Archivo;letter-spacing:-.01em;margin-bottom:4px}
@@ -23341,7 +23341,7 @@ function anRender(){
   $('#an-tabs').innerHTML=grp[1].map(([k,l])=>`<button role="tab" class="${k===AN.panel?'on':''}" data-p="${k}">${l}</button>`).join('');
   $('#an-tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go('#/analytics/'+b.dataset.p));
   $('#an-panel').innerHTML=P();
-  anBindSeason();anBindTables();anSyncHash();wiBind();
+  anBindSeason();anBindTables();anSyncHash();wiBind();anFitSelects();
   {const t=$('#an-tabs'),a=t.querySelector('.on');if(a&&t.scrollWidth>t.clientWidth){const l=a.offsetLeft-t.offsetLeft,r=l+a.offsetWidth;if(l<t.scrollLeft+8||r>t.scrollLeft+t.clientWidth-8)t.scrollLeft=Math.max(0,l-(t.clientWidth-a.offsetWidth)/2);}
    t.onscroll=anTabFade;anTabFade();}
   const cl=$('#an-close');if(cl){cl.oninput=()=>{$('#an-close-v').textContent=cl.value+' pts'};cl.onchange=()=>{AN.close=+cl.value;anRender();};}
@@ -23396,6 +23396,13 @@ function renderAnalytics(p,rest){
   anRender();
   if(own.length&&AN_DET[k])setTimeout(()=>{const d=$(AN_DET[k]);if(d)d.scrollIntoView({block:'start'});},60);
 }
+// size each Analytics dropdown to its chosen option (a native select is otherwise as wide as its longest option, e.g. "2026 (so far)")
+function anFitSelects(){const cv=anFitSelects.c||(anFitSelects.c=document.createElement('canvas').getContext('2d'));
+  document.querySelectorAll('#an-panel .an-ctl select').forEach(s=>{const fit=()=>{const cs=getComputedStyle(s),o=s.options[s.selectedIndex];if(!o)return;
+    cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const w=cv.measureText(o.text).width;
+    s.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+2)+'px';};
+    fit();if(!s._fit){s._fit=1;s.addEventListener('change',fit);}});
+  if(document.fonts&&!anFitSelects.f){anFitSelects.f=1;document.fonts.ready.then(()=>anFitSelects());}}
 function anTabFade(){const t=$('#an-tabs'),w=t&&t.parentElement;if(!w||!w.classList.contains('an-tabs-wrap'))return;
   w.classList.toggle('fl',t.scrollLeft>4);w.classList.toggle('fr',t.scrollLeft+t.clientWidth<t.scrollWidth-4);}
 /* WHATIF-JS-START */
