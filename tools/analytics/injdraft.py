@@ -17,7 +17,7 @@ for y in YEARS:
         if w <= REG[y] and PLAYED[y].get((w, pid)): acc[pid].append(p or 0)   # healthy average: weeks he played
     for pid, L in acc.items(): HAVG[(y, pid)] = sum(L) / len(L)
 # non-injury absences (from the earlier review): name, season, weeks (None = whole season)
-EXCL = [('Josh Jacobs', 2026, range(1, 7)), ('DeAndre Hopkins', 2022, range(1, 7)), ('Rashee Rice', 2025, range(1, 7)),
+EXCL = [('Josh Jacobs', 2026, range(1, 7)), ('Chris Rodriguez Jr.', 2026, range(14, 15)), ('DeAndre Hopkins', 2022, range(1, 7)), ('Rashee Rice', 2025, range(1, 7)),
         ('Calvin Ridley', 2021, None), ('Alvin Kamara', 2023, range(1, 4)), ('Kareem Hunt', 2018, range(12, 18)),
         ('Kareem Hunt', 2019, range(1, 9)), ('Antonio Brown', 2021, range(12, 18)), ('Lamar Jackson', 2020, range(12, 13)),
         ('Josh Gordon', 2018, None), ('Mark Ingram II', 2018, range(1, 5)), ('Mark Ingram', 2018, range(1, 5)), ('Jameson Williams', 2024, None)]
