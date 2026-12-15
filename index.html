@@ -24073,12 +24073,15 @@ function renderHome(){
     const bigO=bigG.ws>=bigG.ls?bigG.win:bigG.lose, bigS=Math.max(bigG.ws,bigG.ls);
     const pfL=rows.slice().sort((a,b)=>b.pf-a.pf)[0], first=rows[0];
     const left=Math.max(0,PAY.regWeeks-thru);
+    // regular-season awards are won once the last regular-season week is in
+    const award=left?{}:[[first.o,PAY.first,'first place'],[pfL.o,PAY.pf,'most points'],[bigO,PAY.game,`highest single game (${fmt(bigS)}, week ${bigG.w})`]].reduce((m,[o,v,t])=>{const z=m[o]=m[o]||{amt:0,t:[]};z.amt+=v;z.t.push(t);paid+=v;return m},{});
     const total=PAY.weekly*PAY.regWeeks+PAY.survivor+PAY.first+PAY.pf+PAY.game+PAY.champ+PAY.second+PAY.third;
     const open=(t,d,v)=>`<div class="row"><span class="what"><b>${t}</b><small>${d}</small></span><span class="amt open">${money(v)}</span></div>`;
     const tot={};W.forEach(([o,z])=>{tot[o]={amt:z.amt,bits:[`${z.wks.length} week${z.wks.length>1?'s':''}`]}});
     if(survivor){const z=tot[survivor]=tot[survivor]||{amt:0,bits:[]};z.amt+=PAY.survivor;z.bits.push('survivor')}
+    Object.entries(award).forEach(([o,a])=>{const z=tot[o]=tot[o]||{amt:0,bits:[]};z.amt+=a.amt;z.bits.push(...a.t.map(t=>t.replace(/ \(.*/,'')))});
     const T=Object.entries(tot).sort((a,b)=>b[1].amt-a[1].amt||a[0].localeCompare(b[0]));
-    const tip=o=>{const z=won[o];return (z?`Weekly top score: week${z.wks.length>1?'s':''} ${z.wks.join(', ')}`:'')+(o===survivor?`${z?' · ':''}Survivor pool: last one standing after week ${survW} (out in order: ${outOrder.join(', ')})`:'')};
+    const tip=o=>{const z=won[o];return [(z?`Weekly top score: week${z.wks.length>1?'s':''} ${z.wks.join(', ')}`:'')+(o===survivor?`${z?' · ':''}Survivor pool: last one standing after week ${survW} (out in order: ${outOrder.join(', ')})`:''),award[o]?`Regular season: ${award[o].t.join(', ')}`:''].filter(Boolean).join(' · ')};
     const op=(t,v,who)=>`<span class="pc open"><span class="t">${t}</span><b>${money(v)}</b>${who?`<span class="who">${who}</span>`:''}</span>`;
     $('#hm-pay-h').innerHTML=`${cur} payouts <span class="tag">${money(paid)} of ${money(total)} won</span>`;
     $('#hm-pay').innerHTML=`<div class="pcs">`+
@@ -24087,8 +24090,12 @@ function renderHome(){
   } else $('.hm-pay').style.display='none';
   // this week in history
   const nw=thru+1;
-  const past=DB.games.filter(g=>g.w===nw&&g.s<cur);
-  $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history`;
+  // playoff weeks: that round's championship-bracket games since the league went to 6 teams (3 rounds, 2020 on)
+  const rd=IP&&thru>=PAY.regWeeks?Math.max(thru,IP.shotgunThru||0)-PAY.regWeeks:-1;
+  const RD=[['Playoff round 1','round 1'],['Playoff semifinals','the semifinals'],['Championship game','title games']][rd];
+  const past=rd<0?DB.games.filter(g=>g.w===nw&&g.s<cur):!RD?[]:poYears.filter(y=>+y<cur&&PO.data[y].tracks[0].rounds.length===3).flatMap(y=>PO.data[y].tracks[0].rounds[rd].games.filter(g=>g.win).map(g=>({s:+y,win:g.win,lose:g.win===g.a?g.b:g.a,ws:Math.max(g.as,g.bs),ls:Math.min(g.as,g.bs)})));
+  const pastT=RD?`${RD[0]} history`:`Week ${nw} in Sloots history`, pastIn=RD?RD[1]:`week ${nw}`;
+  $('#hm-past-h').innerHTML=`${pastT}`;
   if(past.length){
     const items=[], used=new Set(), mg=g=>g.ws-g.ls, pick=(f)=>past.reduce((a,b)=>f(b)>f(a)?b:a);
     const top=pick(g=>g.ws);used.add(top);
@@ -24105,10 +24112,10 @@ function renderHome(){
     const R=Object.entries(rec).map(([o,z])=>({o,...z,pct:z.w/(z.w+z.l)}));
     const best=R.slice().sort((a,b)=>b.pct-a.pct||b.w-a.w||b.pf/b.n-a.pf/a.n)[0];
     const worst=R.slice().sort((a,b)=>a.pct-b.pct||b.l-a.l||a.pf/a.n-b.pf/b.n)[0];
-    items.push(['All-time','Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in week ${nw}, averaging ${fmt(best.pf/best.n)}`]);
-    items.push(['All-time','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in week ${nw}, averaging ${fmt(worst.pf/worst.n)}`]);
+    items.push(['All-time',RD?'Owns this round':'Owns this week',`<b>${hmEsc(best.o)}</b> is <b>${best.w}–${best.l}</b> in ${pastIn}, averaging ${fmt(best.pf/best.n)}`]);
+    items.push(['All-time','Cursed',`<b>${hmEsc(worst.o)}</b> is <b>${worst.w}–${worst.l}</b> in ${pastIn}, averaging ${fmt(worst.pf/worst.n)}`]);
     const avg=past.reduce((n,g)=>n+g.ws+g.ls,0)/(past.length*2);
-    $('#hm-past-h').innerHTML=`Week ${nw} in Sloots history <span class="tag">${past.length} games · avg ${fmt(avg)}</span>`;
+    $('#hm-past-h').innerHTML=`${pastT} <span class="tag">${RD?`since ${past[0].s}`:`${past.length} games`} · avg ${fmt(avg)}</span>`;
     $('#hm-past').innerHTML=items.map(([y,k,t])=>`<div><span class="yr">${y}</span><span class="tx"><span class="lbl">${k}</span>${t}</span></div>`).join('');
   }
   // champions
