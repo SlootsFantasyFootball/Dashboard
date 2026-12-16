@@ -29,7 +29,7 @@ Push with `git -c push.negotiate=true push`.
 - `tools/whatif/run.sh index.html <scratch> 2026` (after steps 2 and 3). It rebuilds `data/whatif.json`, re-embeds the What-if code, and must end with `ALL GOOD` (a replay with no changes reproduces every real season). Commit `data/whatif.json` with `index.html`.
 
 ## 4. Check
-- `node tools/analytics/check.js index.html` (Playwright). Expected output: only "Failed to load resource" lines for Google Fonts and `count 4`. Anything else: fix or stop and report.
+- `python3 tools/whatif/embed.py index.html --inline data/whatif.json /tmp/check.html && node tools/analytics/check.js /tmp/check.html` (Playwright; the inline copy carries the What-if data, which a file:// page can't fetch). Expected output: only "Failed to load resource" lines for Google Fonts and `count 4`. Anything else: fix or stop and report.
 - Screenshot the Home page (standings, recap, payouts) and the Owners page at 1280 and 390 px with real fonts (`npm install @fontsource/archivo @fontsource/inter` in /tmp; answer fonts.googleapis.com with @font-face rules from those files).
 
 ## 5. Preview PR

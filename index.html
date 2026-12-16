@@ -23748,7 +23748,7 @@ if(typeof module!=='undefined')module.exports=WIE;
 const WI={data:null,loading:false,err:null,season:null,own:'all',sel:null,showAll:false,odds:null,play:null};
 const WI_SLOT={0:'QB',2:'RB',4:'WR',6:'TE',16:'D/ST',17:'K',23:'FLEX',20:'Bench',21:'IR'};
 function wiLoad(){
-  if(WI.data||WI.loading)return;WI.loading=true;
+  if(WI.data||WI.loading||WI.err)return;WI.loading=true;   // after a failed load, don't retry on every render (it looped)
   const done=d=>{WI.data=d;WI.loading=false;WIE.init(d,DB,PO.data,FO.shot);if(WI.pending){WI.pending();WI.pending=null;}if(/^#\/analytics\/wi-/.test(location.hash)||/^wi-/.test(AN.panel))anRender();};
   const inl=document.getElementById('wi-data');
   if(inl){try{return done(JSON.parse(inl.textContent));}catch(e){}}
