@@ -13,13 +13,14 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - name: Probe ESPN
-        run: node tools/inj-test/probe.js
+        run: node tools/inj-test/probe2.js
       - name: Save results
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           mkdir -p ../res && cp out/* ../res/
-          git checkout -q --orphan data/inj-test && git rm -rqf . && cp ../res/* . && git add -A
+          git checkout -q --orphan data/inj-test && git rm -rqf . && cp ../res/* . && git show origin/data/inj-test:probe.json > probe.json 2>/dev/null || true && git add -A
           git commit -qm "Injury probe results $(date -u +%FT%TZ)" && git push -qf origin HEAD:data/inj-test
