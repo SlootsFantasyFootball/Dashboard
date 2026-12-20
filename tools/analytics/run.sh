@@ -5,7 +5,7 @@
 set -euo pipefail
 HTML=$(realpath "$1"); DATA=$(realpath "$2"); SEASON=${3:-2026}
 export FO_TOOLS=$(dirname "$(realpath "$0")") FO_SEASON=$SEASON SITE_HTML=$HTML
-export FO_WORK=$(mktemp -d); mkdir -p "$FO_WORK/d"; cp "$DATA"/espn_*.json "$FO_WORK/d/"
+export FO_WORK=$(mktemp -d); mkdir -p "$FO_WORK/d"; cp "$DATA"/espn_*.json "$FO_WORK/d/"; cp "$DATA"/gamelogs_*.json "$FO_WORK/d/" 2>/dev/null || true
 cd "$FO_WORK"
 python3 -I "$FO_TOOLS/trades.py" > trades.log
 python3 -I "$FO_TOOLS/build_an.py" > build.log

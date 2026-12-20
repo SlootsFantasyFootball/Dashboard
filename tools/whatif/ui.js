@@ -17,7 +17,7 @@ const wiDone=y=>!!(PO.data[y]&&WI.data.seasons[y]);
 function wiFinish(r,o){if(!r.rank)return null;const k=Object.keys(r.rank).find(k=>r.rank[k]===o);return k?+k:null;}
 function wiPlace(n,done){if(!n)return '—';if(!done)return anOrd(n);return n===1?'Champion':n===2?'Runner-up':anOrd(n);}
 function wiHead(k){
-  const t={'wi-inj':['What if… he stayed healthy?','Pick an injury and replay the season as if he never got hurt. He counts at his healthy average for that season, and he goes into the lineup only where his average beats a starter’s, so no hindsight.'],
+  const t={'wi-inj':['What if… he stayed healthy?','Pick an injury and replay the season as if he never got hurt. He counts at his healthy value for that season (his average in healthy games, blended with ESPN’s projections when he played only a few), and he goes into the lineup only where that beats a starter’s average, so no hindsight. If he was dropped because he got hurt, the weeks he stayed out still count.'],
     'wi-line':['What if… you started someone else?','Every bench decision that would have changed more than that one game. Pick one to see what happens.'],
     'wi-trade':['What if… that trade never happened?','Undo any trade (or let the vetoed one go through) and replay the season. Both teams start their best lineup each week by season average going into that week.']}[k];
   return `<div class="an-head"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="an-ctl"><label>Season <select id="wi-season">${wiYears().map(y=>`<option value="${y}"${y===WI.season?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label></div></div>`;
@@ -47,7 +47,7 @@ function wiInjCases(y){const s=WI.data.seasons[y];return s.inj.map(([o,p,ws])=>(
 function wiInjPick(){
   const y=WI.season,all=wiInjCases(y),L=all.filter(c=>WI.own==='all'||c.o===WI.own),n=WI.showAll?L.length:Math.min(L.length,10);
   const sel=WI.sel&&WI.sel.k==='wi-inj'?WI.sel:null;
-  return `<div class="an-card"><h3>Injuries in ${y}<span class="tag">biggest first · healthy average × games missed</span></h3>${wiOwnChips(all.map(c=>c.o),WI.own)}
+  return `<div class="an-card"><h3>Injuries in ${y}<span class="tag">biggest first · healthy value × games missed</span></h3>${wiOwnChips(all.map(c=>c.o),WI.own)}
   <div class="an-list wi-pick">${L.slice(0,n).map(c=>{const P=wiP(c.p),on=sel&&sel.o===c.o&&sel.p===c.p;
     return `<div class="fo-tap${on?' sel':''}" data-wi="inj" data-o="${anEsc(c.o)}" data-p="${c.p}">${avatarHTML(c.o)}<span><div class="nm">${anEsc(P[1])} <span class="mut">${P[2]}</span></div><div class="mut">${anEsc(c.o)} · missed ${wiWk(c.ws)} · ${c.h.toFixed(1)} pts a game healthy</div></span><span class="v wi-go">${on?'Playing':'Play ›'}</span></div>`;}).join('')||'<div class="mut">No injuries to show.</div>'}</div>
   ${L.length>10?`<button class="wi-more" data-wi="more">${WI.showAll?'Show fewer':`Show all ${L.length}`}</button>`:''}</div>`;
@@ -73,7 +73,7 @@ function wiTradePick(){
 function wiRun(){
   const s=WI.sel;if(!s)return null;const y=s.y;let sc,title,focus=[],note='';
   if(s.k==='wi-inj'){sc=WIE.injury(y,s.o,s.p);if(!sc)return null;const P=wiP(s.p);title=`What if ${P[1]} stayed healthy?`;focus=[s.o];
-    note=`${P[1]} counts at his ${y} healthy average (${sc.havg.toFixed(1)} a game) in the ${sc.weeks.length} week${sc.weeks.length===1?'':'s'} he missed while on ${s.o}’s roster. He starts only where his average beats a starter’s: ${sc.weeks.filter(w=>w.start).length} of ${sc.weeks.length} weeks. Everyone else’s scores are real.`;}
+    note=`${P[1]} counts at his ${y} healthy value (${sc.havg.toFixed(1)} a game) in the ${sc.weeks.length} week${sc.weeks.length===1?'':'s'} he missed or got hurt in${(()=>{const c=WIE.S(y),n=sc.weeks.filter(x=>!((c.s.wk[x.w]||{})[s.o]||[]).some(e=>e[0]===s.p)).length;return n?` (${n} after ${s.o} dropped him hurt)`:` with ${s.o}`;})()}. He starts only where his average beats a starter’s: ${sc.weeks.filter(w=>w.start).length} of ${sc.weeks.length} weeks. Everyone else’s scores are real.`;}
   else if(s.k==='wi-line'){sc=WIE.lineupCall(y,s.w,s.o,s.out,s.in);if(!sc)return null;title=s.in!=null?`What if ${s.o} started ${wiP(s.in)[1]} over ${wiP(s.out)[1]}?`:`What if ${s.o} benched ${wiP(s.out)[1]}?`;focus=[s.o];
     note=`Week ${s.w}: ${s.o}’s score changes by ${anSign(sc.d)}. Everything else is exactly what happened.`;}
   else{const t=WI.data.trades[s.i];sc=WIE.trade(t);title=t[6]?`What if the vetoed ${t[2]}/${t[4]} trade went through?`:`What if the week ${t[1]} ${t[2]}/${t[4]} trade never happened?`;focus=[t[2],t[4]];

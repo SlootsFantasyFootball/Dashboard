@@ -25,9 +25,12 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 - `run.sh` — build + top + embed + test. Part of the weekly refresh (tools/WEEKLY-REFRESH.md step 3b).
 
 ## Rules shown to users
-- Injury: weeks he missed while on that roster (byes and the non-injury absences in `EXCL` left out; if he was
-  dropped while hurt and nobody picked him up, the rest of the season counts). He's worth his healthy average
-  for that season and starts only where his average beats a starter's (season averages going into each week).
+- Injury (rules shared with the injury log in `tools/analytics/injrule.py`): weeks he missed while on that roster
+  (byes and the non-injury absences in `EXCL` left out). If the owner dropped him right after he got hurt (a missed
+  week or under half his average) and NFL game logs show him out for 2+ games, his injury game and every week he
+  stayed out count, until he plays again, another owner picks him up, or the regular season ends. He's worth his
+  healthy value (healthy-game average blended with ESPN's projections: (n x avg + 3 x proj) / (n + 3)) and starts
+  only where that beats a starter's average going into each week.
 - Trades: from the trade week, players go back (or switch, for the vetoed deal) while they'd still be on those
   rosters; both teams start their best lineup by season average going into each week, and only the change
   from the same rule on their real rosters is added to the real score. Later moves stay as they happened.

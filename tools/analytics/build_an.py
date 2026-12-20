@@ -43,6 +43,7 @@ games = defaultdict(int); tops = defaultdict(lambda: defaultdict(float))
 for (y, w, o) in SCORE:
     for pid, s, p in W[y][w][o]:
         if is_miss(y, w, pid): games[(y, o)] += 1
+    games[(y, o)] += len(GHOST.get((y, w, o), []))   # weeks out after he dropped them hurt
 for (y, o, pid), v in INJ_PLAYER.items(): tops[(y, o)][NAME.get(pid)] += v
 for (y, o), v in INJ_SEASON.items():
     t = sorted(tops[(y, o)].items(), key=lambda x: -x[1])[:2]
@@ -55,6 +56,9 @@ MW = defaultdict(list)
 for (y, w, o) in SCORE:
     for pid, s_, p in W[y][w][o]:
         if is_miss(y, w, pid): MW[(y, o, pid)].append(w)
+    for pid in GHOST.get((y, w, o), []): MW[(y, o, pid)].append(w)
+for (y, w, o, pid) in PARTIAL: MW[(y, o, pid)].append(w)   # the injury game
+for k in MW: MW[k] = sorted(set(MW[k]))
 injlog = defaultdict(list)
 for (y, o, pid), wks in MW.items():
     v = INJ_PLAYER.get((y, o, pid), 0)
@@ -65,14 +69,15 @@ def strip(y, o, pid):
     out = []
     for w in range(1, REG[y] + 1):
         on = any(q == pid for q, _, _ in W[y].get(w, {}).get(o, []))
-        if not on: out.append(None)
+        if pid in GHOST.get((y, w, o), ()): out.append('x')          # out after being dropped hurt
+        elif not on: out.append(None)
         elif is_miss(y, w, pid): out.append('x')
         elif w in BYE[y].get(PRO[y].get(pid), set()) and not PTS[y].get((w, pid)): out.append('b')
         else: out.append(r1(PTS[y].get((w, pid)) or 0))
     return out
 PIDN = {}
 for (y, o, pid) in INJ_PLAYER: PIDN[(y, o, NAME.get(pid))] = pid
-costly = [[y, o, NAME.get(pid), r1(v), POS.get(pid), r1(HAVG[(y, pid)]), strip(y, o, pid)] for (y, o, pid), v in sorted(INJ_PLAYER.items(), key=lambda kv: -kv[1])[:40]]
+costly = [[y, o, NAME.get(pid), r1(v), POS.get(pid), r1(HV(y, pid)), strip(y, o, pid)] for (y, o, pid), v in sorted(INJ_PLAYER.items(), key=lambda kv: -kv[1])[:40]]
 # ---- draft ----
 HS = {}
 for y in [y for y in YEARS if y != CUR]:

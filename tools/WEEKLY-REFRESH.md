@@ -10,7 +10,7 @@ Push with `git -c push.negotiate=true push`.
 ## 1. Pull the latest ESPN data
 1. Start the workflow: `gh api -X POST repos/SlootsFantasyFootball/Dashboard/actions/workflows/espn-history.yml/dispatches -f ref=main -f 'inputs[years]=2026' -f 'inputs[season]=2026'`
 2. Wait for it (`gh api "repos/SlootsFantasyFootball/Dashboard/actions/runs?per_page=3"`, about 1–2 minutes). If it fails with ESPN HTTP 401/403, the ESPN cookies (repo secrets `ESPN_S2` / `ESPN_SWID`) have expired: stop and tell the owner to update them in GitHub → Settings → Secrets → Actions. Never ask for the cookie values.
-3. Fetch the data: `git fetch origin data/espn-history:refs/remotes/origin/data/espn-history` and copy all `espn_*.json` files into a scratch folder (not inside the repo).
+3. Fetch the data: `git fetch origin data/espn-history:refs/remotes/origin/data/espn-history` and copy all `espn_*.json` and `gamelogs_*.json` files into a scratch folder (not inside the repo). The game logs (NFL weeks played by players dropped mid-season, saved by the same workflow) let the injury log count players dropped while hurt.
 
 ## 2. Owners page (and through it the Home page and Analytics "Scores & luck")
 - `python3 tools/add_weeks.py index.html <scratch>/espn_2026.json --check` first: it recomputes every derived stat from the games list and stops if anything doesn't match the live data. Then run it without `--check`.
