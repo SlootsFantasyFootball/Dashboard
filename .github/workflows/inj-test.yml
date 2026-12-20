@@ -1,0 +1,25 @@
+name: Injury data test (preview only)
+# Test run for the injury-log fix: pulls public ESPN game logs and NFL injury records for players
+# dropped mid-season, and saves them to the data/inj-test branch. Runs only on pushes to this test branch.
+on:
+  push:
+    branches: [preview/inj-test]
+    paths: ['tools/inj-test/**', '.github/workflows/inj-test.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Probe ESPN
+        run: node tools/inj-test/probe.js
+      - name: Save results
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          mkdir -p ../res && cp out/* ../res/
+          git checkout -q --orphan data/inj-test && git rm -rqf . && cp ../res/* . && git add -A
+          git commit -qm "Injury probe results $(date -u +%FT%TZ)" && git push -qf origin HEAD:data/inj-test
