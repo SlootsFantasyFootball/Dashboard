@@ -1,7 +1,8 @@
 name: ESPN history pull
 
 # Pulls player-level weekly rosters, drafts, transactions and the schedule with the repository's ESPN
-# cookies and saves them to the data/espn-history branch (one espn_<year>.json per season).
+# cookies and saves them to the data/espn-history branch (one espn_<year>.json per season). Then saves NFL game logs
+# (public ESPN data) for players who left a roster mid-season, as gamelogs_<year>.json, for the injury analytics.
 # Started by Claude for the weekly site refresh; can also be run by hand from the Actions tab.
 on:
   workflow_dispatch:
@@ -12,6 +13,9 @@ on:
       season:
         description: 'Current season'
         default: '2026'
+      gamelogs_only:
+        description: 'Skip the ESPN league pull and only refresh NFL game logs for these seasons ("true" or "false")'
+        default: 'false'
 
 permissions:
   contents: write
@@ -30,6 +34,7 @@ jobs:
         with:
           node-version: '20'
       - name: Pull from ESPN
+        if: inputs.gamelogs_only != 'true'
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           ESPN_SWID: ${{ secrets.ESPN_SWID }}
@@ -43,7 +48,8 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           git fetch -q --depth=1 origin data/espn-history:refs/remotes/origin/data/espn-history
           git worktree add -q ../data origin/data/espn-history
-          cp out/espn_*.json ../data/ && cp out/SUMMARY.txt ../data/LAST-PULL.txt
+          if [ -d out ]; then cp out/espn_*.json ../data/ && cp out/SUMMARY.txt ../data/LAST-PULL.txt; fi
+          node tools/espn-history/gamelogs.js ../data "${{ inputs.years }}" "${{ inputs.season }}"
           cd ../data && git add -A
-          git commit -qm "ESPN history ${{ inputs.years }} (pulled $(date -u +%FT%TZ))" || echo "nothing changed"
+          git commit -qm "ESPN history ${{ inputs.years }}$([ '${{ inputs.gamelogs_only }}' = true ] && echo ' (game logs only)') (pulled $(date -u +%FT%TZ))" || echo "nothing changed"
           git push -q origin HEAD:data/espn-history

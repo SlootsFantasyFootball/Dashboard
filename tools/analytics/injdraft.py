@@ -3,46 +3,35 @@ exec(open(os.path.join(os.environ['FO_TOOLS'], 'base.py')).read())
 import json, statistics as st
 REPLJ = json.load(open(os.path.join(os.environ['FO_WORK'], 'repl.json'))); REPL = {(int(k.split('|')[0]), k.split('|')[1]): v for k, v in REPLJ.items()}
 OWNERS = DB['owners']
-PTS = {y: {} for y in YEARS}
-for y in YEARS:
-    for w, T in W[y].items():
-        for o, L in T.items():
-            for pid, s, p in L: PTS[y][(w, pid)] = p
+exec(open(os.path.join(os.environ['FO_TOOLS'], 'injrule.py')).read())   # EXCL, is_miss, HV, CASES, GHOST, PARTIAL, charged
 def played(y, w, pid): return PTS[y].get((w, pid)) is not None
-# healthy average per player-season (regular-season weeks he played while rostered)
-HAVG = {}
+# healthy average for the draft grades: every regular-season week he played while rostered (injury games included, as before)
+HAVG_D = {}
 for y in YEARS:
     acc = defaultdict(list)
     for (w, pid), p in PTS[y].items():
-        if w <= REG[y] and PLAYED[y].get((w, pid)): acc[pid].append(p or 0)   # healthy average: weeks he played
-    for pid, L in acc.items(): HAVG[(y, pid)] = sum(L) / len(L)
-# non-injury absences (from the earlier review): name, season, weeks (None = whole season)
-EXCL = [('Josh Jacobs', 2026, range(1, 7)), ('Chris Rodriguez Jr.', 2026, range(14, 15)), ('DeAndre Hopkins', 2022, range(1, 7)), ('Rashee Rice', 2025, range(1, 7)),
-        ('Calvin Ridley', 2021, None), ('Alvin Kamara', 2023, range(1, 4)), ('Kareem Hunt', 2018, range(12, 18)),
-        ('Kareem Hunt', 2019, range(1, 9)), ('Antonio Brown', 2021, range(12, 18)), ('Lamar Jackson', 2020, range(12, 13)),
-        ('Josh Gordon', 2018, None), ('Mark Ingram II', 2018, range(1, 5)), ('Mark Ingram', 2018, range(1, 5)), ('Jameson Williams', 2024, None)]
-def excluded(y, w, pid):
-    n = NAME.get(pid, '')
-    return any(n == en and y == ey and (ew is None or w in ew) for en, ey, ew in EXCL)
-def is_miss(y, w, pid):
-    if POS.get(pid) not in ('QB', 'RB', 'WR', 'TE'): return False
-    if PLAYED[y].get((w, pid)) or PTS[y].get((w, pid)): return False   # had game stats: played (mid-game injuries count as played)
-    if w in BYE[y].get(PRO[y].get(pid), set()): return False
-    if (y, pid) not in HAVG or excluded(y, w, pid): return False
-    return True
+        if w <= REG[y] and PLAYED[y].get((w, pid)): acc[pid].append(p or 0)
+    for pid, L in acc.items(): HAVG_D[(y, pid)] = sum(L) / len(L)
+# ---------- injuries: points each owner's best lineup lost (see injrule.py for what counts) ----------
 INJ = defaultdict(float); INJ_SEASON = defaultdict(float); INJ_PLAYER = defaultdict(float); RAW = defaultdict(float); GM = defaultdict(int)
 for (y, w, o) in SCORE:
     L = W[y][w][o]
     base = [(pid, p or 0) for pid, s, p in L]
+    on = {pid for pid, _ in base}
     miss = [pid for pid, s, p in L if is_miss(y, w, pid)]
-    if not miss: continue
-    b0, _ = best_lineup([(pid, v) for pid, v in base if not (pid in miss)] , y)
-    full = [(pid, HAVG[(y, pid)] if pid in miss else v) for pid, v in base]
+    ghosts = [g for g in GHOST.get((y, w, o), []) if g not in on and HV(y, g) is not None]
+    part = [pid for pid, s, p in L if (y, w, o, pid) in PARTIAL and HV(y, pid) is not None]
+    if not miss and not ghosts and not part: continue
+    hv = {pid: HV(y, pid) for pid in miss + ghosts + part}
+    b0, _ = best_lineup([(pid, v) for pid, v in base if pid not in miss], y)
+    full = [(pid, hv[pid] if pid in miss else (max(v, hv[pid]) if pid in part else v)) for pid, v in base] + [(g, hv[g]) for g in ghosts]
     b1, _ = best_lineup(full, y)
     INJ[o] += b1 - b0; INJ_SEASON[(y, o)] += b1 - b0
-    for pid in miss:
-        RAW[o] += HAVG[(y, pid)]; GM[o] += 1
-        one = [(q, HAVG[(y, q)] if q == pid else v) for q, v in base if q == pid or q not in miss]
+    for pid in miss + ghosts + part:
+        if pid in miss or pid in ghosts: RAW[o] += hv[pid]; GM[o] += 1
+        one = [(q, (max(v, hv[pid]) if q == pid else v)) for q, v in base if q == pid or q not in miss]
+        if pid in ghosts: one.append((pid, hv[pid]))
+        if pid in miss: one = [(q, hv[pid] if q == pid else v) for q, v in one]
         INJ_PLAYER[(y, o, pid)] += best_lineup(one, y)[0] - b0
 # ---------- draft: drafted-team grade ----------
 DGRADE = defaultdict(list); DSEASON = {}
@@ -65,7 +54,7 @@ for y in [y for y in YEARS if y != CUR]:
         pid = p['pid']; pos = POS.get(pid); r = REPL.get((y, pos), 0)
         tot = sum((PTS[y].get((w, pid)) or 0) for w in range(1, REG[y] + 1))
         gp = sum(1 for w in range(1, REG[y] + 1) if played(y, w, pid))
-        hv = HAVG.get((y, pid)); hppg = max(0, (hv - r)) if hv is not None else 0
+        hv = HAVG_D.get((y, pid)); hppg = max(0, (hv - r)) if hv is not None else 0
         PICKS.append(dict(y=y, o=owner(y, p['t']), r=p['r'], ov=p['o'], pid=pid, n=NAME.get(pid), pos=pos, pts=tot, gp=gp,
                           val=max(0, tot - r * REG[y]), hval=hppg))
 def smooth(key):

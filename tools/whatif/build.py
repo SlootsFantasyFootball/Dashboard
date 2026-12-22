@@ -14,14 +14,7 @@ import os, sys, json
 exec(open(os.path.join(os.environ['FO_TOOLS'], 'base.py')).read())
 TH = blk('trade-data')
 
-# non-injury absences: keep in sync with EXCL in tools/analytics/injdraft.py
-EXCL = [('Josh Jacobs', 2026, range(1, 7)), ('DeAndre Hopkins', 2022, range(1, 7)), ('Rashee Rice', 2025, range(1, 7)),
-        ('Calvin Ridley', 2021, None), ('Alvin Kamara', 2023, range(1, 4)), ('Kareem Hunt', 2018, range(12, 18)),
-        ('Kareem Hunt', 2019, range(1, 9)), ('Antonio Brown', 2021, range(12, 18)), ('Lamar Jackson', 2020, range(12, 13)),
-        ('Josh Gordon', 2018, None), ('Mark Ingram II', 2018, range(1, 5)), ('Mark Ingram', 2018, range(1, 5)), ('Jameson Williams', 2024, None)]
-def excluded(y, w, pid):
-    n = NAME.get(pid, '')
-    return any(n == en and y == ey and (ew is None or w in ew) for en, ey, ew in EXCL)
+exec(open(os.path.join(os.environ['FO_TOOLS'], 'injrule.py')).read())   # EXCL, is_miss, HV, CASES (shared with the injury log)
 
 IP = DB.get('inProgress') or {}
 pidx, players = {}, []
@@ -49,36 +42,32 @@ for y in YEARS:
                 row.append([P(pid), s, None if p is None else round(p, 2), pl])
                 pts[(w, pid)] = (p, pl)
             wk[w][o] = row
-    # healthy average: regular-season weeks played
-    acc = defaultdict(list)
-    for (w, pid), (p, pl) in pts.items():
-        if w <= REG[y] and pl: acc[pid].append(p or 0)
-    havg = {pid: sum(v) / len(v) for pid, v in acc.items()}
+    # healthy value: healthy games blended with ESPN's projections (injrule.HV), same as the injury log
+    havg = {pid: HV(y, pid) for (yy, pid) in HAVG if yy == y}
     bye = {}
     for w in weeks:
         for o, L in W[y][w].items():
             for pid, s, p in L:
                 b = BYE[y].get(PRO[y].get(pid), set())
                 if b: bye[P(pid)] = next(iter(b))
-    # injuries: weeks a QB/RB/WR/TE missed while on an owner's roster (byes and non-injury absences left out).
-    # If he was dropped while hurt and nobody rostered him again that season, the rest of the season counts too.
+    # injuries: weeks a QB/RB/WR/TE missed while on an owner's roster (byes and non-injury absences left out), plus,
+    # if the owner dropped him hurt, his injury game and the weeks he stayed out after the drop (injrule.CASES).
     inj = []
     on = defaultdict(set)   # (owner, pid) -> weeks rostered
     anywhere = defaultdict(set)
     for w in weeks:
         for o, L in W[y][w].items():
             for pid, s, p in L: on[(o, pid)].add(w); anywhere[pid].add(w)
+    extra = defaultdict(set)
+    for c in CASES:
+        if c['y'] != y: continue
+        extra[(c['o'], c['pid'])].update(w for w in c['weeks'] if w <= thru)
+        if c['partial']: extra[(c['o'], c['pid'])].add(c['drop'])
     for (o, pid), ws in on.items():
-        if POS.get(pid) not in ('QB', 'RB', 'WR', 'TE') or pid not in havg or havg[pid] < 4: continue
-        b = BYE[y].get(PRO[y].get(pid), set())
-        def miss(w): return not pts.get((w, pid), (None, 0))[1] and not (pts.get((w, pid), (None, 0))[0]) and w not in b and not excluded(y, w, pid)
-        mw = [w for w in sorted(ws) if miss(w)]
+        if POS.get(pid) not in INJ_POS or havg.get(pid) is None or havg[pid] < 4: continue
+        mw = sorted({w for w in ws if is_miss(y, w, pid)} | extra.get((o, pid), set()))
         if not mw: continue
-        last = max(ws)
-        if miss(last) and not [w for w in anywhere[pid] if w > last]:
-            mw += [w for w in weeks if w > last and w not in b and not excluded(y, w, pid)]
-        # skip a lone missed week at the very start (pre-season injury, never healthy while rostered by him)
-        if not any(pts.get((w, pid), (None, 0))[1] for w in anywhere[pid]): continue
+        if not any(pts.get((w, pid), (None, 0))[1] for w in anywhere[pid]): continue   # never healthy that season
         inj.append([o, P(pid), mw])
     seasons[y] = dict(reg=REG[y] if y != IP.get('season') else E[y]['settings']['regWeeks'], pt=E[y]['settings']['playoffTeams'],
                       slots=_SL[y], thru=thru, wk=wk, bye=bye, havg={P(p): round(v, 3) for p, v in havg.items()}, inj=inj)
