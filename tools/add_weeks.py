@@ -83,7 +83,9 @@ def main():
     # 2) finished weeks
     byw = defaultdict(list)
     for m in E['schedule']: byw[m['w']].append(m)
-    done = lambda w: byw[w] and all(m.get('win') not in (None, 'UNDECIDED') for m in byw[w]) and all(m.get('a') for m in byw[w])
+    # playoff byes appear as a home-only entry with win UNDECIDED: ignore them (only real matchups count)
+    played = lambda w: [m for m in byw[w] if m.get('a')]
+    done = lambda w: bool(played(w)) and all(m.get('win') not in (None, 'UNDECIDED') for m in played(w)) and (w > reg or len(played(w)) == len(byw[w]))
     thru = ip['thruWeek']
     sg_done = L.get('shotgunWeeks', {}).get(str(season))
     new_reg = [w for w in range(thru + 1, reg + 1) if done(w)]
@@ -100,7 +102,7 @@ def main():
         print(json.dumps(summary)); return
     shot = []
     def low_of(w):
-        scores = [(float(m['hs']), OWN[m['h']]) for m in byw[w] if m.get('h')] + [(float(m['as']), OWN[m['a']]) for m in byw[w] if m.get('a')]
+        scores = [(float(m['hs']), OWN[m['h']]) for m in played(w)] + [(float(m['as']), OWN[m['a']]) for m in played(w)]
         low = min(scores); ties = [o for s, o in scores if s == low[0]]
         return {'week': w, 'owner': low[1], 'score': low[0], 'tie': ties if len(ties) > 1 else None, 'playoffs': w > reg}
     for w in new_reg:

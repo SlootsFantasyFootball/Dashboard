@@ -17,7 +17,8 @@ for(const y of Object.keys(D.seasons)){
     const first=PO[y].tracks[0].rounds[0].games;const byes=first.filter(g=>g.bye).map(g=>g.bye);
     if(byes.length&&byes.some(b=>r.st.order.indexOf(b)>1))fail(y+' bye teams not top-2 by wins/PF: '+byes+' order '+r.st.order.slice(0,6));
   }
-  for(const s of FO.shot.filter(s=>s[0]===+y&&s[3])){const v=r.shot[s[1]];if(!v||v[0]!==s[4][0][0])fail(`${y} wk${s[1]} shotgun ${v&&v[0]} vs ${s[4][0][0]}`);}
+  // in-progress season: playoff shotguns past thru are not replayed (engine skips weeks without scores)
+  for(const s of FO.shot.filter(s=>s[0]===+y&&s[3]&&(r.done||s[1]<=c.s.thru))){const v=r.shot[s[1]];if(!v||v[0]!==s[4][0][0])fail(`${y} wk${s[1]} shotgun ${v&&v[0]} vs ${s[4][0][0]}`);}
   console.log(y,'ok', r.done?'champion '+r.rank[1]+', last '+r.rank[12]:'(in progress)');
 }
 // tonight's scenarios
