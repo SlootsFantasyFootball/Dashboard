@@ -24001,7 +24001,8 @@ function renderHome(){
   const poYears=PO.years.slice().sort();
   const lastY=poYears[poYears.length-1], LC=PO.data[lastY];
   // hero
-  $('#hm-kicker').innerHTML=IP?`<span class="dot"></span>${cur} season · week ${thru+1} underway`:`${cur} season complete`;
+  const poThru=IP&&IP.shotgunThru||0,nowWk=Math.max(thru,poThru)+1;
+  $('#hm-kicker').innerHTML=IP?`<span class="dot"></span>${cur} ${poThru?'playoffs':'season'} · week ${nowWk} underway`:`${cur} season complete`;
   const nTrades=Object.values(TH.data).reduce((n,a)=>n+a.length,0);
   const champs=new Set(poYears.map(y=>PO.data[y].champion));
   $('#hm-stats').innerHTML=[[seasonsAll.length,'seasons'],[DB.owners.length,'owners'],[DB.games.length.toLocaleString(),'games'],[nTrades,'trades'],[champs.size,'different champions']]
