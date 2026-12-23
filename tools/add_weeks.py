@@ -8,6 +8,8 @@ Usage: python3 add_weeks.py <index.html> <espn_<season>.json> [--check]
 - Every finished week (regular season and playoffs): adds that week's shotgun = lowest score among
   teams that played a matchup that week. The shotgun weeks added are listed in the output so they can be
   checked (the league tally is the authority, e.g. 2020/2022 week 17 exceptions).
+- Finished playoff weeks also go in L['playoffGames'] (current season only, rewritten from ESPN on every run) for the
+  Home page's week recap. They never enter L['games'], so records, points per game and head-to-heads don't change.
 - Before touching anything it recomputes all derived stats from the existing games and stops if they
   don't match the live data exactly.
 - --check: only run the self-check and report which weeks would be added.
@@ -60,6 +62,25 @@ def derive(L):
         h2h[o] = out
     lb = sorted(owners, key=lambda o: (-alltime[o]['winPct'], -alltime[o]['pf']))
     return dict(ownerGames={o: og[o] for o in L['ownerGames']}, seasons=seasons, alltime=alltime, h2h=h2h, leaderboard=lb)
+
+def playoff_games(E, reg, weeks, played):
+    """Finished playoff-week games with a label: Playoffs / Semifinal / Championship / 3rd place / Consolation."""
+    alive = {t['id'] for t in E['teams'] if t['seed'] <= E['settings']['playoffTeams']}
+    rounds = 3; semi_losers = set(); out = []
+    for w in sorted(weeks):
+        rd = w - reg; lost = set()
+        for m in played(w):
+            home = m['win'] == 'HOME'
+            wt, lt = (m['h'], m['a']) if home else (m['a'], m['h'])
+            ws, ls = (m['hs'], m['as']) if home else (m['as'], m['hs'])
+            if wt in alive and lt in alive:
+                kind = {rounds: 'Championship', rounds - 1: 'Semifinal'}.get(rd, 'Playoffs'); lost.add(lt)
+            elif rd == rounds and {wt, lt} == semi_losers: kind = '3rd place'
+            else: kind = 'Consolation'
+            out.append({'s': E['season'], 'w': w, 'win': OWN[wt], 'lose': OWN[lt], 'ws': float(ws), 'ls': float(ls), 'kind': kind})
+        if rd == rounds - 1: semi_losers = set(lost)
+        alive -= lost
+    return out
 
 def shotgun_rank(L):
     sg = L['shotgun']
@@ -126,7 +147,13 @@ def main():
         L['shotgun'] = dict(sorted(L['shotgun'].items(), key=lambda kv: kv[1]['rank']))
         last = max(s['week'] for s in shot)
         if last > L['inProgress']['thruWeek']: L['inProgress']['shotgunThru'] = last
-    summary.update(thruAfter=L['inProgress']['thruWeek'], shotguns=shot,
+    fin_po = []
+    if L['inProgress']['thruWeek'] == reg:
+        for w in sorted(w for w in byw if w > reg):
+            if not done(w): break
+            fin_po.append(w)
+    if fin_po: L['playoffGames'] = playoff_games(E, reg, fin_po, played)
+    summary.update(playoffGames=L.get('playoffGames', []), thruAfter=L['inProgress']['thruWeek'], shotguns=shot,
                    games=[g for g in L['games'] if g['s'] == season and g['w'] in new_reg])
     blob = json.dumps(L, indent=1)
     x = re.sub(PAT, lambda m: m.group(1) + blob + m.group(3), x, count=1, flags=re.S)

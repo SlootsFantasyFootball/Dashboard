@@ -1222,6 +1222,8 @@ a.card:hover,.hm-champs a:hover,.hm-owners a:hover,.hm-champ:hover{transform:tra
 .hm-recap .v.hi{color:var(--win)}.hm-recap .v.lo{color:var(--loss)}
 .hm-recap .s{color:var(--muted);font-size:12px;font-weight:600;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-recap .s b{color:var(--chalk);font-weight:700}
+.hm-recap .kd{margin-left:6px}.hm-recap .kd::before{content:"· "}
+@media(max-width:1240px){.hm-recap.po .kd{display:block;margin-left:0}.hm-recap.po .kd::before{content:""}}
 .hm-sg{padding:12px 16px 14px;display:flex;flex-direction:column;gap:7px}
 .hm-sg .row{display:flex;align-items:center;gap:10px;font-size:13px}
 .hm-sg .row .av{width:22px;height:22px}.hm-sg .row .av.fallback{font-size:11px}
@@ -22193,7 +22195,54 @@ a.card:hover{border-color:var(--gold-dim)}
   "season": 2026,
   "thruWeek": 14,
   "shotgunThru": 15
- }
+ },
+ "playoffGames": [
+  {
+   "s": 2026,
+   "w": 15,
+   "win": "Conor",
+   "lose": "Luke",
+   "ws": 109.34,
+   "ls": 104.1,
+   "kind": "Playoffs"
+  },
+  {
+   "s": 2026,
+   "w": 15,
+   "win": "Justin",
+   "lose": "Bryan",
+   "ws": 113.88,
+   "ls": 90.24,
+   "kind": "Playoffs"
+  },
+  {
+   "s": 2026,
+   "w": 15,
+   "win": "Kyle",
+   "lose": "Brad",
+   "ws": 130.1,
+   "ls": 91.26,
+   "kind": "Consolation"
+  },
+  {
+   "s": 2026,
+   "w": 15,
+   "win": "Chris M",
+   "lose": "Chris B",
+   "ws": 107.94,
+   "ls": 101.78,
+   "kind": "Consolation"
+  },
+  {
+   "s": 2026,
+   "w": 15,
+   "win": "Shears",
+   "lose": "Arnold",
+   "ws": 116.28,
+   "ls": 77.44,
+   "kind": "Consolation"
+  }
+ ]
 }</script>
 <script>
 const DB=JSON.parse(document.getElementById('league-data').textContent);
@@ -24028,21 +24077,25 @@ function renderHome(){
     `</tbody></table></div>`;
   requestAnimationFrame(hmCutLine);
   $('#hm-table').querySelectorAll('tr[data-o]').forEach(tr=>{tr.tabIndex=0;tr.onclick=()=>openSeason(tr.dataset.o,cur,true);tr.onkeydown=e=>{if(e.key==='Enter')openSeason(tr.dataset.o,cur,true);};});
-  // last week recap
-  const wk=DB.games.filter(g=>g.s===cur&&g.w===thru);
-  $('#hm-recap-h').innerHTML=`Week ${thru} recap`;
+  // last week recap: newest finished week, playoff weeks included (DB.playoffGames is only used here, never for records)
+  const poG=(DB.playoffGames||[]).filter(g=>g.s===cur), rw=Math.max(thru,...poG.map(g=>g.w));
+  const wk=rw>thru?poG.filter(g=>g.w===rw):DB.games.filter(g=>g.s===cur&&g.w===thru);
+  $('#hm-recap-h').innerHTML=`Week ${rw} recap`;
+  $('#hm-recap').classList.toggle('po',rw>thru);
   if(wk.length){
-    const sc=[];wk.forEach(g=>{sc.push({o:g.win,p:g.ws,vs:g.lose,res:'beat'});sc.push({o:g.lose,p:g.ls,vs:g.win,res:'lost to'})});
-    const hi=sc.reduce((a,b)=>b.p>a.p?b:a), lo=sc.reduce((a,b)=>b.p<a.p?b:a);
-    const mg=g=>g.ws-g.ls;
-    const close=wk.reduce((a,b)=>mg(b)<mg(a)?b:a), blow=wk.reduce((a,b)=>mg(b)>mg(a)?b:a);
+    const sc=[];wk.forEach(g=>{sc.push({o:g.win,p:g.ws,vs:g.lose,res:'beat',g});sc.push({o:g.lose,p:g.ls,vs:g.win,res:'lost to',g})});
+    const mg=g=>Math.round((g.ws-g.ls)*100)/100, kd=g=>g.kind?`<span class="kd">${hmEsc(g.kind)}</span>`:'';
+    const best=(a,f)=>{const m=Math.max(...a.map(f));return a.filter(x=>f(x)===m);};
+    const his=best(sc,x=>x.p), los=best(sc,x=>-x.p), cls=best(wk,g=>-mg(g)), bls=best(wk,mg);
     const avg=sc.reduce((n,s)=>n+s.p,0)/sc.length;
+    const who=a=>a.map(x=>`<div class="s"><b>${hmEsc(x.o)}</b> ${x.res} ${hmEsc(x.vs)}${kd(x.g)}</div>`).join('');
+    const gm=a=>a.map(g=>`<div class="s"><b>${hmEsc(g.win)}</b> over ${hmEsc(g.lose)}${kd(g)}</div>`).join('');
     $('#hm-recap').innerHTML=
-      `<div><div class="k">High score</div><div class="v hi cu">${fmt(hi.p)}</div><div class="s"><b>${hmEsc(hi.o)}</b> ${hi.res} ${hmEsc(hi.vs)}</div></div>`+
-      `<div><div class="k">Low score 🍺</div><div class="v lo cu">${fmt(lo.p)}</div><div class="s"><b>${hmEsc(lo.o)}</b> ${lo.res} ${hmEsc(lo.vs)}</div></div>`+
-      `<div><div class="k">Closest game</div><div class="v cu">${fmt(mg(close))}</div><div class="s"><b>${hmEsc(close.win)}</b> over ${hmEsc(close.lose)}</div></div>`+
-      `<div><div class="k">Biggest blowout</div><div class="v cu">${fmt(mg(blow))}</div><div class="s"><b>${hmEsc(blow.win)}</b> over ${hmEsc(blow.lose)}</div></div>`;
-    $('#hm-recap-h').innerHTML=`Week ${thru} recap <span class="tag">league avg ${fmt(avg)}</span>`;
+      `<div><div class="k">High score</div><div class="v hi cu">${fmt(his[0].p)}</div>${who(his)}</div>`+
+      `<div><div class="k">Low score 🍺</div><div class="v lo cu">${fmt(los[0].p)}</div>${who(los)}</div>`+
+      `<div><div class="k">Closest game</div><div class="v cu">${fmt(mg(cls[0]))}</div>${gm(cls)}</div>`+
+      `<div><div class="k">Biggest blowout</div><div class="v cu">${fmt(mg(bls[0]))}</div>${gm(bls)}</div>`;
+    $('#hm-recap-h').innerHTML=`Week ${rw} recap <span class="tag">league avg ${fmt(avg)}</span>`;
   } else $('#hm-recap').innerHTML='';
   // shotgun race
   const sg=DB.owners.map(o=>({o,n:(DB.shotgunBySeason[o]||{})[cur]||0})).filter(s=>s.n).sort((a,b)=>b.n-a.n||a.o.localeCompare(b.o));
