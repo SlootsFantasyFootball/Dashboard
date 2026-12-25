@@ -75,7 +75,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* Hero nameplate */
 .hero{padding:24px 0 4px}
 .plate{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px 20px}
-.name{font-family:Archivo;font-weight:900;font-size:clamp(38px,6.2vw,64px);line-height:.88;letter-spacing:-.035em;margin:0;
+.name{font-family:Archivo;font-weight:900;font-size:clamp(38px,6.2vw,64px);line-height:.88;letter-spacing:-.035em;margin:0 0 -.2em;padding-bottom:.2em;
   background:linear-gradient(180deg,var(--name-a),var(--name-b));-webkit-background-clip:text;background-clip:text;color:transparent}
 .seed{color:var(--muted);font-family:Archivo;font-weight:700;font-size:13.5px;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;margin-bottom:9px}
 .badges{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 2px}
@@ -1171,7 +1171,7 @@ a.card:hover,.hm-champs a:hover,.hm-owners a:hover,.hm-champ:hover{transform:tra
 .hm-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:end;padding:30px 0 6px}
 .hm-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold-ink);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .hm-kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 0 3px rgba(95,184,122,.18)}
-.hm-title{font-family:Archivo;font-weight:900;font-size:clamp(40px,6.6vw,70px);line-height:.88;letter-spacing:-.035em;margin:12px 0 0;
+.hm-title{font-family:Archivo;font-weight:900;font-size:clamp(40px,6.6vw,70px);line-height:.88;letter-spacing:-.035em;margin:12px 0 -.2em;padding-bottom:.2em;
   background:linear-gradient(180deg,var(--name-a),var(--name-b));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hm-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .hm-stats .chip b{margin-left:0;margin-right:4px}
@@ -22246,6 +22246,9 @@ a.card:hover{border-color:var(--gold-dim)}
 }</script>
 <script>
 const DB=JSON.parse(document.getElementById('league-data').textContent);
+// regular season finished, playoffs still going: records count, but titles, final places and playoff odds wait for the season wrap
+const REG_DONE=!!(DB.inProgress&&DB.inProgress.thruWeek>=14), regOver=s=>!s.inProgress||REG_DONE;
+const safeDecode=t=>{try{return decodeURIComponent(t)}catch(e){return t}};
 const AVATARS=JSON.parse(document.getElementById('avatar-data').textContent);
 function avatarHTML(o,cls){
   if(AVATARS[o]) return `<span class="av ${cls||''}"><img src="${AVATARS[o]}" alt="${o}" loading="lazy"></span>`;
@@ -22292,7 +22295,7 @@ function seasons(o){
   let W=0,L=0,PF=0,PA=0;
   rows.forEach(s=>{W+=s.wins;L+=s.losses;PF+=s.pf;PA+=s.pa;const wl=s.wins>=s.losses;
     tb.insertAdjacentHTML('beforeend',
-      `<tr data-season="${s.season}"><td>${s.season}${s.inProgress?'<span class="inprog">thru wk '+s.thruWeek+'</span>':''}</td><td class="rec ${wl?'w':'l'}">${s.record}</td>
+      `<tr data-season="${s.season}"><td>${s.season}${!regOver(s)?'<span class="inprog">thru wk '+s.thruWeek+'</span>':''}</td><td class="rec ${wl?'w':'l'}">${s.record}</td>
        <td>${pct(s.wins/(s.wins+s.losses))}</td><td>${fmt(s.pfg)}</td><td>${fmt(s.pag)}</td>
        <td class="mut">${fmt(s.pf)}</td><td class="mut">${fmt(s.pa)}</td><td class="go">›</td></tr>`);});
   const g=W+L;
@@ -22399,7 +22402,7 @@ function openSeason(o,y,home){
   const srow=(DB.seasons[o]||[]).find(s=>s.season===y)||{};
   const W=gm.filter(g=>g.res==='W').length,L=gm.length-W;
   $('#m-yr').textContent=y;$('#m-who').textContent=o;
-  $('#m-sub').textContent=gm.length+' games · '+(srow.inProgress?'regular season · in progress':DB.seasons[o].findIndex(s=>s.season===y)>-1?'regular season':'');
+  $('#m-sub').textContent=gm.length+' games · '+(!regOver(srow)?'regular season · in progress':DB.seasons[o].findIndex(s=>s.season===y)>-1?'regular season':'');
   $('#m-rc').innerHTML=`<span class="${W>=L?'w':'l'}">${W}-${L}</span>`;
   $('#m-thead').innerHTML='<th>Wk</th><th>Opponent</th><th style="text-align:center">Result</th><th style="text-align:right">Score</th><th style="text-align:right">Margin</th>';
   const pf=gm.reduce((a,g)=>a+g.pf,0),pa=gm.reduce((a,g)=>a+g.pa,0);
@@ -22735,19 +22738,21 @@ function computeRecords(){
     ['Lowest score',fmt(lo.pf,1),lo.team,`${lo.s} · ${wk(lo)} vs ${lo.opp}`],
     ['Lowest-scoring game',fmt(loc.ws+loc.ls,1),`${loc.win} vs ${loc.lose}`,`${loc.s} · ${wk(loc)}`],
   ];
-  const S=[]; Object.keys(DB.seasons).forEach(o=>DB.seasons[o].forEach(s=>{if(!s.inProgress)S.push(Object.assign({owner:o},s))}));
+  const S=[]; Object.keys(DB.seasons).forEach(o=>DB.seasons[o].forEach(s=>{if(regOver(s))S.push(Object.assign({owner:o},s))}));
   const wp=s=>s.wins/(s.wins+s.losses);
   const bpf=maxBy(S,s=>s.pf), wpf=minBy(S,s=>s.pf), bpfg=maxBy(S,s=>s.pfg);
   const brec=S.reduce((a,b)=>(wp(b)>wp(a)||(wp(b)===wp(a)&&b.wins>a.wins))?b:a);
   const wrec=S.reduce((a,b)=>(wp(b)<wp(a)||(wp(b)===wp(a)&&b.wins<a.wins))?b:a);
   const mpa=maxBy(S,s=>s.pa);
+  // same record in more than one season: name everyone
+  const recTie=r=>{const t=S.filter(s=>s.record===r.record).sort((a,b)=>a.season-b.season);return [r.record,[...new Set(t.map(s=>s.owner))].join(' & '),t.map(s=>s.season).join(' & ')];};
   const cm=n=>(''+n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   const season=[
     ['Most points, season',cm(fmt(bpf.pf,0)),bpf.owner,''+bpf.season,1],
-    ['Best record, season',brec.record,brec.owner,''+brec.season],
+    ['Best record, season',...recTie(brec)],
     ['Highest PF/game, season',fmt(bpfg.pfg,1),bpfg.owner,''+bpfg.season],
     ['Fewest points, season',cm(fmt(wpf.pf,0)),wpf.owner,''+wpf.season],
-    ['Worst record, season',wrec.record,wrec.owner,''+wrec.season],
+    ['Worst record, season',...recTie(wrec)],
     ['Most points against, season',cm(fmt(mpa.pa,0)),mpa.owner,''+mpa.season],
   ];
   let bw={n:0}, bl={n:0};
@@ -22878,7 +22883,7 @@ function thStanding(y,o){
   const tbl={};DB.games.filter(g=>g.s===+y).forEach(g=>{[[g.win,1,g.ws],[g.lose,0,g.ls]].forEach(([t,wn,pf])=>{tbl[t]=tbl[t]||{w:0,pf:0};tbl[t].w+=wn;tbl[t].pf+=pf;});});
   const order=Object.keys(tbl).sort((a,b)=>tbl[b].w-tbl[a].w||tbl[b].pf-tbl[a].pf);
   const k=order.indexOf(o)+1,ord=k+(['th','st','nd','rd'][(k%100-20)%10]||['th','st','nd','rd'][k%100]||'th');
-  return {txt:'Season in progress · '+ord+' right now'};
+  return {txt:REG_DONE?ord+' in the regular season · playoffs underway':'Season in progress · '+ord+' right now'};
 }
 function openTrade(y,i){
   const t=TH.data[y][i];if(!t)return;
@@ -22888,7 +22893,7 @@ function openTrade(y,i){
   $('#thm-sub').textContent=A+' ⇄ '+B;
   const row=(lab,sub,a)=>`<tr${lab==='Season'?' class="tot"':''}><td>${lab}<small>${sub}</small></td><td class="rec">${a.n?a.w+'-'+a.l:'—'}</td><td>${a.n?a.pf.toFixed(2):'—'}</td><td>${a.n?(a.pf/a.n).toFixed(1):'—'}</td></tr>`;
   $('#thm-teams').innerHTML=[A,B].map(o=>{
-    const s=thSplit(y,o,t.w),res=thStanding(y,o),ip=y===TH.inProgress;
+    const s=thSplit(y,o,t.w),res=thStanding(y,o),ip=y===TH.inProgress&&!REG_DONE;
     const bw=t.w>1?(t.w===2?'Week 1':'Weeks 1–'+(t.w-1)):'No games yet';
     const aw=t.w===s.last?'Week '+t.w:'Weeks '+t.w+'–'+s.last;
     return `<div class="thm-team"><div class="thm-name">${thEsc(o)}</div>
@@ -22925,7 +22930,7 @@ const FO=JSON.parse(document.getElementById('fo-data').textContent);
 const anEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AN_YEARS=[...new Set(DB.games.map(g=>g.s))].sort((a,b)=>b-a);
 const AN_CUR=DB.inProgress?DB.inProgress.season:null;
-const anSeasonLbl=s=>s==='all'?'All-time':(+s===AN_CUR?`${s} (so far)`:String(s));
+const anSeasonLbl=s=>s==='all'?'All-time':(+s===AN_CUR&&!REG_DONE?`${s} (so far)`:String(s));
 const anGames=s=>s==='all'?DB.games:DB.games.filter(g=>g.s===+s);
 function anWeeks(games){const W={};games.forEach(g=>{const k=g.s+'|'+g.w;(W[k]=W[k]||[]).push({o:g.win,p:g.ws,opp:g.lose,r:'W'},{o:g.lose,p:g.ls,opp:g.win,r:'L'})});return W;}
 function anSeasonSel(){return `<label>Season <select id="an-season">${['all',...AN_YEARS].map(y=>`<option value="${y}"${String(AN.season)===String(y)?' selected':''}>${anSeasonLbl(y)}</option>`).join('')}</select></label>`;}
@@ -23127,7 +23132,7 @@ function anOdds(){
     <div class="an-ctl"><label>After <input type="range" id="an-oddsN" min="1" max="${maxN}" value="${N}"><span class="val" id="an-oddsN-v">${N} games</span></label>
     <span class="an-seg" id="an-era"><button data-v="6" class="${AN.era==='6'?'on':''}">6-team era (2020+)</button><button data-v="all" class="${AN.era==='all'?'on':''}">All seasons</button></span></div></div>
   <div class="an-card"><h3>Made the playoffs<span class="tag">${yrs[0]}–${yrs[yrs.length-1]}${short.length?' minus '+short.join(', '):''} · ${teams} team-seasons · hover a bar for the teams</span></h3><div class="an-odds">${rowsH.join('')}</div>
-  <div class="an-note">${short.length?`${short.join(', ')} ${short.length>1?'are':'is'} left out at ${N} games (${short.length>1?'those seasons were':'that season was'} only ${len(short[0])} games long). `:''}${yrs.some(y=>y<2020&&len(y)>=N)?'2018–19 had a 4-team playoff, so their odds run lower. ':''}${AN_CUR?`${AN_CUR} isn't counted (still in progress).`:''}</div></div>`;
+  <div class="an-note">${short.length?`${short.join(', ')} ${short.length>1?'are':'is'} left out at ${N} games (${short.length>1?'those seasons were':'that season was'} only ${len(short[0])} games long). `:''}${yrs.some(y=>y<2020&&len(y)>=N)?'2018–19 had a 4-team playoff, so their odds run lower. ':''}${AN_CUR?`${AN_CUR} isn't counted ${REG_DONE?'until its playoffs are over':'(still in progress)'}.`:''}</div></div>`;
 }
 
 /* ---- career arcs ---- */
@@ -23493,7 +23498,7 @@ function anSlots(){
   const first=bySlot[0];
   const own=DB.owners.map(o=>{const s=R.filter(r=>r.o===o),f=s.filter(r=>r.fin);return {o,slot:s.reduce((a,r)=>a+r.slot,0)/(s.length||1),fin:f.length?f.reduce((a,r)=>a+r.fin,0)/f.length:null,firsts:s.filter(r=>r.slot===1).length,n:s.length}}).filter(r=>r.n);
   if(AN.slSel&&!own.some(r=>r.o===AN.slSel))AN.slSel=null;
-  const cell=r=>r?`<b class="${r.champ?'ch':r.po?'po':r.fin>=10?'lo':''}" title="${anEsc(r.o)} · ${r.y} pick ${r.slot}${r.fin?` · finished ${anOrd(r.fin)}`:' · season in progress'}">${avatarHTML(r.o)}<em>${r.fin||'·'}</em></b>`:'<b class="na"></b>';
+  const cell=r=>r?`<b class="${r.champ?'ch':r.po?'po':r.fin>=10?'lo':''}" title="${anEsc(r.o)} · ${r.y} pick ${r.slot}${r.fin?` · finished ${anOrd(r.fin)}`:REG_DONE?' · playoffs underway':' · season in progress'}">${avatarHTML(r.o)}<em>${r.fin||'·'}</em></b>`:'<b class="na"></b>';
   const grid=`<div class="lo-dg-wrap"><div class="lo-dg"><div class="row h"><span>Pick</span>${yrs.map(y=>`<i>${y}</i>`).join('')}</div>`+
     bySlot.map(s=>`<div class="row"><span class="pk">${s.slot}</span>${yrs.map(y=>cell(R.find(r=>r.y===y&&r.slot===s.slot))).join('')}</div>`).join('')+`</div></div>`;
   return `<div class="an-head"><div><h2>Draft slots</h2><p>Does where you pick decide how your season goes? Every draft order since 2018, against how each team finished.</p></div></div>
@@ -23511,7 +23516,7 @@ function loSlotDet(o,R){
   if(!o)return '<div class="an-det" style="color:var(--muted)">Tap an owner above to see where they picked each year and how it turned out.</div>';
   const s=R.filter(r=>r.o===o).sort((a,b)=>b.y-a.y);
   return `<div class="an-det"><div class="vs"><span class="side">${avatarHTML(o)}${anEsc(o)}</span><a class="hm-more" href="#/draft">Draft Board ›</a></div>
-    <div class="lo-os">${s.map(r=>`<div><span class="y">${r.y}</span><span>pick <b>${r.slot}</b></span><span class="${r.champ?'ch':r.po?'po':''}">${r.fin?(r.champ?'Champion':`finished ${anOrd(r.fin)}`):'in progress'}</span></div>`).join('')}</div></div>`;
+    <div class="lo-os">${s.map(r=>`<div><span class="y">${r.y}</span><span>pick <b>${r.slot}</b></span><span class="${r.champ?'ch':r.po?'po':''}">${r.fin?(r.champ?'Champion':`finished ${anOrd(r.fin)}`):REG_DONE?'playoffs underway':'in progress'}</span></div>`).join('')}</div></div>`;
 }
 /* franchise players */
 function anFranchise(){
@@ -23570,7 +23575,7 @@ function anHash(){
   if(AN_SEASON_P.includes(k)&&AN.season!=='all')s.push(AN.season);
   return '#/analytics/'+[k,...s].map(v=>encodeURIComponent(v)).join('/');
 }
-function anSyncHash(){if(!/^#\/analytics/.test(location.hash))return;const h=anHash();if(decodeURIComponent(location.hash)!==decodeURIComponent(h)){try{history.replaceState(null,'',h);}catch(e){}}}
+function anSyncHash(){if(!/^#\/analytics/.test(location.hash))return;const h=anHash();if(safeDecode(location.hash)!==safeDecode(h)){try{history.replaceState(null,'',h);}catch(e){}}}
 function renderAnalytics(p,rest){
   if(p&&AN_PANELS.some(([k])=>k===p))AN.panel=p;
   rest=rest||[];
@@ -23906,7 +23911,7 @@ function wiBind(){
 function wiShow(){
   const X=wiRun();if(!X){$('#wi-out').innerHTML='<div class="an-card"><div class="an-det mut">That scenario isn’t available.</div></div>';return;}
   const {R,R0,title,focus,y}=X,done=R.done,sh=n=>n?anOrd(n):'—';
-  $('#wi-title').innerHTML=`<div class="wi-q">${anEsc(title)}</div><div class="mut">${y}${done?'':' · season in progress: standings through week '+WIE.S(y).s.thru}</div>`;
+  $('#wi-title').innerHTML=`<div class="wi-q">${anEsc(title)}</div><div class="mut">${y}${done?'':REG_DONE?' · regular-season standings, playoffs underway':' · season in progress: standings through week '+WIE.S(y).s.thru}</div>`;
   // headline tiles
   const tiles=[];
   if(done){const c0=R0.rank[1],c1=R.rank[1];tiles.push(wiTile('Champion',c1,c0===c1?'same as real life':`real: ${c0}`,c0!==c1));
@@ -24203,12 +24208,20 @@ function hmHeadlines(cur,thru,rows,IP){
   // streaks
   for(const [R,verb] of [['W','won'],['L','lost']]){
     const s=rows.filter(t=>t.r===R&&t.n>=3);if(!s.length)continue;const top=Math.max(...s.map(t=>t.n));const who=s.filter(t=>t.n===top).map(t=>t.o);
-    H.push(`${R==='W'?'🔥':'🧊'} ${list(who.map(b))} ${who.length>1?'have each':'has'} ${verb} ${top} straight`);
+    if(REG_DONE)H.push(`${R==='W'?'🔥':'🧊'} ${list(who.map(b))} ${who.length>1?'each ':''}ended the regular season with ${top} straight ${R==='W'?'wins':'losses'}`);
+    else H.push(`${R==='W'?'🔥':'🧊'} ${list(who.map(b))} ${who.length>1?'have each':'has'} ${verb} ${top} straight`);
   }
   // best / worst start through this many weeks
   const past={};DB.games.forEach(g=>{if(g.s>=cur||g.w>thru)return;for(const [o,r] of [[g.win,1],[g.lose,0]]){const k=g.s+'|'+o;past[k]=past[k]||{s:g.s,o,w:0,g:0};past[k].w+=r;past[k].g++;}});
   const P=Object.values(past).filter(z=>z.g===thru);
-  if(IP&&P.length&&rows.length){
+  if(REG_DONE&&rows.length){
+    // finished regular season: compare with every past season by win % (2018-20 had 13 games)
+    const Z=[];Object.keys(DB.seasons).forEach(o=>DB.seasons[o].forEach(s=>{if(s.season<cur)Z.push({o,s:s.season,p:s.wins/(s.wins+s.losses)})}));
+    const pc=t=>t.w/(t.w+t.l), tie=v=>Z.filter(z=>z.p===v).map(z=>z.o+' '+z.s).join(', ');
+    const best=rows[0],worst=rows[rows.length-1],hi=Math.max(...Z.map(z=>z.p)),lo=Math.min(...Z.map(z=>z.p));
+    if(pc(best)>=hi)H.push(`📈 ${b(best.o)}'s ${best.w}–${best.l} ${pc(best)>hi?'is':'ties'} the best regular-season record in league history${pc(best)>hi?'':` (${tie(hi)})`}`);
+    if(pc(worst)<=lo)H.push(`📉 ${b(worst.o)}'s ${worst.w}–${worst.l} ${pc(worst)<lo?'is':'ties'} the worst regular-season record in league history${pc(worst)<lo?'':` (${tie(lo)})`}`);
+  } else if(IP&&P.length&&rows.length){
     const best=rows[0],worst=rows[rows.length-1];
     const bW=Math.max(...P.map(z=>z.w)), wW=Math.min(...P.map(z=>z.w));
     if(best.w>bW)H.push(`📈 ${b(best.o)}'s ${best.w}–${best.l} is the best start through ${thru} weeks in league history`);
@@ -24220,7 +24233,9 @@ function hmHeadlines(cur,thru,rows,IP){
   const done=[];Object.keys(DB.seasons).forEach(o=>DB.seasons[o].forEach(s=>{if(!s.inProgress)done.push({o,s:s.season,pfg:s.pfg})}));
   if(done.length&&rows.length){
     const rec=done.reduce((a,c)=>c.pfg>a.pfg?c:a), lead=rows.slice().sort((a,c)=>c.pfg-a.pfg)[0];
-    H.push(lead.pfg>rec.pfg?`🏁 ${b(lead.o)} is averaging ${fmt(lead.pfg)} a game, on pace for the highest-scoring season ever (record: ${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`
+    if(REG_DONE)H.push(lead.pfg>rec.pfg?`🏁 ${b(lead.o)} averaged ${fmt(lead.pfg)} a game, the highest-scoring regular season ever (old record: ${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`
+      :`🏁 ${b(lead.o)} averaged ${fmt(lead.pfg)} a game, ${fmt(rec.pfg-lead.pfg)} short of the league record (${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`);
+    else H.push(lead.pfg>rec.pfg?`🏁 ${b(lead.o)} is averaging ${fmt(lead.pfg)} a game, on pace for the highest-scoring season ever (record: ${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`
       :`🏁 ${b(lead.o)} is averaging ${fmt(lead.pfg)} a game, ${fmt(rec.pfg-lead.pfg)} short of the league record (${fmt(rec.pfg)}, ${hmEsc(rec.o)} ${rec.s})`);
   }
   // season-high score in all-time context
@@ -24230,7 +24245,7 @@ function hmHeadlines(cur,thru,rows,IP){
     if(rank<=15)H.push(`💥 ${b(top.win)}'s ${fmt(top.ws)} in week ${top.w} is the ${ord(rank)}-highest score in league history`);
   }
   // playoff bubble
-  if(IP&&rows.length>6){
+  if(IP&&!REG_DONE&&rows.length>6){
     const cutW=rows[5].w,tied=rows.filter(t=>t.w===cutW),inside=tied.filter(t=>rows.indexOf(t)<6);
     if(tied.length>inside.length&&tied.length>=3)H.push(`🫧 ${tied.length} teams are ${cutW}–${rows[5].l} for the last ${inside.length===1?'playoff spot':inside.length+' playoff spots'}; ${list(inside.map(t=>b(t.o)))} ${inside.length>1?'hold them':'holds it'} on points`);
   }
@@ -24283,7 +24298,7 @@ function homePR(){
 /* Trade Analyzer tab: hidden after the trade deadline. To bring it back, remove `hidden` from #nav-trades in the header. The page still works at #/trades. */
 function route(){
   const h=location.hash.replace(/^#\/?/,'');
-  const parts=h.split('/').filter(Boolean).map(decodeURIComponent);
+  const parts=h.split('/').filter(Boolean).map(safeDecode);
   const v=parts[0];
   const isPower=v==='power', isDraft=v==='draft', isPO=v==='playoffs', isRec=v==='records', isTrades=v==='trades', isHist=v==='history', isHome=v==='home'||!v, isAn=v==='analytics';
   document.body.classList.toggle('trades-on',isTrades);
