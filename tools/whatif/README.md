@@ -41,3 +41,5 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 Headline tiles, season replay (animated standings + changed games), **How it happened** (`WIE.chain`: the change,
 flipped games, seed changes, playoff/consolation games with a different winner, final places), Playoffs & final places
 (Championship · Places 3–6 · Consolation · Final standings), ripple effects, odds (injuries). The address bar follows the scenario, so a copied URL reopens it.
+
+`top.js` also writes each owner's biggest what-if into index.html (`wi-own` block), which the owner pages show. `run.sh` keeps it current; it only changes when a season is finished.

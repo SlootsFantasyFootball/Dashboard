@@ -110,7 +110,7 @@ function wiBind(){
 function wiShow(){
   const X=wiRun();if(!X){$('#wi-out').innerHTML='<div class="an-card"><div class="an-det mut">That scenario isn’t available.</div></div>';return;}
   const {R,R0,title,focus,y}=X,done=R.done,sh=n=>n?anOrd(n):'—';
-  $('#wi-title').innerHTML=`<div class="wi-q">${anEsc(title)}</div><div class="mut">${y}${done?'':' · season in progress: standings through week '+WIE.S(y).s.thru}</div>`;
+  $('#wi-title').innerHTML=`<div class="wi-q">${anEsc(title)}</div><div class="mut">${y}${done?'':REG_DONE?' · regular-season standings, playoffs underway':' · season in progress: standings through week '+WIE.S(y).s.thru}</div>`;
   // headline tiles
   const tiles=[];
   if(done){const c0=R0.rank[1],c1=R.rank[1];tiles.push(wiTile('Champion',c1,c0===c1?'same as real life':`real: ${c0}`,c0!==c1));

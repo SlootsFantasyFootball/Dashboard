@@ -35,7 +35,7 @@ Push with `git -c push.negotiate=true push`.
 ## 5. Preview PR
 - Branch `preview/weekly-<YYYY-MM-DD>` from `main`, commit `index.html` (and any tool fix), open a PR titled "Weekly refresh: week N" whose body lists: weeks added, each game result, shotgun(s), standings top 6 + playoff line, anything flagged. End commit messages with the Co-Authored-By / Claude-Session lines and PR bodies with the Claude Code footer.
 - Close any older open `preview/weekly-*` PR it replaces.
-- Send the owner the summary, the screenshots and `index.html`. **Do not merge.** The owner says "push live" in the conversation; only then merge (`gh api -X PUT repos/.../pulls/N/merge -f merge_method=squash`) and confirm the "pages build and deployment" run succeeded.
+- Send the owner the summary, the screenshots and `index.html`. **Do not merge.** The owner says "push live" in the conversation; only then stamp the What's new dates (`python3 tools/changelog.py index.html --stamp` on the PR branch; commit and push if it stamped anything) and merge (`gh api -X PUT repos/.../pulls/N/merge -f merge_method=squash`) and confirm the "pages build and deployment" run succeeded.
 
 ## Not in this run
 - No "What's new" entry: the panel lists new features and notable changes only, not data refreshes or small fixes (owner's call, Dec 8).
