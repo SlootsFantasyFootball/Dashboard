@@ -1599,14 +1599,14 @@ a.card:hover{border-color:var(--gold-dim)}
 <script id="changelog-data" type="application/json">{
 "items": [
 {
-"d": "2026-12-25",
+"d": "",
 "t": "new",
 "h": "Owner pages: finishes and highlights",
 "b": "Every owner page now charts their finish each season and sums up their luck, drafting, best trade, best and worst matchups, biggest what-if and longest-kept player, with a link to the full story behind each. The Record Book has playoff records too.",
 "href": "#/owners"
 },
 {
-"d": "2026-12-24",
+"d": "",
 "t": "new",
 "h": "Shotgun race: press play",
 "b": "The shotgun chart is redrawn: play the race week by week or drag to any week, and tap a name to follow that owner. A new Timeline view shows when everyone took theirs and how long they’ve been clean.",
@@ -24594,7 +24594,8 @@ const WN_KEY='sloots-wn-seen';const wnId=it=>it.d+'|'+it.h;
 const wnSeen=()=>{try{return localStorage.getItem(WN_KEY)||''}catch(e){return ''}};
 const WN_TY={new:'New',data:'Update',fix:'Improved',change:'Change'};
 let wnLast=null,wnPrevSeen='';
-function wnDate(d,long){const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,long?{month:'long',year:'numeric'}:{month:'short',day:'numeric'});}
+// an entry has no date until it goes live (tools/changelog.py --stamp)
+function wnDate(d,long){if(!d)return 'Just added';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,long?{month:'long',year:'numeric'}:{month:'short',day:'numeric'});}
 function wnUnread(){const s=wnSeen();if(!s)return WN.length;const i=WN.findIndex(it=>wnId(it)===s);return i<0?WN.length:i;}
 function wnSync(){const n=wnUnread();if(typeof tabSync==='function')setTimeout(tabSync);$('#wn-btn .wn-dot').hidden=!n;$('#wn-btn').setAttribute('aria-label',n?`What's new (${n} new)`:`What's new`);
   const h=$('#hm-wn');if(h&&WN[0]){const it=WN[0];h.hidden=false;h.innerHTML=`<span class="k">What’s new${wnUnread()?'<i title="New since your last visit"></i>':''}</span><span class="t">${wnDate(it.d)} · ${anEsc(it.h)}${WN[1]?` <span>· ${anEsc(WN[1].h)}</span>`:''}</span><span class="a">›</span>`;}}
