@@ -7,7 +7,7 @@ Usage (same environment as tools/analytics/run.sh):
 Contents (compact arrays, see tools/whatif/README.md):
   players  [[espnId, name, pos, eligibleSlotMask], ...]   (index = player number used everywhere below)
   seasons  {year: {reg, pt, slots, thru, wk: {week: {owner: [[p, slot, pts|null, played 0/1], ...]}},
-                   bye: {p: week}, havg: {p: avg}, inj: [[owner, p, [weeks missed]], ...]}}
+                   bye: {p: week}, pj: {p: projection for his first game}, wl: waiver-level points, havg: {p: avg}, inj: [[owner, p, [weeks missed]], ...]}}
   trades   [[year, week, ownerA, [p...A gets], ownerB, [p...B gets], vetoed 0/1, siteIndex], ...]
 """
 import os, sys, json
@@ -48,8 +48,8 @@ for y in YEARS:
     for w in weeks:
         for o, L in W[y][w].items():
             for pid, s, p in L:
-                b = BYE[y].get(PRO[y].get(pid), set())
-                if b: bye[P(pid)] = next(iter(b))
+                b = bye_weeks(y, pid)
+                if b: bye[P(pid)] = min(b)
     # injuries: weeks a QB/RB/WR/TE missed while on an owner's roster (byes and non-injury absences left out), plus,
     # if the owner dropped him hurt, his injury game and the weeks he stayed out after the drop (injrule.CASES).
     inj = []
@@ -69,7 +69,15 @@ for y in YEARS:
         if not mw: continue
         if not any(pts.get((w, pid), (None, 0))[1] for w in anywhere[pid]): continue   # never healthy that season
         inj.append([o, P(pid), mw])
-    seasons[y] = dict(reg=REG[y] if y != IP.get('season') else E[y]['settings']['regWeeks'], pt=E[y]['settings']['playoffTeams'],
+    # lineup choices before a player's first game use ESPN's projection for that week; freed roster spots count as a waiver-level
+    # player (30th percentile of rostered RB/WR/TE weeks). Both the same as tools/analytics/trades.py.
+    pj = {}
+    for pid in {pid for w in weeks for L in W[y][w].values() for pid, _, _ in L}:
+        w = min((w for w in weeks if PLAYED[y].get((w, pid))), default=None)
+        if w and PROJ[y].get((w, pid)): pj[P(pid)] = round(PROJ[y][(w, pid)], 2)
+    sk = sorted(p for (w, pid), p in PTS[y].items() if p and POS.get(pid) in ('RB', 'WR', 'TE'))
+    wl = sk[int(len(sk) * 0.30)] if sk else 5.0
+    seasons[y] = dict(pj=pj, wl=round(wl, 2), reg=REG[y] if y != IP.get('season') else E[y]['settings']['regWeeks'], pt=E[y]['settings']['playoffTeams'],
                       slots=_SL[y], thru=thru, wk=wk, bye=bye, havg={P(p): round(v, 3) for p, v in havg.items()}, inj=inj)
 
 # trades: the site's Trade History list (players matched by name within that season) + the vetoed 2022 deal

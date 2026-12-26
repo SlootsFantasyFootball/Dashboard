@@ -72,7 +72,7 @@ def strip(y, o, pid):
         if pid in GHOST.get((y, w, o), ()): out.append('x')          # out after being dropped hurt
         elif not on: out.append(None)
         elif is_miss(y, w, pid): out.append('x')
-        elif w in BYE[y].get(PRO[y].get(pid), set()) and not PTS[y].get((w, pid)): out.append('b')
+        elif w in bye_weeks(y, pid) and not PTS[y].get((w, pid)): out.append('b')
         else: out.append(r1(PTS[y].get((w, pid)) or 0))
     return out
 PIDN = {}
@@ -111,7 +111,14 @@ for y in YEARS:
             for pid, s, p in L:
                 if POS.get(pid) in ('K', 'D/ST'): continue
                 z = FR[o][pid]; z['wk'] += 1; z['seasons'].add(y)
-                if s not in (20, 21) and p: z['st'] += p; BEST.append((p, y, w, o, NAME.get(pid), POS.get(pid)))
+                if s not in (20, 21) and p: z['st'] += p
+# best single games: playoffs included, once the week is finished
+for y in YEARS:
+    for w, T in W[y].items():
+        if _IP.get('season') == y and w > _IP.get('thruWeek', 0): continue
+        for o, L in T.items():
+            for pid, s, p in L:
+                if s not in (20, 21) and p and POS.get(pid) not in ('K', 'D/ST'): BEST.append((p, y, w, o, NAME.get(pid), POS.get(pid)))
 fr = {o: [[NAME.get(pid), POS.get(pid), z['wk'], sorted(z['seasons']), r1(z['st'])] for pid, z in sorted(FR[o].items(), key=lambda kv: (-kv[1]['wk'], -kv[1]['st']))[:10]] for o in OW}
 BEST.sort(reverse=True)
 best = [[r2(p), y, w, o, n, pos] for p, y, w, o, n, pos in BEST[:15]]
@@ -155,7 +162,6 @@ for (y, o), D in rp.items():
     L = []
     for pid, by in D.items():
         tot = sum(by.values())
-        if tot < 15: continue
         src = max(by, key=by.get)
         L.append([NAME.get(pid), POS.get(pid) or '?', 'dwt'['draft waiver trade'.split().index(src)], r1(tot), rw[(y, o)][pid]])
     L.sort(key=lambda r: -r[3]); rdet[f'{y}|{o}'] = L
