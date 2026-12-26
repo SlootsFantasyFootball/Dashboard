@@ -15,7 +15,7 @@ import json as _json, os as _os
 # non-injury absences (suspensions, exempt list, personal leave, COVID list, releases, benchings): name, season, weeks (None = whole season)
 EXCL = [('Josh Jacobs', 2026, range(1, 7)), ('Chris Rodriguez Jr.', 2026, range(14, 15)), ('DeAndre Hopkins', 2022, range(1, 7)), ('Rashee Rice', 2025, range(1, 7)),
         ('Calvin Ridley', 2021, None), ('Alvin Kamara', 2023, range(1, 4)), ('Kareem Hunt', 2018, range(12, 18)),
-        ('Kareem Hunt', 2019, range(1, 9)), ('Antonio Brown', 2021, range(12, 18)), ('Lamar Jackson', 2020, range(12, 13)),
+        ('Kareem Hunt', 2019, range(1, 9)), ('Antonio Brown', 2021, range(12, 18)), ('Lamar Jackson', 2020, range(12, 13)), ('Aaron Rodgers', 2021, range(9, 10)),
         ('Josh Gordon', 2018, None), ('Mark Ingram II', 2018, range(1, 5)), ('Mark Ingram', 2018, range(1, 5)), ('Jameson Williams', 2024, None),
         # dropped and not playing, but not hurt (reviewed Dec 19, 2026)
         ('Ryan Fitzpatrick', 2018, None), ('Antonio Brown', 2019, None), ('Henry Ruggs III', 2021, None), ('Trey Lance', 2021, None),
@@ -40,7 +40,7 @@ for _y in YEARS:
     for _w, _T in W[_y].items():
         for _o, _L in _T.items():
             for _pid, _s, _p in _L: ROSTER[(_y, _pid)][_w] = _o
-def _bye(y, pid): return BYE[y].get(PRO[y].get(pid), set())
+_bye = bye_weeks   # base.py
 
 # ---- dropped-while-hurt cases ----
 CASES = []   # dict(y, o, pid, drop, weeks=[charged weeks after the drop], partial=injury game counts)

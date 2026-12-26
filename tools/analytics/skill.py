@@ -76,14 +76,17 @@ for y in YEARS:
             for pid, s, p in L: PTS[y][(w, pid)] = p
 N_REPL = {'QB': 12, 'RB': 30, 'WR': 30, 'TE': 14, 'K': 12, 'D/ST': 12}
 REPL = {}
+# Points per game of the Nth best player at the position, so byes and missed games don't drag it down (it's compared with per-game
+# averages). At least 6 games played, 4 for kickers and D/STs, who only have scores in weeks someone rostered them. (Dec 26, 2026)
 for y in YEARS:
-    tot = defaultdict(float)
+    g = defaultdict(list)
     for (w, pid), p in PTS[y].items():
-        if w <= REG[y] and p: tot[pid] += p
+        if w <= REG[y] and PLAYED[y].get((w, pid)): g[pid].append(p or 0)
     byp = defaultdict(list)
-    for pid, v in tot.items(): byp[POS.get(pid)].append(v)
+    for pid, v in g.items():
+        if len(v) >= min(4 if POS.get(pid) in ('K', 'D/ST') else 6, max(1, REG[y] // 2)): byp[POS.get(pid)].append(sum(v) / len(v))
     for p_, L in byp.items():
-        L.sort(reverse=True); k = N_REPL.get(p_, 12); REPL[(y, p_)] = (L[k - 1] if len(L) >= k else 0) / REG[y]
+        L.sort(reverse=True); REPL[(y, p_)] = L[min(N_REPL.get(p_, 12), len(L)) - 1]
 WV = []
 for s in STINTS:
     if s['src'] != 'waiver' or POS.get(s['pid']) in ('K', 'D/ST'): continue

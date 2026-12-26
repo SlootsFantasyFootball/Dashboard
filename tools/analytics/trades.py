@@ -7,10 +7,14 @@ for y in YEARS:
     for w, T in E[y]['weeks'].items():
         for t, L in T.items():
             for e in L: PTS[y][(int(w), e[0])] = e[2]; PRJ[y][(int(w), e[0])] = e[3]
+FIRSTPJ = {y: {} for y in YEARS}
+for y in YEARS:
+    for (w, pid) in sorted(PTS[y]):
+        if pid not in FIRSTPJ[y] and PLAYED[y].get((w, pid)): FIRSTPJ[y][pid] = PRJ[y].get((w, pid)) or 0
 def avg_to_date(y, w, pid):
     v = [PTS[y][(k, pid)] or 0 for k in range(1, w) if PLAYED[y].get((k, pid))]
     if v: return sum(v) / len(v)
-    return PRJ[y].get((w, pid)) or 0
+    return FIRSTPJ[y].get(pid, 0)   # hasn't played yet: ESPN's projection for his first game
 # waiver-level player: average weekly points of non-K/DST players while on a roster after being added in-season (approx.)
 WAIVER_LVL = {}
 for y in YEARS:
@@ -26,8 +30,9 @@ def pick_score(y, w, roster):
         if pid == DUMMY:
             dn += 1; key = -1000 - dn; el[key] = {2, 4, 23}; cand.append((key, WAIVER_LVL[y])); actual[key] = WAIVER_LVL[y]; continue
         p = PTS[y].get((w, pid))
-        if not PLAYED[y].get((w, pid)) and POS.get(pid) not in ('D/ST', 'K'): continue          # no game stats: unavailable
-        cand.append((pid, avg_to_date(y, w, pid))); actual[pid] = p or 0
+        if not PLAYED[y].get((w, pid)): continue          # bye or no game: unavailable
+        cand.append((pid, avg_to_date(y, w, pid) + abs(pid) % 1000 * 1e-9))   # tiny id-based tiebreak, same as the What if engine
+        actual[pid] = p or 0
     _, ch = best_lineup(cand, y, el)
     return sum(actual[c] for c in ch)
 ROS = {y: {w: {o: [pid for pid, s, p in L] for o, L in T.items()} for w, T in W[y].items()} for y in YEARS}

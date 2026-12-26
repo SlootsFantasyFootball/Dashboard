@@ -41,3 +41,10 @@ Replays a season with one change and shows how it plays out: **Injuries** (he st
 Headline tiles, season replay (animated standings + changed games), **How it happened** (`WIE.chain`: the change,
 flipped games, seed changes, playoff/consolation games with a different winner, final places), Playoffs & final places
 (Championship · Places 3–6 · Consolation · Final standings), ripple effects, odds (injuries). The address bar follows the scenario, so a copied URL reopens it.
+
+`top.js` also writes each owner's biggest what-if into index.html (`wi-own` block), which the owner pages show. `run.sh` keeps it current; it only changes when a season is finished.
+
+## Rules shared with the Analytics tab (keep in step)
+- Trades: same roster balancing, waiver-level fill and no-hindsight lineups as `tools/analytics/trades.py`; `test.js` fails if a trade's value differs from the Trades tab.
+- 2018 standings break ties on head-to-head record among the tied teams, then points; every other season uses points. `test.js` checks each playoff field.
+- Byes come from `bye_weeks()` in `tools/analytics/base.py`: ESPN gives no score for a bye and 0 for an inactive player.

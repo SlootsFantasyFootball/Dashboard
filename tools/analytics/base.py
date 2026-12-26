@@ -30,11 +30,11 @@ for _y in YEARS:
             for _p, _s, _ in _L:
                 if _s not in (20, 21): _OCC[_p].add(_s)
 for _p, _ss in _OCC.items(): ELIG.setdefault(_p, set()).update(_ss)
-PLAYED = {y: {} for y in YEARS}   # PLAYED[y][(w,pid)] = had any game stats that week
+PLAYED = {y: {} for y in YEARS}   # PLAYED[y][(w,pid)] = had any game stats that week (a D/ST plays every week but its bye, even when it scores 0)
 for y in YEARS:
     for w, T in E[y]['weeks'].items():
         for t, L in T.items():
-            for e in L: PLAYED[y][(int(w), e[0])] = (e[7] or 0) > 1 if len(e) > 7 and e[7] is not None else (e[2] not in (None, 0))   # stat-entry count: 0 (2019+) or 1 (2018) = no game
+            for e in L: PLAYED[y][(int(w), e[0])] = (e[2] is not None) if POS.get(e[0]) == 'D/ST' else (e[7] or 0) > 1 if len(e) > 7 and e[7] is not None else (e[2] not in (None, 0))   # stat-entry count: 0 (2019+) or 1 (2018) = no game
 SLOTS = {y: {int(k): v for k, v in E[y]['settings']['slots'].items() if v and int(k) not in (20, 21)} for y in YEARS}
 # real game scores and schedule (regular season) from the site
 SCORE = {}; SCHED = defaultdict(list)
@@ -62,21 +62,30 @@ def best_lineup(players, y, elig=None):
         if ok[i, j]: tot += ps[i][1]; ch.append(ps[i][0])
     return tot, ch
 
-# bye weeks per NFL team per season: weeks where every rostered player of that pro team has no game (None)
+# Bye weeks, per player. ESPN gives no score at all (None) for a bye and 0 for an inactive player, so a rostered player's own blank
+# week is his bye. (Checked against published 2026 byes: 146 of 147 match.) Players off a roster in their bye week use their NFL
+# team's bye: the week most of that team's rostered players were blank.
 PRO = {y: {int(k): v.get('pro') for k, v in E[y]['players'].items()} for y in YEARS}
-BYE = {}
+_IP = DB.get('inProgress') or {}
+BLANK = defaultdict(set)   # (y, pid) -> weeks with no score, weeks still being played left out
 for y in YEARS:
-    seen = defaultdict(lambda: defaultdict(list))
+    _thru = _IP.get('thruWeek') if _IP.get('season') == y else 99
     for w, T in W[y].items():
-        for o, L in T.items():
+        if w > _thru: continue
+        for L in T.values():
             for pid, s, p in L:
-                pro = PRO[y].get(pid)
-                if pro: seen[pro][w].append(p)
-    BYE[y] = {}
-    for pro, wk in seen.items():
-        sh = {w: sum(p is None for p in ps) / len(ps) for w, ps in wk.items() if len(ps) >= 2}
-        b = max(sh, key=sh.get) if sh else None
-        BYE[y][pro] = {b} if b and sh[b] >= 0.5 else set()
+                if p is None: BLANK[(y, pid)].add(w)
+_vote = defaultdict(Counter)
+for (y, pid), ws in BLANK.items():
+    if len(ws) == 1 and PRO[y].get(pid): _vote[(y, PRO[y][pid])].update(ws)
+TEAM_BYE = {}
+for k, c in _vote.items():
+    w, n = c.most_common(1)[0]
+    if n >= 2 and n / sum(c.values()) >= 0.6: TEAM_BYE[k] = w
+def bye_weeks(y, pid):
+    if BLANK.get((y, pid)): return BLANK[(y, pid)]
+    b = TEAM_BYE.get((y, PRO[y].get(pid)))
+    return {b} if b and not PLAYED[y].get((b, pid)) else set()
 
 # trades from the site's verified Trade History, with player ids
 _SUF = re.compile(r'\s+(Jr\.?|Sr\.?|II|III|IV)$')
