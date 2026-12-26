@@ -54,9 +54,10 @@ for y in [y for y in YEARS if y != CUR]:
         pid = p['pid']; pos = POS.get(pid); r = REPL.get((y, pos), 0)
         tot = sum((PTS[y].get((w, pid)) or 0) for w in range(1, REG[y] + 1))
         gp = sum(1 for w in range(1, REG[y] + 1) if played(y, w, pid))
+        n_ = gp if pos in ('K', 'D/ST') else REG[y]   # per-game replacement: only over the weeks with a score (see skill.py)
         hv = HAVG_D.get((y, pid)); hppg = max(0, (hv - r)) if hv is not None else 0
         PICKS.append(dict(y=y, o=owner(y, p['t']), r=p['r'], ov=p['o'], pid=pid, n=NAME.get(pid), pos=pos, pts=tot, gp=gp,
-                          val=max(0, tot - r * REG[y]), hval=hppg))
+                          val=max(0, tot - r * n_), hval=hppg))
 def smooth(key):
     by = defaultdict(list)
     for p in PICKS: by[p['ov']].append(p[key])

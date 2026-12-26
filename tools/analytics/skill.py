@@ -84,6 +84,15 @@ for y in YEARS:
     for pid, v in tot.items(): byp[POS.get(pid)].append(v)
     for p_, L in byp.items():
         L.sort(reverse=True); k = N_REPL.get(p_, 12); REPL[(y, p_)] = (L[k - 1] if len(L) >= k else 0) / REG[y]
+# Kickers and D/STs get dropped and re-added all season and scores exist only for weeks someone rostered them, so season totals
+# set their replacement level far too low. Theirs is points per game instead: the 12th best with at least 4 games. (Dec 26, 2026)
+for y in YEARS:
+    for p_ in ('K', 'D/ST'):
+        g = defaultdict(list)
+        for (w, pid), p in PTS[y].items():
+            if w <= REG[y] and p is not None and POS.get(pid) == p_: g[pid].append(p)
+        L = sorted((sum(v) / len(v) for v in g.values() if len(v) >= 4), reverse=True)
+        if L: REPL[(y, p_)] = L[min(N_REPL[p_], len(L)) - 1]
 WV = []
 for s in STINTS:
     if s['src'] != 'waiver' or POS.get(s['pid']) in ('K', 'D/ST'): continue
