@@ -7,9 +7,9 @@
 <title>Sloots Fantasy Football — League History</title>
 <meta name="description" content="Standings, records, rivalries and shotguns since 2018.">
 <meta name="theme-color" content="#0A0A0B">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Sloots">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:title" content="Sloots Fantasy Football">
 <meta property="og:description" content="Standings, records, rivalries and shotguns since 2018.">
 <meta property="og:url" content="https://slootsfantasyfootball.github.io/Dashboard/">
-<meta property="og:image" content="https://slootsfantasyfootball.github.io/Dashboard/icons/link-card.png">
+<meta property="og:image" content="https://slootsfantasyfootball.github.io/Dashboard/icons/link-card.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sloots Fantasy Football">
@@ -62,9 +62,7 @@ body{background:var(--ink);color:var(--chalk);font-family:Inter,system-ui,sans-s
 .top{position:sticky;top:0;z-index:40;background:var(--top-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;cursor:pointer}
-.crest{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
-  background:linear-gradient(150deg,var(--gold),var(--gold-dim));color:#1a1400;
-  font-family:Archivo;font-weight:900;font-size:17px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
+.crest{width:34px;height:34px;flex:0 0 auto}.crest svg{display:block;width:100%;height:100%}
 .brand b{font-family:Archivo;font-weight:800;letter-spacing:-.01em;font-size:16px}
 .brand-min{display:none}
 @media(max-width:1060px){.brand-full{display:none}.brand-min{display:inline}}
@@ -1346,7 +1344,7 @@ a.card:hover{border-color:var(--gold-dim)}
 <body>
 <script>(function(){try{var t=localStorage.getItem('sloots-theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
 <header class="top"><div class="wrap">
-  <div class="brand" id="brand"><div class="crest">S</div>
+  <div class="brand" id="brand"><div class="crest"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 208 208" width="34" height="34"><circle cx="100" cy="100" r="100" fill="#C6A15B"/><circle cx="100" cy="100" r="94" fill="#1B1D22"/><circle cx="100" cy="100" r="83" fill="#FFFFFF"/><g transform="translate(100 69)"><path d="M-34.03 0H34.03V5.33C34.03 10.126999999999999 41 12.792 41 21.32V76.68C41 85.208 34.03 87.873 34.03 92.67V98H-34.03V92.67C-34.03 87.873 -41 85.208 -41 76.68V21.32C-41 12.792 -34.03 10.126999999999999 -34.03 5.33Z" fill="#1B1D22"/></g><g transform="translate(100 64.6) scale(0.94)" fill="#1B1D22"><path d="M-28 0C-30-9-34-15-37-20C-31-18-26-15-22-11C-21-18-20-24-20-30C-15-24-12-19-9-14C-6-22-3-29 0-37C3-29 6-22 9-14C12-19 15-24 20-30C20-24 21-18 22-11C26-15 31-18 37-20C34-15 30-9 28 0Z"/><circle cx="-38" cy="-22.5" r="4.2"/><circle cx="-20.3" cy="-33" r="4.4"/><circle cy="-40.5" r="5.2"/><circle cx="20.3" cy="-33" r="4.4"/><circle cx="38" cy="-22.5" r="4.2"/></g><g transform="translate(100 118) rotate(-24) scale(1.12)"><clipPath id="brand-f11"><path d="M-32 0C-26-9-13-18.5 0-18.5S26-9 32 0C26 9 13 18.5 0 18.5S-26 9-32 0Z"/></clipPath><path d="M-32 0C-26-9-13-18.5 0-18.5S26-9 32 0C26 9 13 18.5 0 18.5S-26 9-32 0Z" fill="#FFFFFF"/><g clip-path="url(#brand-f11)"></g><path d="M-12-3.6Q0-8.4 12-3.6" fill="none" stroke="#1B1D22" stroke-width="4.6" stroke-linecap="round"/><path d="M-7-10.6L-6.2.8M0-12V-.2M7-10.6L6.2.8" stroke="#1B1D22" stroke-width="4.2" stroke-linecap="round"/></g></svg></div>
     <div class="brand-txt"><b class="brand-full">Sloots Fantasy Football</b><b class="brand-min">Sloots</b></div>
   </div>
   <nav class="nav">
