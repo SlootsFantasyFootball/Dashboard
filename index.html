@@ -411,25 +411,28 @@ footer{color:var(--muted2);font-size:12px;padding:26px 0 40px;border-top:1px sol
 .mtabs{display:flex;gap:24px;padding:0 24px;border-bottom:1px solid var(--line)}
 .mtabs button{border:0;background:none;color:var(--muted);font:700 14px Inter,system-ui;padding:13px 2px 11px;margin-bottom:-1px;border-bottom:3px solid transparent;cursor:pointer}
 .mtabs button:hover{color:var(--chalk)}.mtabs button.on{color:var(--chalk);border-bottom-color:var(--gold)}
-.msub{display:flex;gap:8px;padding:14px 24px;border-bottom:1px solid var(--line)}
-.msub button{border:1px solid var(--line2);background:var(--panel);color:var(--muted);font:700 12.5px Inter,system-ui;padding:8px 14px;border-radius:999px;cursor:pointer}
+.msub{display:flex;gap:8px;padding:9px 24px;border-bottom:1px solid var(--line)}
+.msub button{border:1px solid var(--line2);background:var(--panel);color:var(--muted);font:700 12.5px Inter,system-ui;padding:6px 13px;border-radius:999px;cursor:pointer}
 .msub button.on{background:var(--gold-tint2);border-color:var(--gold-dim);color:var(--chalk)}
 .mtabs[hidden],.msub[hidden],.mros[hidden]{display:none}
 .mros{padding:2px 24px 20px}
-.mros .hd{display:flex;justify-content:space-between;font:800 10.5px Archivo,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 0 7px;border-bottom:1px solid var(--line2)}
-.mros .rw{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.mros.end .rw{grid-template-columns:44px minmax(0,1fr) auto}
+.mros .hd{display:flex;justify-content:space-between;font:800 10.5px Archivo,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:11px 0 5px;border-bottom:1px solid var(--line2)}
+.mros .rw{display:grid;grid-template-columns:28px 38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.mros.end .rw{grid-template-columns:38px minmax(0,1fr) auto}
 .mros .rw:last-child{border-bottom:0}
 .mros .rd{font-family:Archivo;font-weight:800;font-size:12.5px;color:var(--muted)}
-.mros .pp{font:800 10.5px Archivo,system-ui;text-align:center;border-radius:5px;padding:4px 0;color:#111}
-.mros .n b{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.mros .pp{font:800 10.5px Archivo,system-ui;text-align:center;border-radius:5px;padding:3px 0;color:#111}
+.mros .n{line-height:1.25}.mros .n b{display:block;font-weight:700;font-size:13.5px;overflow-wrap:anywhere}
 .mros .n .tm{font:600 11.5px Inter,system-ui;color:var(--muted);margin-left:6px}
-.mros .n small{color:var(--muted);font-size:12px}
-.mros .n .kp{display:inline-block;font:800 9.5px Archivo,system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold-dim);border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:1px}
-.mros .p{text-align:right;font-family:Archivo;font-weight:800;font-size:15px;white-space:nowrap}
-.mros .p small{display:block;font:500 11.5px Inter,system-ui;color:var(--muted)}
+.mros .n small{color:var(--muted);font-size:11.5px}
+.mros .n .kp{display:inline-block;font:800 9.5px Archivo,system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold-dim);border-radius:4px;padding:0 4px;margin-right:6px;vertical-align:1px}
+.mros .p{text-align:right;font-family:Archivo;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap}
+.mros .p small{display:block;font:500 11px Inter,system-ui;color:var(--muted)}
 .mros .nt{color:var(--muted);font-size:12px;line-height:1.5;padding-top:14px}
-@media(max-width:640px){.mtabs{padding:0 16px}.msub{padding:12px 16px}.mros{padding:0 16px 18px}}
+@media(max-width:640px){.mtabs{padding:0 16px}.msub{padding:8px 16px}.mros{padding:0 16px 14px}}
+/* wide enough: one line per player */
+@media(min-width:641px){.mros .n{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:center}.mros .n small{font-size:12px}
+  .mros .p{display:grid;grid-template-columns:82px 46px;gap:10px;align-items:center}.mros .p small{order:-1;font-size:12px}}
 .backdrop{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(4px);z-index:60;display:none;padding:24px;overflow-y:auto}
 .backdrop.on{display:flex;align-items:flex-start;justify-content:center}
 .modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;max-width:640px;width:100%;margin:auto;
@@ -22608,8 +22611,8 @@ function rosterHTML(o,y,view){
   if(view==='draft'){
     const kept=R.d.filter(p=>!p[6]).length,sum=R.d.reduce((a,p)=>a+p[5],0);
     const what=s=>!s?(live?'Still on the roster':'On the final roster'):s[0]==='t'?`Traded to ${anEsc(s[2])}, week ${s[1]}`:s[1]?`Dropped after week ${s[1]}`:'Dropped before week 1';
-    return `<div class="hd"><span>${kept} of ${R.d.length} ${live?'still on the roster':'on the final roster'} · ${R.t?Math.round(sum/R.t*100):0}% of points</span><span>Points</span></div>`+
-      R.d.map(p=>{const [n,pos]=P(p[2]);return `<div class="rw"><span class="rd">R${p[0]}</span>${chip(pos)}<span class="n"><b>${anEsc(n)}${tm(p[3])}${p[7]?'<span class="kp">Keeper</span>':''}</b><small>${what(p[6])}</small></span>${right(p[4],p[5])}</div>`;}).join('')+note;
+    return `<div class="hd"><span>${kept} of ${R.d.length} ${live?'still on roster':'on final roster'} · ${R.t?Math.round(sum/R.t*100):0}% of points</span><span>Points</span></div>`+
+      R.d.map(p=>{const [n,pos]=P(p[2]);return `<div class="rw"><span class="rd">R${p[0]}</span>${chip(pos)}<span class="n"><b>${anEsc(n)}${tm(p[3])}</b><small>${p[7]?'<span class="kp">Keeper</span>':''}${what(p[6])}</small></span>${right(p[4],p[5])}</div>`;}).join('')+note;
   }
   const how=s=>s[0]==='r'?`Drafted in round ${s[1]}`:s[0]==='t'?`Trade with ${anEsc(s[2])}, week ${s[1]}`:s[1]>1?`Picked up for week ${s[1]}`:'Picked up before week 1';
   const wk=live?ROS.thru[1]:y===2020?16:17;
