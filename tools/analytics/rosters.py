@@ -2,9 +2,9 @@
 Writes <FO_WORK>/roster_data.json and puts it into index.html's roster-data block. Run by run.sh.
 
 {thru: [season, week of the last roster], pl: [[name, pos], ...], r: {"year|owner": {
-   d: [[round, overall pick, player, starts, points as a starter, status, keeper 0/1], ...],
+   d: [[round, overall pick, player, NFL team in week 1, starts, points as a starter, status, keeper 0/1], ...],
         status: 0 on the last roster | ["d", last week on the roster (0 = never)] | ["t", week, new owner]
-   e: [[player, "S" starter / "B" bench / "I" IR, starts, points as a starter, source], ...],
+   e: [[player, NFL team in the last week, "S" starter / "B" bench / "I" IR, starts, points as a starter, source], ...],
         source: ["r", round] drafted | ["w", first week] waivers or free agency | ["t", week, old owner]
    t: all points scored by starters}}}
 Points and starts are for that owner only, playoff weeks included, finished weeks only."""
@@ -13,7 +13,8 @@ exec(open(os.path.join(os.environ['FO_TOOLS'], 'skill.py')).read().split('SRC_OF
 done = {y: max(W[y]) for y in YEARS}
 if _IP.get('season') in done: done[_IP['season']] = max(_IP.get('thruWeek') or 0, _IP.get('shotgunThru') or 0)
 last = {y: max(W[y]) for y in YEARS}
-DR = blk('draft-data')['data']   # only for names ESPN no longer returns; its NFL teams are players' current ones, so teams are left out
+exec(open(os.path.join(os.environ['FO_TOOLS'], 'nfl_teams.py')).read())
+DRAFT = blk('draft-data'); DR = DRAFT['data']
 pl, ix = [], {}
 def P(n, pos):
     if (n, pos) not in ix: ix[(n, pos)] = len(pl); pl.append([n, pos])
@@ -45,7 +46,7 @@ for y in YEARS:
                     if tw: to = ['t', tw, q]
                 status = to or ['d', end]
             pos = POS.get(pid) or c.get('pos') or ''
-            d.append([p['r'], p['o'], P(NAME.get(pid) or c.get('name') or 'Unknown player', pos), st[pid], round(pt[pid], 1), status, int(bool(p.get('keeper')))])
+            d.append([p['r'], p['o'], P(NAME.get(pid) or c.get('name') or 'Unknown player', pos), nfl_team(y, pid, 1), st[pid], round(pt[pid], 1), status, int(bool(p.get('keeper')))])
         e = []
         for pid, s in fin.items():
             z = [q for q in mine if q['pid'] == pid][-1]
@@ -55,9 +56,9 @@ for y in YEARS:
                 for q in own_:
                     tw = swap(y, q, o, pid, z['start']) if q != o else None
                     if tw: src = ['t', tw, q]
-            e.append([P(NAME.get(pid, 'Unknown player'), POS.get(pid) or ''), 'I' if s == 21 else 'B' if s == 20 else 'S', st[pid], round(pt[pid], 1), src, s])
+            e.append([P(NAME.get(pid, 'Unknown player'), POS.get(pid) or ''), nfl_team(y, pid, last[y]), 'I' if s == 21 else 'B' if s == 20 else 'S', st[pid], round(pt[pid], 1), src, s])
         so = {0: 0, 2: 1, 4: 2, 6: 3, 23: 4, 16: 5, 17: 6}; po = {'QB': 0, 'RB': 1, 'WR': 2, 'TE': 3, 'D/ST': 5, 'K': 6}
-        e.sort(key=lambda r: ('SBI'.index(r[1]), so.get(r[5], 9) if r[1] == 'S' else po.get(pl[r[0]][1], 9), -r[3]))
+        e.sort(key=lambda r: ('SBI'.index(r[2]), so.get(r[6], 9) if r[2] == 'S' else po.get(pl[r[0]][1], 9), -r[4]))
         for r in e: r.pop()
         R[f'{y}|{o}'] = dict(d=sorted(d, key=lambda r: r[1]), e=e, t=round(tot, 1))
 out = json.dumps(dict(thru=[max(YEARS), last[max(YEARS)]], pl=pl, r=R), separators=(',', ':'), ensure_ascii=True).replace('</', '<\\/')
@@ -67,8 +68,20 @@ tag = '<script id="roster-data" type="application/json">'
 if tag in x: x = re.sub(re.escape(tag) + r'.*?(</script>)', lambda m: tag + out + m.group(1), x, count=1, flags=re.S)
 else:
     a = '<script id="changelog-data"'; assert x.count(a) == 1; x = x.replace(a, tag + out + '</script>\n' + a)
+# Draft Board: the NFL team each pick was on in week 1 of that season
+fixed = []
+for y in YEARS:
+    pid = {p['o']: p['pid'] for p in E[y]['draft']}
+    for row in DR.get(str(y), {}).get('rounds', []):
+        for c in row:
+            t = nfl_team(y, pid[c['pk']], 1)
+            if NAME.get(pid[c['pk']]) and t and c.get('nfl') != t: fixed.append((y, c['name'], c.get('nfl'), t)); c['nfl'] = t
+if fixed:
+    m = re.search(r'(<script id="draft-data"[^>]*>)(.*?)(</script>)', x, re.S)
+    x = x[:m.start(2)] + json.dumps(DRAFT) + x[m.end(2):]
+print('draft board teams corrected:', len(fixed), dict(Counter(f[0] for f in fixed))); json.dump(fixed, open(f'{HERE}/draft_fixed.json', 'w'))
 open(html, 'w', encoding='utf-8').write(x)
-srcs = Counter(r[4][0] for v in R.values() for r in v['e']); sts = Counter(r[5][0] if r[5] else 'kept' for v in R.values() for r in v['d'])
+srcs = Counter(r[5][0] for v in R.values() for r in v['e']); sts = Counter(r[6][0] if r[6] else 'kept' for v in R.values() for r in v['d'])
 print('rosters:', len(R), 'owner-seasons', len(out) // 1024, 'KB', dict(srcs), dict(sts), 'unknown', sum(1 for n, _ in pl if n.startswith('Unknown')))
 # self-checks: 16 picks each, and each owner's starters add up to his real regular-season scores
 bad = [k for k, v in R.items() if len(v['d']) != 16]
