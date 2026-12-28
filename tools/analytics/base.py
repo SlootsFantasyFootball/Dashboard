@@ -9,6 +9,7 @@ OWN = {1:'Brad',2:'Justin',3:'Arnold',4:'Shears',5:'Luke',6:'Bryan',7:'Kyle',8:'
 def owner(y, t): t = int(t); return 'Andrew' if (y == 2018 and t == 5) else OWN[t]
 CUR = int(os.environ.get('FO_SEASON', '2026')); YEARS = list(range(2018, CUR + 1))
 E = {y: json.load(open(f'{HERE}/d/espn_{y}.json')) for y in YEARS}
+for _y in YEARS: E[_y]['weeks'] = {w: T for w, T in E[_y]['weeks'].items() if int(w) <= 17}   # the league ends by NFL week 17; ESPN rolls on to 18
 REG = {y: max(g['w'] for g in DB['games'] if g['s'] == y) for y in YEARS}   # completed regular-season weeks on the site
 PLAYERS = {}
 for y in YEARS:
