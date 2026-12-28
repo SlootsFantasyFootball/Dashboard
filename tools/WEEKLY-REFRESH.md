@@ -22,7 +22,7 @@ Push with `git -c push.negotiate=true push`.
 ## 3. Analytics "Front office"
 - Pull all seasons only if a past season's file is missing; otherwise 2026 alone is enough (the data branch keeps the rest).
 - `pip install --break-system-packages numpy scipy` if needed, then `tools/analytics/run.sh index.html <scratch> 2026`. It rebuilds the `fo-data` block; its `thru` follows the owners page's last regular-season week.
-- Look over new injury-log entries for the new weeks: absences that aren't injuries (suspension, exempt list, personal leave, COVID list) must be added to `EXCL` in `tools/analytics/injdraft.py` (commit that change in the same PR) and the build rerun.
+- Look over new injury-log entries for the new weeks: absences that aren't injuries (suspension, exempt list, personal leave, COVID list) must be added to `EXCL` in `tools/analytics/injrule.py` (commit that change in the same PR) and the build rerun.
 - Check a few headline numbers didn't move in a way that makes no sense (all-time leaders usually shift by a little each week).
 
 ## 3b. Analytics "What if"
