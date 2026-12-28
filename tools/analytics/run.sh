@@ -10,4 +10,5 @@ cd "$FO_WORK"
 python3 -I "$FO_TOOLS/trades.py" > trades.log
 python3 -I "$FO_TOOLS/build_an.py" > build.log
 python3 -I "$FO_TOOLS/apply_fo.py" "$HTML" "$FO_WORK/fo_data.json"
+python3 -I "$FO_TOOLS/rosters.py"   # owners page: draft and end-of-season rosters
 echo "work dir: $FO_WORK"

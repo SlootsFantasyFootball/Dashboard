@@ -26,6 +26,7 @@ Push with `git -c push.negotiate=true push`.
 - Check a few headline numbers didn't move in a way that makes no sense (all-time leaders usually shift by a little each week).
 
 ## 3b. Analytics "What if"
+- `tools/analytics/run.sh` also rebuilds the owners page season rosters (`roster-data` block, via `rosters.py`) and must print `roster checks OK`.
 - `tools/whatif/run.sh index.html <scratch> 2026` (after steps 2 and 3). It rebuilds `data/whatif.json`, re-embeds the What-if code, and must end with `ALL GOOD` (a replay with no changes reproduces every real season). Commit `data/whatif.json` with `index.html`.
 
 ## 4. Check
