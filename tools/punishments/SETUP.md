@@ -22,4 +22,4 @@ The site calls the script's web app link, set in `punishment-data` → `api` in 
 Add `{"y":2026,"o":"Owner","p":"..."}` to `past` in `punishment-data` and set `next` to the next season.
 
 ## How votes work
-One vote per owner per idea, on the honor system: people pick their name, there are no passwords. The page shows who voted.
+Suggesting and voting both need a name (no anonymous option). One vote per owner per idea, on the honor system: people pick their name, there are no passwords. The page shows who voted.

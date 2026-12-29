@@ -24770,7 +24770,7 @@ function renderPunishments(){
   box.innerHTML=`<div class="card"><h2>${PUN.next} suggestion box</h2>
     <form class="pun-form" id="pun-form"><label for="pun-text">Your punishment idea</label>
       <textarea id="pun-text" maxlength="140" placeholder="What should last place have to do?"></textarea>
-      <div class="ln"><div><label for="pun-me">Your name</label><div class="sel"><select id="pun-me"><option value="">Anonymous</option>${punOwners().map(o=>`<option${o===PU.me?' selected':''}>${anEsc(o)}</option>`).join('')}</select></div></div>
+      <div class="ln"><div><label for="pun-me">Your name</label><div class="sel"><select id="pun-me"><option value="">Pick your name</option>${punOwners().map(o=>`<option${o===PU.me?' selected':''}>${anEsc(o)}</option>`).join('')}</select></div></div>
       <button class="pun-go" type="submit">Submit</button></div>
       <p class="pun-msg" id="pun-msg" role="status"></p></form>
     ${PUN.api?'':'<p class="pun-empty" style="border-bottom:1px solid var(--line);padding-top:14px;padding-bottom:14px">Preview with sample ideas. Nothing you add here is saved.</p>'}<div id="pun-list"></div></div>`;
@@ -24783,8 +24783,9 @@ function punSay(m,bad){const e=$('#pun-msg');if(e){e.textContent=m;e.classList.t
 async function punAdd(e){
   e.preventDefault();if(PU.busy)return;
   const text=PU.draft.replace(/\s+/g,' ').trim();if(text.length<3){punSay('Type a punishment first.',true);$('#pun-text').focus();return;}
+  if(!PU.me){punSay('Pick your name first.',true);$('#pun-me').focus();return;}
   const b=$('.pun-go');PU.busy=true;b.disabled=true;punSay('Sending…');
-  try{PU.items=(await punCall({a:'add',text,by:PU.me})).items;PU.draft='';if($('#pun-text'))$('#pun-text').value='';punSay(PU.me?'Added, with your vote on it.':'Added.');}
+  try{PU.items=(await punCall({a:'add',text,by:PU.me})).items;PU.draft='';if($('#pun-text'))$('#pun-text').value='';punSay('Added, with your vote on it.');}
   catch(x){punSay(punWhy(x),true);}
   PU.busy=false;if($('.pun-go'))$('.pun-go').disabled=false;punList();
 }
@@ -24806,7 +24807,7 @@ function punList(hold){
   if(hold&&PU.ord)L=[...PU.items].sort((a,b)=>PU.ord.indexOf(a.id)-PU.ord.indexOf(b.id));PU.ord=L.map(x=>x.id);
   el.innerHTML=L.map(x=>{const on=!!PU.me&&x.v.includes(PU.me),n=x.v.length;
     return `<div class="pun-it"><button class="pun-v" type="button" data-pv="${anEsc(x.id)}" aria-pressed="${on}" aria-label="${on?'Remove your vote':'Vote'}: ${anEsc(x.text)}, ${n} vote${n===1?'':'s'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5 22 19H2z"/></svg>${n}</button>
-    <div><p>${anEsc(x.text)}</p><small>${x.by?'From '+anEsc(x.by):'Anonymous'}</small>${n?`<div class="pun-who" title="${anEsc(x.v.join(', '))}">${x.v.map(o=>avatarHTML(o)).join('')}</div>`:''}</div></div>`;}).join('');
+    <div><p>${anEsc(x.text)}</p>${x.by?`<small>From ${anEsc(x.by)}</small>`:''}${n?`<div class="pun-who" title="${anEsc(x.v.join(', '))}">${x.v.map(o=>avatarHTML(o)).join('')}</div>`:''}</div></div>`;}).join('');
   el.querySelectorAll('.pun-v').forEach(b=>{b.onclick=()=>punVote(b.dataset.pv);if(f&&b.dataset.pv===f)b.focus({preventScroll:true});});
 }
 /* Trade Analyzer tab: hidden after the trade deadline. To bring it back, remove `hidden` from #nav-trades in the header. The page still works at #/trades. */
