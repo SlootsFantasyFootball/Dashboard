@@ -6,6 +6,7 @@
  * @OnlyCurrentDoc
  */
 var OWNERS = ['Arnold', 'Brad', 'Bryan', 'Chris B', 'Chris M', 'Conor', 'Harrison', 'Justin', 'Kyle', 'Luke', 'Shears', 'Zane'];
+var VERSION = 2;
 var MAX_LEN = 140, MAX_IDEAS = 100, MAX_PER_HOUR = 20;
 var HEAD = ['ID', 'Added', 'Suggestion', 'Suggested by', 'Votes', 'Hidden'];
 
@@ -26,7 +27,7 @@ function doPost(e) {
 
 function reply_(fn) {
   var out;
-  try { out = fn(); out.ok = true; out.items = list_(); }
+  try { out = fn(); out.ok = true; out.ver = VERSION; out.items = list_(); }
   catch (err) { out = { ok: false, error: String(err.message || err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -59,7 +60,8 @@ function list_() {
 function norm_(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 
 function add_(q) {
-  var text = String(q.text || '').replace(/\s+/g, ' ').trim(), by = OWNERS.indexOf(q.by) >= 0 ? q.by : '';
+  // Sheets runs anything starting with = as a formula, so leading symbols are dropped
+  var text = String(q.text || '').replace(/\s+/g, ' ').replace(/^[\s=+\-@']+/, '').trim(), by = OWNERS.indexOf(q.by) >= 0 ? q.by : '';
   if (text.length < 3) throw new Error('Type a punishment first.');
   if (text.length > MAX_LEN) throw new Error('Keep it under ' + MAX_LEN + ' characters.');
   var rows = rows_(), hourAgo = Date.now() - 3600000;
@@ -67,7 +69,6 @@ function add_(q) {
   if (rows.filter(function (r) { return !r[5]; }).length >= MAX_IDEAS) throw new Error('The suggestion box is full.');
   if (rows.filter(function (r) { return new Date(r[1]).getTime() > hourAgo; }).length >= MAX_PER_HOUR) throw new Error('Too many suggestions right now. Try again in an hour.');
   var id = Utilities.getUuid().slice(0, 8), s = sheet_();
-  // plain-text cells, so nothing typed on the site can run as a formula
   s.getRange(s.getLastRow() + 1, 1, 1, HEAD.length).setNumberFormats([['@', 'yyyy-mm-dd hh:mm', '@', '@', '@', '@']])
     .setValues([[id, new Date(), text, by, by, '']]);
   return { id: id };
