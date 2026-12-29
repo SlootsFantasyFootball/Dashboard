@@ -24741,7 +24741,7 @@ function homePR(){
    Past ones live in punishment-data. Ideas and votes live in a Google Sheet behind punishment-data.api (tools/punishments/SETUP.md).
    With no api set, the box is hidden; previews set window.PUN_DEMO to try it with this device's storage only. */
 const PUN=JSON.parse(document.getElementById('punishment-data').textContent);
-const PU={items:null,seq:0,err:'',msg:'',bad:false,busy:false,draft:'',me:(()=>{try{const m=localStorage.getItem('sloots-me')||'';return DB.owners.includes(m)&&m!=='Andrew'?m:''}catch(e){return ''}})()};
+const PU={items:null,seq:0,pend:new Map(),err:'',msg:'',bad:false,busy:false,draft:'',me:(()=>{try{const m=localStorage.getItem('sloots-me')||'';return DB.owners.includes(m)&&m!=='Andrew'?m:''}catch(e){return ''}})()};
 const punOwners=()=>Object.keys(AVATARS).filter(o=>o!=='Andrew').sort();
 const punOn=()=>!!(PUN.api||window.PUN_DEMO);
 function punDemo(q){ // preview only
@@ -24759,13 +24759,13 @@ async function punCall(q){
   }finally{clearTimeout(t);}
 }
 const punWhy=e=>e.said?e.message:'Couldn’t reach the suggestion box. Try again.';
-async function punLoad(){PU.err='';PU.at=Date.now();const n=PU.seq;try{const L=(await punCall()).items;if(n===PU.seq&&!PU.busy)PU.items=L;}catch(e){if(!PU.items)PU.err=punWhy(e);}punList();}
+async function punLoad(){PU.err='';PU.at=Date.now();const n=PU.seq;try{const L=(await punCall()).items;if(n===PU.seq&&!PU.busy&&!PU.saving)PU.items=L;}catch(e){if(!PU.items)PU.err=punWhy(e);}punList();}
 // open pages pick up everyone else's ideas and votes: every 30 seconds, and on coming back to the page
 async function punPoll(){
-  if(document.hidden||PU.busy||PU.polling||!punOn()||!PU.items||!$('#v-punishments').classList.contains('on'))return;
+  if(document.hidden||PU.busy||PU.saving||PU.polling||!punOn()||!PU.items||!$('#v-punishments').classList.contains('on'))return;
   PU.polling=true;PU.at=Date.now();const n=PU.seq;
   try{const L=(await punCall()).items;
-    if(n===PU.seq&&!PU.busy&&JSON.stringify(L)!==JSON.stringify(PU.items)){PU.items=L;const el=$('#pun-list');punList(!!el&&el.matches(':hover,:focus-within'));} // don't move rows under someone about to tap
+    if(n===PU.seq&&!PU.busy&&!PU.saving&&JSON.stringify(L)!==JSON.stringify(PU.items)){PU.items=L;const el=$('#pun-list');punList(!!el&&el.matches(':hover,:focus-within'));} // don't move rows under someone about to tap
   }catch(e){}
   PU.polling=false;
 }
@@ -24800,13 +24800,22 @@ async function punAdd(e){
   catch(x){punSay(punWhy(x),true);}
   PU.busy=false;if($('.pun-go'))$('.pun-go').disabled=false;punList();
 }
-async function punVote(id){
+// Saving takes a second or two, so taps show at once and are saved in the background, one at a time.
+// PU.items is what the sheet says; PU.pend holds taps not saved yet, and the list shows the two combined.
+const punVotes=x=>{let v=x.v;PU.pend.forEach(w=>{if(w.id===x.id){v=v.filter(o=>o!==w.by);if(w.on)v=[...v,w.by];}});return v;};
+function punVote(id){
   if(!PU.me){punSay('Pick your name to vote.',true);$('#pun-me').focus();$('#pun-form').scrollIntoView({block:'center'});return;}
-  if(PU.busy)return;const it=PU.items.find(x=>x.id===id);if(!it)return;
-  const on=!it.v.includes(PU.me),was=it.v.slice(),me=PU.me;PU.busy=true;PU.seq++;punSay('');
-  it.v=on?[...was,me]:was.filter(o=>o!==me);punList(true);
-  try{PU.items=(await punCall({a:'vote',id,by:me,on})).items;}catch(x){it.v=was;punSay(punWhy(x),true);$('#pun-msg').scrollIntoView({block:'center'});}
-  PU.busy=false;punList();
+  const it=PU.items.find(x=>x.id===id);if(!it)return;
+  PU.pend.set(PU.me+'|'+id,{id,by:PU.me,on:!punVotes(it).includes(PU.me)});PU.seq++;punSay('');punList(true);punSave();
+}
+async function punSave(){
+  if(PU.saving)return;PU.saving=true;
+  while(PU.pend.size){
+    const [k,w]=PU.pend.entries().next().value;
+    try{PU.items=(await punCall({a:'vote',...w})).items;if(PU.pend.get(k)===w)PU.pend.delete(k);}
+    catch(x){PU.pend.delete(k);punSay(punWhy(x),true);const m=$('#pun-msg');if(m)m.scrollIntoView({block:'center'});}
+  }
+  PU.saving=false;punList(true);
 }
 function punList(hold){
   const el=$('#pun-list');if(!el)return;
@@ -24814,8 +24823,8 @@ function punList(hold){
   if(!PU.items){el.innerHTML='<p class="pun-empty">Loading ideas…</p>';return;}
   if(!PU.items.length){el.innerHTML='<p class="pun-empty">No ideas yet. Be the first.</p>';return;}
   const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.pv:'';
-  let L=[...PU.items].sort((a,b)=>b.v.length-a.v.length||a.t-b.t);
-  if(hold&&PU.ord){const at=x=>{const i=PU.ord.indexOf(x.id);return i<0?1e9:i;};L=[...PU.items].sort((a,b)=>at(a)-at(b)||a.t-b.t);};PU.ord=L.map(x=>x.id);
+  const all=PU.items.map(x=>({...x,v:punVotes(x)}));let L=[...all].sort((a,b)=>b.v.length-a.v.length||a.t-b.t);
+  if(hold&&PU.ord){const at=x=>{const i=PU.ord.indexOf(x.id);return i<0?1e9:i;};L=[...all].sort((a,b)=>at(a)-at(b)||a.t-b.t);};PU.ord=L.map(x=>x.id);
   el.innerHTML=L.map(x=>{const on=!!PU.me&&x.v.includes(PU.me),n=x.v.length;
     return `<div class="pun-it"><button class="pun-v" type="button" data-pv="${anEsc(x.id)}" aria-pressed="${on}" aria-label="${on?'Remove your vote':'Vote'}: ${anEsc(x.text)}, ${n} vote${n===1?'':'s'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5 22 19H2z"/></svg>${n}</button>
     <div><p>${anEsc(x.text)}</p>${x.by?`<small>From ${anEsc(x.by)}</small>`:''}${n?`<div class="pun-who" title="${anEsc(x.v.join(', '))}">${x.v.map(o=>avatarHTML(o)).join('')}</div>`:''}</div></div>`;}).join('');
