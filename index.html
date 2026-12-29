@@ -1377,7 +1377,7 @@ a.card:hover{border-color:var(--gold-dim)}
 .pun-who{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.pun-who .av,.pun-who img{width:22px;height:22px}
 .pun-empty{padding:22px 18px;color:var(--muted);font-weight:500;margin:0}
 .pun-empty button{background:none;border:0;padding:0;color:var(--gold-ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
-@media(max-width:820px){.pun-grid{grid-template-columns:1fr}}
+@media(max-width:820px){.pun-grid{grid-template-columns:1fr}#pun-box{order:-1}#pun-box:empty{display:none}}
 .hm-sec{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px}
 .hm-sec h2{font-family:Archivo;font-weight:900;font-size:22px;letter-spacing:-.02em;margin:0}
 .hm-more{margin-left:auto;color:var(--gold-ink);font-weight:700;font-size:13px;text-decoration:none}
@@ -1613,7 +1613,7 @@ a.card:hover{border-color:var(--gold-dim)}
 
   <!-- ============ PUNISHMENTS VIEW ============ -->
   <section class="view" id="v-punishments">
-    <div class="pagehead"><h1>Punishments</h1><p>Finish last, pay the price.</p></div>
+    <div class="pagehead"><h1>Punishments</h1></div>
     <div class="pun-grid"><div id="pun-past"></div><div id="pun-box"></div></div>
   </section>
 </main>
