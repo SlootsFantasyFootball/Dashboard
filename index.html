@@ -24741,7 +24741,7 @@ function homePR(){
    Past ones live in punishment-data. Ideas and votes live in a Google Sheet behind punishment-data.api (tools/punishments/SETUP.md).
    With no api set, the box is hidden; previews set window.PUN_DEMO to try it with this device's storage only. */
 const PUN=JSON.parse(document.getElementById('punishment-data').textContent);
-const PU={items:null,err:'',msg:'',bad:false,busy:false,draft:'',me:(()=>{try{const m=localStorage.getItem('sloots-me')||'';return DB.owners.includes(m)&&m!=='Andrew'?m:''}catch(e){return ''}})()};
+const PU={items:null,seq:0,err:'',msg:'',bad:false,busy:false,draft:'',me:(()=>{try{const m=localStorage.getItem('sloots-me')||'';return DB.owners.includes(m)&&m!=='Andrew'?m:''}catch(e){return ''}})()};
 const punOwners=()=>Object.keys(AVATARS).filter(o=>o!=='Andrew').sort();
 const punOn=()=>!!(PUN.api||window.PUN_DEMO);
 function punDemo(q){ // preview only
@@ -24759,7 +24759,18 @@ async function punCall(q){
   }finally{clearTimeout(t);}
 }
 const punWhy=e=>e.said?e.message:'Couldn’t reach the suggestion box. Try again.';
-async function punLoad(){PU.err='';try{PU.items=(await punCall()).items;}catch(e){if(!PU.items)PU.err=punWhy(e);}punList();}
+async function punLoad(){PU.err='';PU.at=Date.now();const n=PU.seq;try{const L=(await punCall()).items;if(n===PU.seq&&!PU.busy)PU.items=L;}catch(e){if(!PU.items)PU.err=punWhy(e);}punList();}
+// open pages pick up everyone else's ideas and votes: every 30 seconds, and on coming back to the page
+async function punPoll(){
+  if(document.hidden||PU.busy||PU.polling||!punOn()||!PU.items||!$('#v-punishments').classList.contains('on'))return;
+  PU.polling=true;PU.at=Date.now();const n=PU.seq;
+  try{const L=(await punCall()).items;
+    if(n===PU.seq&&!PU.busy&&JSON.stringify(L)!==JSON.stringify(PU.items)){PU.items=L;const el=$('#pun-list');punList(!!el&&el.matches(':hover,:focus-within'));} // don't move rows under someone about to tap
+  }catch(e){}
+  PU.polling=false;
+}
+setInterval(punPoll,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(PU.at||0)>5000)punPoll();});
 function renderPunishments(){
   $('#pun-past').innerHTML=`<div class="card"><h2>Past punishments</h2>
     <div class="pun-row nx"><span class="yr">${PUN.next}</span><span class="q">?</span><div><b>To be decided</b><small>${punOn()?'<a href="#" id="pun-jump">Suggest one and vote</a>':'Last place isn’t settled yet'}</small></div></div>
@@ -24784,7 +24795,7 @@ async function punAdd(e){
   e.preventDefault();if(PU.busy)return;
   const text=PU.draft.replace(/\s+/g,' ').trim();if(text.length<3){punSay('Type a punishment first.',true);$('#pun-text').focus();return;}
   if(!PU.me){punSay('Pick your name first.',true);$('#pun-me').focus();return;}
-  const b=$('.pun-go');PU.busy=true;b.disabled=true;punSay('Sending…');
+  const b=$('.pun-go');PU.busy=true;PU.seq++;b.disabled=true;punSay('Sending…');
   try{PU.items=(await punCall({a:'add',text,by:PU.me})).items;PU.draft='';if($('#pun-text'))$('#pun-text').value='';punSay('Added, with your vote on it.');}
   catch(x){punSay(punWhy(x),true);}
   PU.busy=false;if($('.pun-go'))$('.pun-go').disabled=false;punList();
@@ -24792,7 +24803,7 @@ async function punAdd(e){
 async function punVote(id){
   if(!PU.me){punSay('Pick your name to vote.',true);$('#pun-me').focus();$('#pun-form').scrollIntoView({block:'center'});return;}
   if(PU.busy)return;const it=PU.items.find(x=>x.id===id);if(!it)return;
-  const on=!it.v.includes(PU.me),was=it.v.slice(),me=PU.me;PU.busy=true;punSay('');
+  const on=!it.v.includes(PU.me),was=it.v.slice(),me=PU.me;PU.busy=true;PU.seq++;punSay('');
   it.v=on?[...was,me]:was.filter(o=>o!==me);punList(true);
   try{PU.items=(await punCall({a:'vote',id,by:me,on})).items;}catch(x){it.v=was;punSay(punWhy(x),true);$('#pun-msg').scrollIntoView({block:'center'});}
   PU.busy=false;punList();
@@ -24804,7 +24815,7 @@ function punList(hold){
   if(!PU.items.length){el.innerHTML='<p class="pun-empty">No ideas yet. Be the first.</p>';return;}
   const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.pv:'';
   let L=[...PU.items].sort((a,b)=>b.v.length-a.v.length||a.t-b.t);
-  if(hold&&PU.ord)L=[...PU.items].sort((a,b)=>PU.ord.indexOf(a.id)-PU.ord.indexOf(b.id));PU.ord=L.map(x=>x.id);
+  if(hold&&PU.ord){const at=x=>{const i=PU.ord.indexOf(x.id);return i<0?1e9:i;};L=[...PU.items].sort((a,b)=>at(a)-at(b)||a.t-b.t);};PU.ord=L.map(x=>x.id);
   el.innerHTML=L.map(x=>{const on=!!PU.me&&x.v.includes(PU.me),n=x.v.length;
     return `<div class="pun-it"><button class="pun-v" type="button" data-pv="${anEsc(x.id)}" aria-pressed="${on}" aria-label="${on?'Remove your vote':'Vote'}: ${anEsc(x.text)}, ${n} vote${n===1?'':'s'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5 22 19H2z"/></svg>${n}</button>
     <div><p>${anEsc(x.text)}</p>${x.by?`<small>From ${anEsc(x.by)}</small>`:''}${n?`<div class="pun-who" title="${anEsc(x.v.join(', '))}">${x.v.map(o=>avatarHTML(o)).join('')}</div>`:''}</div></div>`;}).join('');
