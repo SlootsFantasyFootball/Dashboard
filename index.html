@@ -22697,11 +22697,12 @@ function shotgun(o){
 }
 function payouts(o){
   const p=DB.payouts[o]||{byYear:{},total:0,buyIn:0,net:0};const nc=p.net>=0?'net-pos':'net-neg';
+  const ret=p.buyIn?Math.round(p.net/p.buyIn*100):0;   // profit or loss on the buy-ins, not winnings as a share of them
   $('#pay-tag').textContent=(p.buyIn?'$'+fmt(p.buyIn,0)+' in':'');
   $('#pay-stats').innerHTML=`
     <div><div class="k">Net</div><div class="v ${nc}">${p.net<0?'–$'+fmt(-p.net,0):'$'+fmt(p.net,0)}</div></div>
     <div><div class="k">Winnings</div><div class="v">$${fmt(p.total,0)}</div></div>
-    <div><div class="k">Return</div><div class="v ${nc}">${p.buyIn?Math.round(p.total/p.buyIn*100):0}<small>%</small></div></div>`;
+    <div><div class="k">Return</div><div class="v ${nc}">${ret<0?'–':ret>0?'+':''}${Math.abs(ret)}<small>%</small></div></div>`;
   const yrs=Object.keys(p.byYear).filter(y=>p.byYear[y]>0).sort((a,b)=>a-b);
   $('#pay-seasons').innerHTML=yrs.length?yrs.map(y=>`<span class="chip paychip">'${String(y).slice(2)}<b>$${fmt(p.byYear[y],0)}</b></span>`).join(''):'<span class="chip mut">No cashes yet</span>';
 }
